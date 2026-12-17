@@ -9,7 +9,7 @@ const {request} = require('../experiments/workload');
 test('the seed and request schedule reproduce identical payloads across arms', () => {
     for (let i = 0; i < 10; i++) {
         for (let j = 1; j <= 15; j++) {
-            const arms = ['W1', 'W2', 'W3'].map(mode => request(mode, 123, i, j, 1000));
+            const arms = ['W1', 'W2', 'W3', 'W4'].map(mode => request(mode, 123, i, j, 1000));
             assert.deepEqual(arms[0], request('W1', 123, i, j, 1000));
             assert.notEqual(arms[0][1], request('W1', 124, i, j, 1000)[1]);
             for (const args of arms) {
@@ -21,6 +21,23 @@ test('the seed and request schedule reproduce identical payloads across arms', (
         }
     }
     assert.throws(() => request('typo', 123, 0, 1, 1000));
+});
+
+test('W4 gives every upload its own preloaded key with the same argument size as W3', () => {
+    const keys = new Set();
+    for (let worker = 0; worker < 10; ++worker) {
+        for (let seq = 1; seq <= 1875; ++seq) {
+            const args = [42, worker, seq, 1797498660406];
+            const a = request('W3', ...args), b = request('W4', ...args);
+            assert.equal(a[0].length, b[0].length);
+            assert.equal(a[1], b[1]);
+            assert.deepEqual(a.slice(3), b.slice(3));
+            assert.equal(a[2].length, b[2].length);
+            keys.add(b[0]);
+        }
+    }
+    assert.equal(keys.size, 18750);
+    assert.throws(() => request('W4', 42, 0, 4096, 0));
 });
 
 test('synchronous block-level key distribution and per-worker isolation', () => {

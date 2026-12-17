@@ -58,6 +58,8 @@ def spec(trial):
     stages = trial["stages"]
     if not stages or any(s <= 0 or rate <= 0 or (s * rate) % WORKERS for s, rate in stages):
         raise ValueError("Every stage needs equal, positive integer worker quotas")
+    if trial["mode"] == "W4" and sum(s*r for s, r in stages) > 4095*WORKERS:
+        raise ValueError("W4 requires at most 4095 distinct keys per worker")
     return {"test": {"name": "FedChain", "description": "Paired uploads",
                      "workers": {"type": "local", "number": WORKERS},
                      "rounds": [{"label": "upload", "txNumber": sum(s*r for s, r in stages),
@@ -193,10 +195,30 @@ def smoke(kind):
                 stages=[stage], switches=[[4, 50, "200ms"], [11, 10, "4s"]] if kind == "switch" else [])
 
 
+def preload(seed):
+    # UpdateLocalModel can materialize new keys without expanding the quadratic
+    # similarity matrix. These writes are verified outside the measurement runs.
+    return [dict(preload=True, mode=mode, seed=seed+i, count=count, timeout="4s",
+                 stages=[stage], warmup=0)
+            for i, (mode, count, stage) in enumerate([("W3", 10, [2, 50]), ("W4", 50, [125, 150])])]
+
+
 def schedule(kind, seed):
     rng = random.Random(seed)
     if kind in ("fixed", "switch", "hot"):
         return [dict(smoke(kind), seed=seed)]
+    if kind == "w4":
+        arms = [(mode, count) for mode in ("W3", "W4") for count in (10, 50)]
+        rng.shuffle(arms)
+        plan = []
+        for rep in range(3):
+            paired_seed = rng.randrange(2**31)
+            # Three distinct positions per arm and no repeated directed neighbors within blocks.
+            for offset in (0, 1, 3, 2):
+                mode, count = arms[(offset+rep) % 4]
+                plan.append(dict(rep=rep+1, mode=mode, count=count, timeout="4s", seed=paired_seed,
+                                 stages=[[75, 250]], warmup=15, checkVersions=True))
+        return plan
     if kind == "p0":
         groups = [(mode, count, "4s") for mode in ("W1", "W2", "W3") for count in (10, 50)]
         rates = [100, 250]
@@ -282,9 +304,12 @@ def campaign(kind, label, seed, retry=False):
         save(folder / "plan.json", plan)
     rows = []
     changed = False
+    jobs = [(trial_dir(folder, i, t), t) for i, t in enumerate(plan, 1)]
+    if kind == "w4":
+        setup = preload(seed)
+        jobs = [(folder / ("preload-" + t["mode"]), t) for t in setup] + jobs
     try:
-        for i, trial in enumerate(plan, 1):
-            out = trial_dir(folder, i, trial)
+        for out, trial in jobs:
             if (out / "trial.json").exists() and read(out / "trial.json") != trial:
                 raise ValueError(f"Trial mismatch at {out}")
             if (out / "result.json").exists():
@@ -296,6 +321,8 @@ def campaign(kind, label, seed, retry=False):
                     archive_incomplete(out)
                 changed = True
                 data = run(out, trial)
+            if trial.get("preload"):
+                continue
             rows.append(dict(rep=trial.get("rep", 0), rate=trial["stages"][0][1], **data))
             write_csv(folder / "summary.csv", rows)
     finally:
@@ -305,7 +332,7 @@ def campaign(kind, label, seed, retry=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("kind", choices=["fixed", "switch", "hot", "p0", "screen"])
+    parser.add_argument("kind", choices=["fixed", "switch", "hot", "p0", "w4", "screen"])
     parser.add_argument("label")
     parser.add_argument("--seed", type=int, default=20261217)
     parser.add_argument("--retry-incomplete", action="store_true")

@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const {Gateway, Wallets} = require('fabric-network');
-const {common, protos, orderer} = require('fabric-protos');
+const {common, protos, orderer, rwset, kvrwset} = require('fabric-protos');
 
 function decode(raw, height) {
     const block = common.Block.decode(raw);
@@ -19,14 +19,28 @@ function decode(raw, height) {
         }
         if (head.type !== 3) throw Error('Unexpected envelope type ' + head.type);
         const action = protos.Transaction.decode(payload.data).actions[0];
-        const proposal = protos.ChaincodeActionPayload.decode(action.payload).chaincode_proposal_payload;
+        const decoded = protos.ChaincodeActionPayload.decode(action.payload);
+        const proposal = decoded.chaincode_proposal_payload;
         const input = protos.ChaincodeProposalPayload.decode(proposal).input;
         const spec = protos.ChaincodeInvocationSpec.decode(input).chaincode_spec;
-        const [op, org, hash, , round] = spec.input.args.map(a => a.toString());
+        const [op, org, hash, , round, planned] = spec.input.args.map(a => a.toString());
         if (spec.chaincode_id.name !== 'fedchain' || op !== 'UpdateLocalModel') {
             throw Error('Unrelated transaction at height ' + height);
         }
-        return {height, index, code, txid: head.tx_id, org, hash, round: Number(round)};
+        const response = protos.ProposalResponsePayload.decode(decoded.action.proposal_response_payload);
+        const results = protos.ChaincodeAction.decode(response.extension).results;
+        const ns = rwset.TxReadWriteSet.decode(results).ns_rwset.filter(s => s.namespace === 'fedchain');
+        if (ns.length !== 1) throw Error('Missing or duplicate fedchain namespace');
+        const state = kvrwset.KVRWSet.decode(ns[0].rwset);
+        if (state.reads.length !== 1 || state.writes.length !== 1 ||
+            state.reads[0].key !== org || state.writes[0].key !== org || state.writes[0].is_delete) {
+            throw Error('Unexpected read/write set at ' + height + '/' + index);
+        }
+        const version = state.reads[0].version;
+        return {height, index, code, txid: head.tx_id, org, hash, round: Number(round),
+            planned: Number(planned), argBytes: spec.input.args.reduce((n, a) => n + a.length, 0),
+            readBlock: version ? Number(version.block_num) : null,
+            readIndex: version ? Number(version.tx_num) : null};
     });
 }
 

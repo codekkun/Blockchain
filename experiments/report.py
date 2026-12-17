@@ -60,8 +60,8 @@ def paired(rows):
     for (rep, rate, seed), batch in sorted(batches.items()):
         for (mode, count, timeout), target in sorted(batch.items()):
             baseline = []
-            if mode in ("W2", "W3") and timeout == "4s":
-                baseline.append(("W1" if mode == "W2" else "W2", count, timeout))
+            if mode in ("W2", "W3", "W4") and timeout == "4s":
+                baseline.append(({"W2": "W1", "W3": "W2", "W4": "W3"}[mode], count, timeout))
             if count != 10 and timeout == "4s":
                 baseline.append((mode, 10, timeout))
             if timeout != "4s":
@@ -71,7 +71,10 @@ def paired(rows):
                     continue
                 base = batch[arm]
                 row = dict(rep=rep, rate=rate, seed=seed, target=target["label"], base=base["label"])
-                for key in ("validTPS", "valid", "p95Ms", "mvccPct", "failPct"):
+                keys = ("validTPS", "valid", "p95Ms", "mvccPct", "failPct")
+                if "versionedReads" in target:
+                    keys += ("blockTPS", "timeouts", "peakLagBlocks", "drainMs")
+                for key in keys:
                     row[key+"Delta"] = target[key]-base[key] if None not in (target[key], base[key]) else None
                 result.append(row)
     return result

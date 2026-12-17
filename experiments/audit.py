@@ -45,11 +45,18 @@ def check_schedule(clients, trial, origin):
         w, j = r["worker"], r["seq"]
         require(0 <= w < 10 and 1 <= j <= len(offsets) and (w, j) not in seen, "Bad worker quotas")
         seen.add((w, j))
-        key = {"W1": j % 10, "W2": (w+j) % 10, "W3": 10*w+j%10}[trial["mode"]]
+        if trial["mode"] == "W4":
+            require(j <= 4095, "W4 key range exceeded")
+            org = "w" + (str(w) if w else "") + f"{j:03x}"
+        else:
+            key = {"W1": j % 10, "W2": (w+j) % 10, "W3": 10*w+j%10}[trial["mode"]]
+            org = f"org{key}"
         rid = hashlib.sha256(f"{trial['seed']}/{w}/{j}".encode()).hexdigest()[:24]
-        require((r["org"], r["planned"], r["hash"]) == (f"org{key}", offsets[j-1], rid),
+        require((r["org"], r["planned"], r["hash"]) == (org, offsets[j-1], rid),
                 f"Schedule mismatch at worker {w}, request {j}")
     require(len(seen) == len(offsets)*10, "Lost request records")
+    if trial["mode"] == "W4":
+        require(len({r["org"] for r in clients}) == len(clients), "W4 reused a key within a trial")
 
 
 def ledger(out, trial):
@@ -101,7 +108,7 @@ def errors(lines):
         if previous and "message=Peer endorsements do not match" in line:
             mismatch.add(previous)
         previous = None
-        head = re.search(r"using arguments \[org\d+,([0-9a-f]{24}),", line)
+        head = re.search(r"using arguments \[(?:org\d+|w[0-9a-f]{3,4}),([0-9a-f]{24}),", line)
         if not head:
             continue
         exception = line.partition("with error: ")[2]
@@ -131,6 +138,8 @@ def reconcile(clients, txs, lines):
             require(rid not in rejected, f"Rejected request found in block {txid}")
             require((tx["org"], tx["hash"], tx["round"]) == (r["org"], rid, r["seq"]),
                     f"Request arguments do not match ledger for {txid}")
+            if "planned" in tx:
+                require(tx["planned"] == r["planned"], f"Timestamp mismatch for {txid}")
             r["result"] = {0: "valid", 11: "mvcc"}.get(tx["code"], "other")
             for k in ("height", "index", "commit", "code"):
                 r[k] = tx[k]
@@ -213,6 +222,12 @@ def audit(out):
     seconds = (stop - begin) / 1000
     require(seconds > 0, "Empty observation window")
     txs, events, sizes = ledger(out, trial)
+    if trial.get("checkVersions"):
+        first = read(out / "start.json")["height"]
+        for tx in txs.values():
+            require(tx["readBlock"] is not None and tx["readIndex"] is not None, "Missing preloaded key")
+            if trial["mode"] == "W4":
+                require(tx["readBlock"] < first, "W4 read a key modified within this trial")
     switches = trial.get("switches", [])
     require(len(events) == len(switches), "Unexpected number of switches")
     for (offset, count, timeout), event in zip(switches, events):
@@ -259,6 +274,12 @@ def audit(out):
                 waitMs=max(0, max(r["final"] for r in clients)-stop),
                 blocks=len(sizes), switches=len(events), avgBlockSize=len(txs)/len(sizes) if sizes else None)
     require(data["unknown"] == 0, f"{data['unknown']} unresolved transactions; inspect joined.csv")
+    if trial.get("preload"):
+        require(data["valid"] == expected, "Incomplete key preload")
+    if trial.get("checkVersions"):
+        data["uniqueKeys"] = len({r["org"] for r in clients})
+        data["versionedReads"] = len(txs)
+        data["argumentBytes"] = sum(t["argBytes"] for t in txs.values())
     require(data["valid"] and commits, "No valid transactions or observed commits; inspect discovery and endorsements")
     data.update(contention(clients, txs, begin, stop))
     if (out / "resources.jsonl").exists() or "rep" in trial:

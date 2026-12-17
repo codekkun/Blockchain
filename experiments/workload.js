@@ -7,8 +7,11 @@ const path = require('path');
 function request(mode, seed, worker, seq, planned) {
     const base = seq % 10;
     const index = {W1: base, W2: (seq + worker) % 10, W3: 10 * worker + base}[mode];
-    if (index === undefined) throw Error('Unknown workload ' + mode);
-    const org = 'org' + index;
+    if (index === undefined && mode !== 'W4') throw Error('Unknown workload ' + mode);
+    // Preserve W3's key width (4 bytes for worker 0, 5 for the others).
+    // Preload these exact keys once; each is then updated only once per trial.
+    if (mode === 'W4' && (seq < 1 || seq > 0xfff)) throw Error('W4 per-worker quota exceeds 4095');
+    const org = mode === 'W4' ? 'w' + (worker || '') + seq.toString(16).padStart(3, '0') : 'org' + index;
     // A request has the same ID and vector in every member of a paired trial.
     const hash = createHash('sha256').update([seed, worker, seq].join('/')).digest('hex').slice(0, 24);
     let state = parseInt(hash.slice(0, 8), 16);
@@ -16,7 +19,7 @@ function request(mode, seed, worker, seq, planned) {
         state = (Math.imul(1664525, state) + 1013904223) >>> 0;
         return state / 4294967296;
     });
-    // Compensate for the extra byte of org10..org99 in both org and URL.
+    // Compensate for differing key lengths in both org and URL.
     const url = './' + org + '/' + hash + '_'.repeat(2 * (5 - org.length));
     return [org, hash, url, String(seq), String(planned), JSON.stringify(vector)];
 }

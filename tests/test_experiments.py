@@ -29,6 +29,34 @@ def message(r, error):
 
 
 class Campaign(unittest.TestCase):
+    def test_w4_schedule_matches_preload(self):
+        plan = run.schedule("w4", 402501)
+        self.assertEqual(len(plan), 12)
+        self.assertEqual([run.spec(t)["test"]["rounds"][0]["txNumber"]
+                          for t in run.preload(402501)], [100, 18750])
+        for i in range(3):
+            group = plan[i*4:(i+1)*4]
+            self.assertEqual({(t["mode"], t["count"]) for t in group},
+                             {("W3", 10), ("W3", 50), ("W4", 10), ("W4", 50)})
+            self.assertEqual(len({t["seed"] for t in group}), 1)
+            self.assertTrue(all(t["checkVersions"] and t["warmup"] == 15 and
+                                t["stages"] == [[75, 250]] and t["timeout"] == "4s" for t in group))
+        with self.assertRaises(ValueError):
+            run.spec(dict(plan[0], mode="W4", stages=[[410,100]]))
+
+    def test_w4_audit_keys_and_gateway_log(self):
+        rows = [dict(request(w), org=f"w{w or ''}001", hash=hashlib.sha256(
+            f"42/{w}/1".encode()).hexdigest()[:24]) for w in range(10)]
+        trial = dict(mode="W4", seed=42, stages=[[1,10]])
+        audit.check_schedule(rows, trial, 1000)
+        timed, rejected, _ = audit.errors([message(rows[0], "TimeoutError"),
+                                          message(rows[1], "No valid responses from any peers.")])
+        self.assertEqual(timed, {rows[0]["hash"]})
+        self.assertEqual(rejected, {rows[1]["hash"]})
+        rows[1]["org"] = rows[0]["org"]
+        with self.assertRaises(ValueError):
+            audit.check_schedule(rows, trial, 1000)
+
     def test_paired_randomized_blocks(self):
         for kind, size in [("p0", 36), ("screen", 72)]:
             plan = run.schedule(kind, 42)
