@@ -1,0 +1,46 @@
+{
+  "created": "2026-12-17T09:23:05.883347+00:00",
+  "host": "Windows-11-10.0.26300-SP0",
+  "cpus": 14,
+  "python": "3.13.7",
+  "node": "v24.18.0",
+  "docker": "29.9.2 14 16503099392",
+  "fabric": "peer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n Chaincode:\n  Base Docker Label: org.hyperledger.fabric\n  Docker Namespace: hyperledger\n\n",
+  "git": "b5baa5cd3bc14b490bf37e3bfecf19daee86e98b",
+  "sha256": {
+    "experiments/audit.py": "8ead49dc87a584929009b3aadd332c409750731c10af6d897d8d5170ce0ef9ea",
+    "experiments/blocks.js": "98c931c8e27c89b1107be8a33c6bb259dc89b4b8edb8f1337cc14573f06ab181",
+    "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+    "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+    "experiments/lab.py": "fdf6024f492c112a78f1462a975c62280a1cf2b454cc412427aa2cebe39304e4",
+    "experiments/network.sh": "36cc8396825e1454f36576ee0dcc3f756b16dbace5b3cd4dc126e1682eaee826",
+    "experiments/pace.js": "fcef02df02e4cb69b2209766cde84975b91d1c25a1db9580458620ca5a870ef9",
+    "experiments/report.py": "8f98033e0bcab93bad054b720a0ed3dfed5f60d58cc050b6f71f1b672e2a14f8",
+    "experiments/run.py": "b7913d9461a9ef537efaf4fe826c74cf0bc8ce0de7c8a2c27983e69643cd4478",
+    "experiments/workload.js": "7876d57a9a9c5d772d670468d1cf86bf9446b9dfbc491836eaa8bf1df7596ae9",
+    ".lab/builder/fedchain": "bce4085f37775395edf3ccccada51bdc0a016f9b06d7b1437e7ca8ac7119e6f5",
+    ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc",
+    ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+    "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+    "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+    "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+    "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "df9d11f2ae5812aa16fd7dc97dcc03adb18a89e8a822f30895315ef89bfab2c2",
+    "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "c783f8effb63d33c1d8bf5ac8d1064886f90ac99a2b9a14088829192b4b925e6",
+    "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1"
+  },
+  "seed": 402501,
+  "workers": 10,
+  "warmupSeconds": 15,
+  "observeSeconds": 60,
+  "images": {
+    "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b",
+    "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77",
+    "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60"
+  },
+  "offlineAudit": {
+    "audit.py": "8ead49dc87a584929009b3aadd332c409750731c10af6d897d8d5170ce0ef9ea",
+    "report.py": "855f83e825bc67bc8f7500722d6f17ff892d3e28d66bad182d405a380243dbb9",
+    "versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+    "plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a"
+  }
+}

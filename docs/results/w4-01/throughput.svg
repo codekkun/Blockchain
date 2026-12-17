@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img">
+<title>W3 与 W4 的业务交易提交速率</title>
+<desc>蓝色为有效提交，橙色为无效提交。两段合计为观测窗口内的业务交易提交速率。</desc>
+<rect width="960" height="380" fill="white"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#19334b">
+<text x="26" y="35" font-size="22" text-anchor="start" font-weight="700">每秒提交的业务交易中，有多少笔生效？</text>
+<rect x="676.00" y="21" width="14.00" height="14" fill="#1467a5"/>
+<text x="698" y="34" font-size="16" text-anchor="start" font-weight="400">有效提交</text>
+<rect x="813.00" y="21" width="14.00" height="14" fill="#ea9044"/>
+<text x="835" y="34" font-size="16" text-anchor="start" font-weight="400">无效提交</text>
+<text x="26" y="65" font-size="15" text-anchor="start" font-weight="400">输入 250 TPS  ·  每轮连续观测 60 秒  ·  同一条件取三轮均值</text>
+<rect x="174.00" y="104" width="1.00" height="218" fill="#d6dfe9"/>
+<text x="174.0" y="95" font-size="14" text-anchor="middle" font-weight="400">0</text>
+<rect x="281.00" y="104" width="1.00" height="218" fill="#d6dfe9"/>
+<text x="281.0" y="95" font-size="14" text-anchor="middle" font-weight="400">50</text>
+<rect x="388.00" y="104" width="1.00" height="218" fill="#d6dfe9"/>
+<text x="388.0" y="95" font-size="14" text-anchor="middle" font-weight="400">100</text>
+<rect x="495.00" y="104" width="1.00" height="218" fill="#d6dfe9"/>
+<text x="495.0" y="95" font-size="14" text-anchor="middle" font-weight="400">150</text>
+<rect x="602.00" y="104" width="1.00" height="218" fill="#d6dfe9"/>
+<text x="602.0" y="95" font-size="14" text-anchor="middle" font-weight="400">200</text>
+<rect x="709.00" y="104" width="1.00" height="218" fill="#d6dfe9"/>
+<text x="709.0" y="95" font-size="14" text-anchor="middle" font-weight="400">250</text>
+<text x="809" y="95" font-size="15" text-anchor="end" font-weight="700">有效 TPS</text>
+<text x="927" y="95" font-size="15" text-anchor="end" font-weight="700">合计 TPS</text>
+<text x="26" y="135" font-size="16" text-anchor="start" font-weight="400">10 笔</text>
+<text x="112" y="135" font-size="16" text-anchor="start" font-weight="700">W3</text>
+<rect x="174.00" y="114" width="14.56" height="30" fill="#1467a5"/>
+<rect x="188.56" y="114" width="346.86" height="30" fill="#ea9044"/>
+<text x="809" y="135" font-size="17" text-anchor="end" font-weight="700">6.81</text>
+<text x="927" y="135" font-size="17" text-anchor="end" font-weight="400">168.89</text>
+<text x="26" y="186" font-size="16" text-anchor="start" font-weight="400">10 笔</text>
+<text x="112" y="186" font-size="16" text-anchor="start" font-weight="700">W4</text>
+<rect x="174.00" y="165" width="329.68" height="30" fill="#1467a5"/>
+<rect x="503.68" y="165" width="0.00" height="30" fill="#ea9044"/>
+<text x="809" y="186" font-size="17" text-anchor="end" font-weight="700">154.06</text>
+<text x="927" y="186" font-size="17" text-anchor="end" font-weight="400">154.06</text>
+<text x="26" y="253" font-size="16" text-anchor="start" font-weight="400">50 笔</text>
+<text x="112" y="253" font-size="16" text-anchor="start" font-weight="700">W3</text>
+<rect x="174.00" y="232" width="509.22" height="30" fill="#1467a5"/>
+<rect x="683.22" y="232" width="25.18" height="30" fill="#ea9044"/>
+<text x="809" y="253" font-size="17" text-anchor="end" font-weight="700">237.96</text>
+<text x="927" y="253" font-size="17" text-anchor="end" font-weight="400">249.72</text>
+<text x="26" y="304" font-size="16" text-anchor="start" font-weight="400">50 笔</text>
+<text x="112" y="304" font-size="16" text-anchor="start" font-weight="700">W4</text>
+<rect x="174.00" y="283" width="531.43" height="30" fill="#1467a5"/>
+<rect x="705.43" y="283" width="0.00" height="30" fill="#ea9044"/>
+<text x="809" y="304" font-size="17" text-anchor="end" font-weight="700">248.33</text>
+<text x="927" y="304" font-size="17" text-anchor="end" font-weight="400">248.33</text>
+<rect x="26.00" y="211" width="901.00" height="1" fill="#d6dfe9"/>
+<text x="26" y="355" font-size="15" text-anchor="start" font-weight="400">W3 循环使用 100 个机构键，W4 每轮使用 18,750 个不同键。停发后才提交的交易不计入图中。</text>
+</g>
+</svg>

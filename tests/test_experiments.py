@@ -10,8 +10,10 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 import audit
 import lab
+import plot_w4
 import report
 import run
+import versions
 
 
 def request(i, status="failed"):
@@ -56,6 +58,28 @@ class Campaign(unittest.TestCase):
         rows[1]["org"] = rows[0]["org"]
         with self.assertRaises(ValueError):
             audit.check_schedule(rows, trial, 1000)
+
+    def test_version_replay_only_advances_after_valid_writes(self):
+        latest = {"org0": (5, 1)}
+        tx = dict(org="org0", height=7, index=3, readBlock=5, readIndex=1, code=0)
+        self.assertFalse(versions.check_version(tx, latest))
+        self.assertTrue(versions.check_version(dict(tx, index=4, code=11), latest))
+        self.assertTrue(versions.check_version(dict(tx, height=8, code=11), latest))
+        self.assertEqual(latest["org0"], (7, 3))
+        for bad in [dict(tx, height=8), dict(tx, org="missing"), dict(tx, height=9, readBlock=8)]:
+            with self.assertRaises(ValueError):
+                versions.check_version(bad, latest)
+
+    def test_w4_gain_decomposition(self):
+        common = dict(rep=1, rate=250, seed=42, count=10, timeout="4s", valid=1000,
+                      versionedReads=18750, timeouts=0, peakLagBlocks=0, drainMs=0,
+                      p95Ms=200, mvccPct=5, failPct=5)
+        rows = [dict(common, mode="W3", label="W3", blockTPS=130, validTPS=5),
+                dict(common, mode="W4", label="W4", blockTPS=120, validTPS=120)]
+        pair, = report.paired(rows)
+        self.assertEqual(pair["validTPSDelta"], 115)
+        self.assertEqual(pair["blockTPSDelta"], -10)
+        self.assertEqual(pair["avoidedInvalidTPS"], 125)
 
     def test_paired_randomized_blocks(self):
         for kind, size in [("p0", 36), ("screen", 72)]:
@@ -243,6 +267,41 @@ class Campaign(unittest.TestCase):
             for key in ("validTPS", "validPct", "mvccPct", "p95Ms"):
                 self.assertAlmostEqual(float(group[key+"Mean"]), sum(float(r[key]) for r in matches)/3,
                                        delta=0.00002)
+
+    def test_published_w4_data(self):
+        base = lab.ROOT / "docs/results/w4-01"
+        def table(name):
+            with (base / (name + ".csv")).open(encoding="utf8", newline="") as f:
+                return list(csv.DictReader(f))
+        rows = table("trials")
+        plan = run.schedule("w4", audit.read(base / "environment.json")["seed"])
+        self.assertEqual(len(rows), len(plan))
+        self.assertEqual(sum(int(r["n"]) for r in rows), 225000)
+        self.assertEqual(sum(int(r["valid"]) for r in table("preload")), 18850)
+        versions_by_label = {r["label"]: r for r in table("versions")}
+        lookup = {r["label"]: r for r in rows}
+        for i, (r, t) in enumerate(zip(rows, plan), 1):
+            self.assertEqual(r["label"], run.trial_dir(base, i, t).name)
+            self.assertEqual(int(r["seed"]), t["seed"])
+            self.assertEqual(int(r["uniqueKeys"]), 100 if r["mode"] == "W3" else 18750)
+            self.assertEqual(int(r["unknown"]), 0)
+            v = versions_by_label[r["label"]]
+            self.assertEqual(v["staleReads"], r["mvcc"])
+            self.assertEqual(int(v["reads"]), sum(int(r[k]) for k in ("valid", "mvcc", "other")))
+            self.assertEqual(int(v["reads"])+int(r["notInBlock"]), int(r["n"]))
+        pairs = table("pairs")
+        self.assertEqual(len(pairs), 12)
+        for p in pairs:
+            a, b = lookup[p["target"]], lookup[p["base"]]
+            self.assertEqual(a["seed"], b["seed"])
+            self.assertAlmostEqual(float(p["validTPSDelta"]), float(a["validTPS"])-float(b["validTPS"]),
+                                   delta=0.00002)
+            self.assertAlmostEqual(float(p["validTPSDelta"]),
+                                   float(p["blockTPSDelta"])+float(p["avoidedInvalidTPS"]), delta=0.00002)
+        self.assertEqual(len(table("recheck-trials")), 2)
+        self.assertEqual(table("recheck-heights")[0]["endBlockHash"],
+                         table("recheck-heights")[1]["startBlockHash"])
+        self.assertEqual(plot_w4.render(table("groups")), (base/"throughput.svg").read_text(encoding="utf8"))
 
     def test_ledger_config_boundary(self):
         with TemporaryDirectory() as tmp:

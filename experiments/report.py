@@ -1,4 +1,4 @@
-"""Recheck every completed trial and summarize paired P0 or screening results, offline."""
+"""Recheck completed trials and summarize paired P0, W4 or screening results offline."""
 import argparse
 from collections import defaultdict
 import csv
@@ -7,6 +7,7 @@ import statistics
 
 from audit import audit, read, require
 from run import trial_dir, write_csv
+from versions import verify_versions
 
 
 def verified(folder, partial=False):
@@ -76,6 +77,9 @@ def paired(rows):
                     keys += ("blockTPS", "timeouts", "peakLagBlocks", "drainMs")
                 for key in keys:
                     row[key+"Delta"] = target[key]-base[key] if None not in (target[key], base[key]) else None
+                if "versionedReads" in target:
+                    # validTPS = blockTPS - invalidTPS, all in the same commit window.
+                    row["avoidedInvalidTPS"] = row["validTPSDelta"] - row["blockTPSDelta"]
                 result.append(row)
     return result
 
@@ -117,6 +121,9 @@ def report(folder, partial):
     prefix = "partial-" if partial else ""
     tables = {"trials": rows, "groups": group_stats(rows), "pairs": paired(rows),
               "pool-replay": pool_replay(folder, rows)}
+    if not partial and any(r["mode"] == "W4" for r in rows) and not (
+            len(rows) == 2 and folder.name.startswith("recheck-")):
+        tables.update(verify_versions(folder, rows))
     for name, table in tables.items():
         if table:
             for row in table:
