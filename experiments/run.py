@@ -18,10 +18,11 @@ import time
 import urllib.request
 from threading import Event
 
-from audit import audit, read
+import lab
+from audit import audit, read, records, require
 from lab import COMPOSE, HERE, LAB, MODULES, PEER, ROOT, batch, exclusive, node_env, output, status
 
-RUNS = ROOT / "runs"
+RUNS = Path(os.environ.get("FEDCHAIN_RUNS", ROOT / "runs")).resolve()
 WORKERS = 10
 
 
@@ -84,6 +85,7 @@ def monitor(out, done):
     with (out / "resources.jsonl").open("w") as dest:
         while not done.is_set():
             sample = {"time": now(), "free": shutil.disk_usage(out).free}
+            sample["workspaceFree"] = shutil.disk_usage(ROOT).free
             for i, name in enumerate(("orderer", "peer1", "peer2")):
                 with opener.open(f"http://127.0.0.1:1944{i}/metrics", timeout=3) as response:
                     lines = response.read().decode().splitlines()
@@ -162,9 +164,17 @@ def collect(out, first, wall):
                        check=True, env=node_env(), stdout=dest, timeout=240)
 
 
+def check_space(folder, trials):
+    # The three short, standalone smoke tests send at most 1,800 requests.
+    smoke_only = all("rep" not in t and not t.get("preload") and
+                     sum(s*r for s, r in t["stages"]) <= 1800 for t in trials)
+    minimum = 1 if smoke_only else 2
+    if min(shutil.disk_usage(ROOT).free, shutil.disk_usage(folder).free) < minimum * 1024**3:
+        raise RuntimeError(f"Need at least {minimum} GiB free on workspace and results volumes")
+
+
 def run(out, trial):
-    if shutil.disk_usage(ROOT).free < 2 * 1024**3:
-        raise RuntimeError("Insufficient space on the current workspace volume")
+    check_space(out.parent, [trial])
     out.mkdir(parents=True)
     save(out / "trial.json", trial)
     status()
@@ -203,7 +213,38 @@ def preload(seed):
             for i, (mode, count, stage) in enumerate([("W3", 10, [2, 50]), ("W4", 50, [125, 150])])]
 
 
-def schedule(kind, seed):
+def saturation_plan(seed, rates, reps, counts):
+    """Counterbalance capacities and input order while sharing a seed within each pair."""
+    rng = random.Random(seed)
+    rates, counts = list(rates), list(counts)
+    if not rates or len(set(rates)) != len(rates) or reps < 1 or not counts or len(set(counts)) != len(counts):
+        raise ValueError("Expected unique rates and capacities, and positive repetitions")
+    if not set(counts) <= {10, 50} or any(r <= 0 or r > 250 for r in rates):
+        raise ValueError("Select capacity 10 or 50 and a rate within the preloaded W4 pool (1-250)")
+    rng.shuffle(rates)
+    rng.shuffle(counts)
+    positions = {r: i for i, r in enumerate(rates)}
+    plan = []
+    for rep in range(reps):
+        for rate in rates:
+            paired = rng.randrange(2**31)
+            # Extend only warmup to reach an equal integer quota per worker.
+            sec = next(s for s in range(75, 75+WORKERS) if (s*rate) % WORKERS == 0)
+            if sec * rate > 18750:
+                raise ValueError("Not enough preloaded W4 keys")
+            for count in (counts if (rep+positions[rate]) % 2 == 0 else counts[::-1]):
+                plan.append(dict(mode="W4", rep=rep+1, count=count, timeout="4s", seed=paired,
+                                 stages=[[sec, rate]], warmup=sec-60, checkVersions=True, saturation=True))
+        if len(rates) > 1:
+            rates = rates[1:] + rates[:1]
+    return plan
+
+
+def schedule(kind, seed, rates=None, reps=None, counts=None):
+    if kind == "saturation":
+        return saturation_plan(seed, rates or [150, 200], 3 if reps is None else reps, counts or [10, 50])
+    if any(value is not None for value in (rates, reps, counts)):
+        raise ValueError("--rates, --reps and --counts apply only to saturation")
     rng = random.Random(seed)
     if kind in ("fixed", "switch", "hot"):
         return [dict(smoke(kind), seed=seed)]
@@ -274,29 +315,89 @@ def write_csv(path, rows):
     temp.replace(path)
 
 
-def campaign(kind, label, seed, retry=False):
+def carry_versions(previous, plan):
+    """Link a follow-up W4 sweep to the preceding batch, including the reset configuration."""
+    source = previous / "initial-versions.json"
+    latest = read(source) if source.exists() else {}
+    stages = read(previous / "plan.json")
+    for i, trial in enumerate(stages, 1):
+        out = trial_dir(previous, i, trial)
+        require((out/"result.json").exists() and read(out/"trial.json") == trial, "Incomplete previous batch")
+        if trial["mode"] == "W4":
+            for tx in records(out / "blocks.jsonl"):
+                if tx["code"] == 0:
+                    latest[tx["org"]] = [tx["height"], tx["index"]]
+    previous_end = read(trial_dir(previous, len(stages), stages[-1])/"end.json")
+    actual = status()
+    require(actual == previous_end or
+            (actual["height"] == previous_end["height"]+1 and
+             actual["previousBlockHash"] == previous_end["currentBlockHash"]),
+            "Unexpected ledger gap after previous batch")
+    quota = max(s*r//WORKERS for t in plan for s, r in t["stages"])
+    required = {"w"+(str(i) if i else "")+f"{j:03x}" for i in range(WORKERS) for j in range(1, quota+1)}
+    require(required <= latest.keys(), "Previous batch does not cover all requested W4 keys")
+    return latest
+
+
+def campaign(kind, label, seed, retry=False, rates=None, reps=None, counts=None, previous=None, keep=False):
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", label):
         raise ValueError("Use a simple campaign name")
     folder = RUNS / label
-    plan = schedule(kind, seed)
+    plan = schedule(kind, seed, rates, reps, counts)
+    if previous and kind != "saturation":
+        raise ValueError("--previous applies only to saturation")
     if folder.resolve().parent != RUNS.resolve():
         raise ValueError("Campaign outside runs directory")
+    setup = []
+    if kind == "w4":
+        setup = preload(seed)
+    elif kind == "saturation" and not previous:
+        setup = preload(seed)[1:]
+    execute_batch(folder, plan, setup, retry, previous, keep)
+
+
+def execute_batch(folder, plan, setup, retry=False, previous=None, keep=False, reference=None):
+    """One network per batch, including preloads. Offline reports never manage Docker."""
+    from report import report
+
+    folder = folder.resolve()
+    if folder.is_relative_to(LAB.resolve()):
+        raise ValueError("Results must be outside the disposable .lab directory")
     folder.mkdir(parents=True, exist_ok=True)
     if (folder / "plan.json").exists():
         if read(folder / "plan.json") != plan:
             raise ValueError("Schedule changed; use a new campaign name")
+        if lab.owner().get("folder") != str(folder) and all(
+                (trial_dir(folder, i, t) / "result.json").is_file() for i, t in enumerate(plan, 1)):
+            report(folder, False)
+            return
+    elif any(folder.iterdir()):
+        raise ValueError("Campaign folder is not empty; use a new label")
+    check_space(folder, setup + plan)
+    with lab.batch_network(folder, previous, keep):
+        measure(folder, plan, setup, retry, previous, reference)
+        report(folder, False)
+
+
+def measure(folder, plan, setup, retry, previous, reference):
+    current = manifest()
+    shared = ("experiments/pace.js", "experiments/workload.js", ".deps/caliper/package-lock.json",
+              ".lab/builder/fedchain", ".lab/builder/bin/run")
+    if reference:
+        original = read(reference / "manifest.json")
+        for key in shared:
+            require(current["sha256"][key] == original["sha256"][key], f"{key} changed since reference")
+    if (folder / "plan.json").exists():
         original = read(folder / "manifest.json")
-        current = manifest()
-        for key in ("experiments/pace.js", "experiments/workload.js", ".deps/caliper/package-lock.json",
-                    ".lab/builder/fedchain", ".lab/builder/bin/run"):
+        for key in shared:
             if current["sha256"][key] != original["sha256"][key]:
                 raise ValueError(f"{key} changed; use a new campaign name")
         if current["sha256"] != original["sha256"]:
             save(folder / f"resume-{now()}.json", current)
     else:
-        if any(folder.iterdir()):
-            raise ValueError("Campaign folder is not empty; use a new label")
-        save(folder / "manifest.json", manifest())
+        if previous:
+            save(folder / "initial-versions.json", carry_versions(previous, plan))
+        save(folder / "manifest.json", current)
         (folder / "source").mkdir()
         for path in HERE.iterdir():
             if path.suffix in (".py", ".js", ".sh", ".yaml"):
@@ -305,9 +406,7 @@ def campaign(kind, label, seed, retry=False):
     rows = []
     changed = False
     jobs = [(trial_dir(folder, i, t), t) for i, t in enumerate(plan, 1)]
-    if kind == "w4":
-        setup = preload(seed)
-        jobs = [(folder / ("preload-" + t["mode"]), t) for t in setup] + jobs
+    jobs = [(folder / ("preload-" + t["mode"]), t) for t in setup] + jobs
     try:
         for out, trial in jobs:
             if (out / "trial.json").exists() and read(out / "trial.json") != trial:
@@ -322,6 +421,11 @@ def campaign(kind, label, seed, retry=False):
                 changed = True
                 data = run(out, trial)
             if trial.get("preload"):
+                if plan[0].get("saturation") and trial["mode"] == "W4":
+                    versions = {t["org"]: [t["height"], t["index"]]
+                                for t in records(out / "blocks.jsonl") if t["code"] == 0}
+                    require(len(versions) == data["n"], "Invalid saturation preload")
+                    save(folder / "initial-versions.json", versions)
                 continue
             rows.append(dict(rep=trial.get("rep", 0), rate=trial["stages"][0][1], **data))
             write_csv(folder / "summary.csv", rows)
@@ -332,10 +436,16 @@ def campaign(kind, label, seed, retry=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("kind", choices=["fixed", "switch", "hot", "p0", "w4", "screen"])
+    parser.add_argument("kind", choices=["fixed", "switch", "hot", "p0", "w4", "screen", "saturation"])
     parser.add_argument("label")
     parser.add_argument("--seed", type=int, default=20261217)
     parser.add_argument("--retry-incomplete", action="store_true")
+    parser.add_argument("--rates", type=int, nargs="+")
+    parser.add_argument("--reps", type=int)
+    parser.add_argument("--counts", type=int, nargs="+")
+    parser.add_argument("--previous", type=Path, help="preceding W4 batch directory for exact version replay")
+    parser.add_argument("--keep-ledger", action="store_true", help="retain this network for an explicit follow-up")
     args = parser.parse_args()
     with exclusive(), keep_awake():
-        campaign(args.kind, args.label, args.seed, args.retry_incomplete)
+        campaign(args.kind, args.label, args.seed, args.retry_incomplete, args.rates, args.reps, args.counts,
+                 args.previous, args.keep_ledger)

@@ -16,13 +16,10 @@
 
 ~~~powershell
 npm --prefix .deps/caliper ci --no-audit --no-fund
-python experiments/lab.py up
 python experiments/run.py fixed check-fixed --seed 42
-python experiments/report.py runs/check-fixed
-python experiments/lab.py stop
 ~~~
 
-新实验自动生成证书和连接配置，按交易 ID 对账，输出在本地 `runs/`。下方流程保留给需要复原历史部署的读者。
+新批次自动部署独立网络，按交易 ID 对账。完整报告写入 `runs/` 后自动清理本批次账本和部署文件。中断或验收失败时保留现场，恢复和离线复核方式见[实验操作说明](experiments/README.md)。下方流程保留给需要复原历史部署的读者。
 
 ## 历史代码范围与环境
 

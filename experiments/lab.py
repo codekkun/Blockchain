@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -13,9 +14,18 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LAB = ROOT / ".lab"
 MODULES = ROOT / ".deps/caliper/node_modules"
-COMPOSE = ["docker", "compose", "-f", str(HERE / "compose.yaml")]
+PROJECT = "fedchain22"
+COMPOSE = ["docker", "compose", "-p", PROJECT, "-f", str(HERE / "compose.yaml")]
 TOOLS = COMPOSE + ["exec", "-T", "tools", "bash", "/experiment/network.sh"]
 PEER = "peer0.org1.example.com"
+LEDGERS = {key: f"{PROJECT}_{key}" for key in ("orderer", "peer1", "peer2")}
+OWNER = LAB / "batch.json"
+GENERATED = {
+    "builder", "configtx", "organizations", "package", "channel.tx", "config.block",
+    "connection.json", "current.json", "fedchain.tgz", "fedchain.tgz.tmp", "genesis.block",
+    "initialized", "mychannel.block", "network.json", "org1.tx", "org2.tx",
+    "org1anchor.tx", "org2anchor.tx",
+}
 
 
 @contextmanager
@@ -38,6 +48,87 @@ def exclusive():
 
 def output(*args, timeout=60):
     return subprocess.check_output(args, text=True, encoding="utf8", timeout=timeout)
+
+
+def check_scope():
+    """Reject other checkouts, foreign volumes and unexpected Compose overrides."""
+    if LAB.resolve() != ROOT.resolve() / ".lab":
+        raise RuntimeError("Refusing a redirected .lab directory")
+    config = json.loads(output(*COMPOSE, "config", "--format", "json"))
+    managed = {key: v["name"] for key, v in config["volumes"].items() if not v.get("external")}
+    if config["name"] != PROJECT or managed != LEDGERS:
+        raise RuntimeError("Unexpected project or ledger volume configuration")
+    ids = output("docker", "ps", "-aq", "--filter", f"label=com.docker.compose.project={PROJECT}").split()
+    if ids:
+        for container in json.loads(output("docker", "inspect", *ids)):
+            labels = container["Config"]["Labels"]
+            if Path(labels.get("com.docker.compose.project.working_dir", "")).resolve() != HERE:
+                raise RuntimeError("A different checkout owns the FedChain network")
+    existing = set(output("docker", "volume", "ls", "-q").split()).intersection(LEDGERS.values())
+    if existing:
+        for volume in json.loads(output("docker", "volume", "inspect", *sorted(existing))):
+            labels = volume.get("Labels") or {}
+            key = labels.get("com.docker.compose.volume")
+            if labels.get("com.docker.compose.project") != PROJECT or LEDGERS.get(key) != volume["Name"]:
+                raise RuntimeError("Unrecognized ledger volume " + volume["Name"])
+    return existing
+
+
+def clean():
+    """Called under exclusive(). Keep results, the lock, and external Go caches."""
+    check_scope()
+    targets = [LAB / name for name in GENERATED]
+    for path in targets:
+        if path.resolve() != LAB.resolve() / path.name or path.is_symlink():
+            raise RuntimeError(f"Refusing redirected deployment artifact: {path}")
+    subprocess.run(COMPOSE + ["down", "--volumes"], check=True)
+    if check_scope():
+        raise RuntimeError("Ledger removal incomplete; retaining local deployment state")
+    for path in targets:
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink(missing_ok=True)
+    OWNER.unlink(missing_ok=True)
+    print("Removed fedchain22 ledgers and generated deployment files. Results retained.", flush=True)
+
+
+def owner():
+    return json.loads(OWNER.read_text(encoding="utf8")) if OWNER.is_file() else {}
+
+
+@contextmanager
+def batch_network(folder, previous=None, keep=False):
+    """Hold exclusive() in the caller. A failed run or report must remain resumable."""
+    volumes = check_scope()
+    active = owner()
+    state = {"folder": str(folder.resolve()), "previous": str(previous.resolve()) if previous else None}
+    if active.get("folder") == state["folder"]:
+        if active.get("previous") != state["previous"]:
+            raise RuntimeError("Use the original --previous argument when resuming")
+    elif (folder / "plan.json").exists():
+        raise RuntimeError("Original ledger unavailable; cannot resume on a fresh network")
+    elif previous:
+        if not active.get("kept") or active.get("folder") != state["previous"]:
+            raise RuntimeError("--previous needs the preceding batch retained with --keep-ledger")
+    elif active or volumes or (LAB / "initialized").exists():
+        raise RuntimeError("Existing deployment: resume its batch or inspect before running lab.py clean")
+    if ((folder / "plan.json").exists() or previous) and (
+            volumes != set(LEDGERS.values()) or not (LAB / "initialized").exists()):
+        raise RuntimeError("Incomplete ledger or deployment; refusing to mix networks")
+    temp = OWNER.with_suffix(".tmp")
+    temp.write_text(json.dumps(state), encoding="utf8")
+    temp.replace(OWNER)
+    up()
+    yield
+    # Intentionally outside finally: audit, report and export errors retain the exact ledger.
+    if owner() != state:
+        raise RuntimeError("Ledger ownership changed during the campaign")
+    if keep:
+        OWNER.write_text(json.dumps(dict(state, kept=True)), encoding="utf8")
+        print("Ledger retained by --keep-ledger", flush=True)
+    else:
+        clean()
 
 
 def node_env(**extra):
@@ -146,10 +237,13 @@ if __name__ == "__main__":
     else:
         with exclusive():
             if args == ["up"]:
+                check_scope()
                 up()
+            elif args == ["clean"]:
+                clean()
             elif args == ["stop"]:
                 subprocess.run(COMPOSE + ["stop"], check=True)
             elif len(args) == 3 and args[0] == "batch":
                 print(status(batch(*args[1:]) + 1))
             else:
-                raise SystemExit("usage: python experiments/lab.py up|status|batch COUNT TIMEOUT|stop")
+                raise SystemExit("usage: python experiments/lab.py up|status|batch COUNT TIMEOUT|stop|clean")

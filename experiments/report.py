@@ -1,10 +1,11 @@
-"""Recheck completed trials and summarize paired P0, W4 or screening results offline."""
+"""Recheck completed trials and summarize P0, W4, saturation or screening results offline."""
 import argparse
 from collections import defaultdict
 import csv
 from pathlib import Path
 import statistics
 
+import saturation
 from audit import audit, read, require
 from run import trial_dir, write_csv
 from versions import verify_versions
@@ -121,8 +122,10 @@ def report(folder, partial):
     prefix = "partial-" if partial else ""
     tables = {"trials": rows, "groups": group_stats(rows), "pairs": paired(rows),
               "pool-replay": pool_replay(folder, rows)}
-    if not partial and any(r["mode"] == "W4" for r in rows) and not (
-            len(rows) == 2 and folder.name.startswith("recheck-")):
+    if read(folder / "plan.json")[0].get("saturation"):
+        tables.update(saturation.analyze(folder, rows))
+    elif not partial and any(r["mode"] == "W4" for r in rows) and not (
+            len(rows) == 2 and folder.name.startswith("recheck-") and not (folder / "preload-W3").exists()):
         tables.update(verify_versions(folder, rows))
     for name, table in tables.items():
         if table:

@@ -10,9 +10,11 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 import audit
 import lab
+import plot_rates
 import plot_w4
 import report
 import run
+import saturation
 import versions
 
 
@@ -31,6 +33,81 @@ def message(r, error):
 
 
 class Campaign(unittest.TestCase):
+    def test_saturation_campaign(self):
+        plan = run.schedule("saturation", 150200)
+        self.assertEqual(len(plan), 12)
+        self.assertEqual(sum(run.spec(t)["test"]["rounds"][0]["txNumber"] for t in plan), 157500)
+        for rate in (150, 200):
+            pairs = [t for t in plan if t["stages"] == [[75, rate]]]
+            self.assertEqual(len(pairs), 6)
+            for i in range(0, 6, 2):
+                a, b = pairs[i:i+2]
+                self.assertEqual(a["seed"], b["seed"])
+                self.assertEqual(a["rep"], b["rep"])
+                self.assertEqual({a["count"], b["count"]}, {10, 50})
+                self.assertTrue(a["checkVersions"] and b["checkVersions"])
+            self.assertNotEqual(pairs[0]["count"], pairs[2]["count"])
+        probe = run.schedule("saturation", 7, rates=[175], counts=[10], reps=5)
+        self.assertEqual(len(probe), 5)
+        self.assertEqual(probe[0]["stages"], [[76,175]])
+        self.assertEqual(probe[0]["warmup"], 16)
+        self.assertEqual(run.spec(probe[0])["test"]["rounds"][0]["txNumber"], 13300)
+        odd = run.schedule("saturation", 7, rates=[177], counts=[10], reps=1)[0]
+        self.assertEqual(run.spec(odd)["test"]["rounds"][0]["txNumber"], 80*177)
+        for rates in ([0], [150,150], [249], [300]):
+            with self.assertRaises(ValueError):
+                run.saturation_plan(1, rates, 1, [10])
+
+    def test_w4_batch_handoff(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            previous = {"count": 10, "mode": "W4", "stages": [[1, 10]]}
+            run.save(root / "plan.json", [previous])
+            out = run.trial_dir(root, 1, previous)
+            out.mkdir()
+            run.save(out / "trial.json", previous)
+            run.save(out / "result.json", {})
+            run.save(out / "end.json", {"height": 20, "currentBlockHash": "h"})
+            keys = ["w001"] + [f"w{i}001" for i in range(1, 10)]
+            events = [dict(code=0, org=key, height=19, index=i) for i, key in enumerate(keys)]
+            (out / "blocks.jsonl").write_text("\n".join(map(json.dumps, events)))
+            with patch.object(run, "status", return_value={"height": 21, "previousBlockHash": "h"}):
+                self.assertEqual(run.carry_versions(root, [previous]), {k: [19,i] for i,k in enumerate(keys)})
+                with self.assertRaisesRegex(ValueError, "cover"):
+                    run.carry_versions(root, [{"stages": [[2, 10]]}])
+            with patch.object(run, "status", return_value={"height": 21, "previousBlockHash": "wrong"}):
+                with self.assertRaisesRegex(ValueError, "gap"):
+                    run.carry_versions(root, [previous])
+
+    def test_saturation_criteria(self):
+        def classify(committed, growth, last, clean=True):
+            return saturation.classify(200, committed, growth, last, 200, clean)
+        self.assertEqual(classify(200, [0]*4, 50), "tracking")
+        self.assertEqual(classify(192, [10,30,80,360], 500), "mixed")
+        self.assertEqual(classify(160, [500,800,600,500], 2600), "backlogged")
+        self.assertEqual(classify(160, [700,1000,900,-200], 2600), "mixed")
+        self.assertEqual(classify(160, [500,800,600,500], 2600, False), "review")
+        self.assertEqual(saturation.classify(175, 170, [1]*4, 30, 200, True), "review")
+
+    def test_segment_boundaries_include_warmup_outstanding(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            run.save(out / "trial.json", {"warmup": 15})
+            run.save(out / "origin", 0)
+            # A commit on a boundary belongs to the following half-open interval.
+            (out/"joined.csv").write_text("sent,commit,code\n14000,15000,0\n15000,30000,0\n74000,75000,0\n")
+            sample = {k: {"ledger_blockchain_height": 1} for k in ("orderer","peer1","peer2")}
+            (out/"resources.jsonl").write_text("\n".join(json.dumps(dict(sample, time=i*15000))
+                                                        for i in range(1,5)))
+            row = dict(label="trial", mode="W4", seconds=60, uniqueKeys=3, n=3, versionedReads=3,
+                       rate=150, count=10, rep=1, sentTPS=2/60, blockTPS=2/60, validTPS=2/60,
+                       valid=3, peakLagBlocks=0, p95Ms=1, drainMs=0)
+            result, windows = saturation.trace(out, row)
+            self.assertEqual([w["committed"] for w in windows], [1,1,0,0])
+            self.assertEqual([w["endBacklog"] for w in windows], [1,0,0,1])
+            self.assertEqual(result["startBacklog"],1)
+            self.assertEqual(result["endBacklog"],1)
+
     def test_w4_schedule_matches_preload(self):
         plan = run.schedule("w4", 402501)
         self.assertEqual(len(plan), 12)
@@ -187,6 +264,8 @@ class Campaign(unittest.TestCase):
 
     def test_resume_does_not_reset_another_run(self):
         with TemporaryDirectory() as tmp, patch.object(run, "RUNS", Path(tmp)), \
+                patch.object(lab, "batch_network"), patch.object(report, "report"), \
+                patch.object(run, "check_space"), \
                 patch.object(run, "manifest", return_value={"sha256": {}}), \
                 patch.object(run, "batch", return_value=1) as batch, patch.object(run, "status"), \
                 patch.object(run, "run", return_value={"valid": 400}) as execute:
@@ -239,6 +318,57 @@ class Campaign(unittest.TestCase):
             lab.ready()
             self.assertEqual(sleep.call_count, 2)
             ping.assert_called_once_with(*lab.TOOLS, "ready")
+
+    def test_published_saturation(self):
+        base = lab.ROOT / "docs/results/saturation-01"
+
+        def table(name):
+            with (base / (name + ".csv")).open(encoding="utf8", newline="") as f:
+                return list(csv.DictReader(f))
+
+        batches = audit.read(base / "environment.json")["batches"]
+        self.assertEqual(batches["saturation-01"]["plan"], run.schedule("saturation", 150200))
+        self.assertEqual(batches["saturation-175"]["plan"],
+                         run.schedule("saturation", 175002, rates=[175], counts=[10], reps=5))
+        trials = table("trials")
+        new = [r for r in trials if not batches[r["batch"]]["reference"]]
+        self.assertEqual((len(new), len(trials), len(table("pairs"))), (17, 23, 6))
+        self.assertEqual(sum(int(r["n"]) for r in new), 224000)
+        heights = table("heights")
+        self.assertEqual(len(heights), len(new))
+        for r, h in zip(new, heights):
+            self.assertEqual((r["label"], r["batch"]), (h["label"], h["batch"]))
+            self.assertEqual(int(h["endHeight"])-int(h["startHeight"]), int(r["blocks"]))
+            self.assertEqual(r["n"], r["valid"])
+            self.assertEqual(r["n"], r["uniqueKeys"])
+            self.assertEqual(r["n"], r["versionedReads"])
+            self.assertEqual(r["timeouts"], "0")
+        self.assertEqual(heights[11]["endBlockHash"], heights[12]["startBlockHash"])
+        backlog = table("backlog")
+        segments = table("segments")
+        self.assertEqual(len(backlog), len(trials))
+        self.assertEqual(len(segments), 4*len(trials))
+        for i, (row, t) in enumerate(zip(backlog, trials)):
+            group = segments[4*i:4*i+4]
+            self.assertEqual(row["blockTPS"], t["blockTPS"])
+            self.assertEqual(row["startBacklog"], group[0]["startBacklog"])
+            self.assertEqual(row["endBacklog"], group[-1]["endBacklog"])
+            for w in group:
+                self.assertEqual((w["batch"], w["label"]), (row["batch"], row["label"]))
+                self.assertEqual(int(w["endBacklog"])-int(w["startBacklog"]),
+                                 int(w["sentInLedger"])-int(w["committed"]))
+            self.assertAlmostEqual(sum(int(w["committed"]) for w in group)/60, float(row["blockTPS"]), 5)
+            self.assertEqual(row["state"], saturation.classify(
+                float(row["sentTPS"]), float(t["blockTPS"]), [int(w["growth"]) for w in group],
+                int(row["endBacklog"]), int(row["rate"]), t["valid"] == t["n"]))
+        for c in table("capacity"):
+            match = [b for b in backlog if (b["rate"], b["count"]) == (c["rate"], c["count"])]
+            self.assertEqual(len(match), int(c["reps"]))
+            for state in ("tracking", "mixed", "backlogged", "review"):
+                self.assertEqual(int(c[state]), sum(b["state"] == state for b in match))
+            self.assertAlmostEqual(float(c["blockTPSMean"]),
+                                   sum(float(b["blockTPS"]) for b in match)/len(match), delta=1e-5)
+        self.assertEqual(plot_rates.render(backlog), (base / "rates.svg").read_text(encoding="utf8"))
 
     def test_published_p0_data(self):
         base = lab.ROOT / "docs/results/p0-01"

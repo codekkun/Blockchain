@@ -1,6 +1,6 @@
 # FedChain 链上登记实验
 
-[研究问题和实验顺序](../docs/FedChain实验结果与后续计划.md)中的 P0 使用这里的入口。命令在仓库根目录执行。历史分析脚本和 `fcrepro22` 网络无需启动。
+[研究问题和实验顺序](../docs/FedChain实验结果与后续计划.md)中的 P0、P1 使用这里的入口。命令在仓库根目录执行。历史分析脚本和 `fcrepro22` 网络无需启动。
 
 ## 环境与首次运行
 
@@ -10,8 +10,6 @@
 
 ```powershell
 npm --prefix .deps/caliper ci --no-audit --no-fund
-python experiments/lab.py up
-python experiments/lab.py status
 python experiments/run.py fixed check-fixed --seed 42
 python experiments/run.py switch check-switch --seed 42
 python experiments/run.py hot check-hot --seed 42
@@ -28,22 +26,24 @@ python experiments/report.py runs/check-switch
 
 ## 批量运行和复核
 
+一次 `run.py` 或 `recheck.py` 调用中的完整日程算一批。新批次自动创建证书、部署 Fabric、初始化链码。批内各轮使用同一账本，轮次间只调整实验参数。最后一轮结束后，脚本重新逐笔对账并生成完整报告。全部成功后才删除 `fedchain22` 的容器、网络、三个账本卷及对应的本地部署文件。保留 Go 缓存、源码、逐笔原始记录和报告。后续可直接离线复核。
+
 ```powershell
 python experiments/run.py p0 p0-local --seed 20261217
+# 以下命令可在清理账本后单独执行
 python experiments/report.py runs/p0-local
-python experiments/lab.py stop
 ```
 
 - `p0` 共 36 轮、472,500 个请求。每轮先连续预热 15 秒，再观测 60 秒。每个重复内随机安排 100 和 250 TPS，给同一输入下的 6 个条件分配相同种子，再打乱顺序。10 个工作进程按统一起点和各自固定配额发送，不对失败请求重试。计时之外还要等待回执、同步账本、提取区块和对账。
 - `screen` 已提供 72 轮固定容量和打包超时初筛的日程。执行前按研究计划核实 W3 的同键重叠情况，确定约束和负载权重。不会自动接着 P0 运行。
 - 运行中可查看 `runs/<批次>/summary.csv`。离线复核使用 `python experiments/report.py runs/<批次>`。默认要求所有轮次均有验收记录。加 `--partial` 仅复核已完成轮次，输出单独的 `partial-*.csv`。单轮排查可执行 `python experiments/audit.py runs/<批次>/<轮次>`，会从原始记录重建逐笔表和切换时间线。
 - Windows 下运行时会临时请求系统保持唤醒，退出时恢复，不修改电源计划。避免手动休眠。连续两次资源采样相隔超过 10 秒时，该轮会暂停验收，需排查待机或采集异常。
-- 复用同名批次、相同种子和相同计划时，程序重新核验成功轮次。若有未完成目录，检查日志并确认原进程已停止后，在原命令末尾加 `--retry-incomplete`。原目录保存在批次内的 `interrupted-*`，使用原计划重新执行该轮。变更发压逻辑、依赖锁、部署二进制或日程时使用新批次名。
-- 需要手动测试链上配置时，在批次外执行 `python experiments/lab.py batch 50 200ms`，再用 `python experiments/lab.py batch 10 4s` 恢复。批次正常结束或捕获到异常时会尝试恢复 10 笔、4 秒。若进程被强制终止，下一轮会先同步高度并重新设定和读回参数。
+- **中断与续跑**　发压、对账或报告导出失败时保留账本与 `.lab/batch.json`，防止其他批次接管。用相同批次名、种子和计划重跑原命令。若有未完成目录，检查日志和已提交写入后再加 `--retry-incomplete`，原目录归档为 `interrupted-*`。已完成轮次不重复发压。已清理的完整批次再次运行同一命令时只做离线复核，重新发压需换批次名。单独运行 `report.py` 不触发任何清理。
+- **手动排查**　需要人为保留网络时在发压命令末尾加 `--keep-ledger`。可用 `python experiments/lab.py status` 查看高度，`python experiments/lab.py stop` 仅停容器，`python experiments/lab.py up` 启动或恢复手动网络。批次外调参可执行 `python experiments/lab.py batch 50 200ms`，再用 `python experiments/lab.py batch 10 4s` 恢复。结束排查或决定放弃失败批次后，用 `python experiments/lab.py clean` 删除本项目部署和账本，原批次随后无法在原链上续跑。新批次不会接管未清理的手动网络。
 
 ## W3 与 W4 配对补测
 
-在已启动的同一网络上执行。运行前为 243,850 笔交易的日志和账本预留空间。下列批次名用于复跑，不会覆盖已发布的数据。
+运行前为 243,850 笔交易的日志和账本预留空间。下列批次名用于复跑，不会覆盖已发布的数据。
 
 ```powershell
 python experiments/run.py w4 w4-local --seed 402501
@@ -57,15 +57,35 @@ python experiments/plot_w4.py runs/w4-local
 4. 完整离线复核会按预写和正式轮次的区块顺序检查读写版本。`heights.csv` 保留每轮边界。`versions.csv` 中的 `staleReads` 是读取版本早于当时最新有效版本的交易数，`matchedSizeChecks` 是与同一重复内已进块的同请求哈希记录核对参数字节数的次数。`commitP95Ms` 选取窗口内实际发送且最终有效的请求，统计从发送到 Org1 写入的延迟，包含客户端超时后才生效的交易。`validAfterStop` 为停发后才生效的业务笔数。
 5. `pairs.csv` 同时给出 W4 减 W3 和固定 50 减固定 10 两类差值。每组中，窗口有效 TPS 变化等于窗口全部业务提交 TPS 变化加上窗口无效交易 TPS 的减少量。该分解描述观测结果，不能单独证明某个节点的物理处理上限。
 
-若需要检验重启或机器负载波动对某一对条件的影响，可在原批次完成后执行 `python experiments/recheck.py runs/w4-local 3 50`。这会沿用第三个重复中容量 50 的种子、顺序和已预写的键，连续复测两轮。数据只写入 `recheck-3-50/`，不追加到主结果。
+复测某一对条件时可执行 `python experiments/recheck.py runs/w4-local 3 50`。复测会独立建网，按原种子重新预写键，再按第三个重复中容量 50 的种子和顺序连续发压两轮。数据只写入 `recheck-3-50/`，不追加到主结果。复测的区块高度与历史主批次不连续。
 
 本次 `w4-01` 的第 12 轮中断后，先在未继续发压的条件下通过 QSCC 补取了中断区间的区块和 Peer 日志，再按原计划重试。中断轮的已提交写入会影响下一轮读取版本。如需复核含中断的批次，须同时保留该区间的起止高度、客户端记录、区块和时间戳。缺少这些记录时无法完整重放版本。
+
+## W4 饱和区间补测
+
+每批默认重新预写 18,750 个 W4 登记键，保存初始版本，预写不计入正式轮次。每个速率先比较 10 和 50 笔容量各三次，同一重复内配对，更换重复时交换容量顺序。每轮连续发送，预热 15 秒、观测 60 秒，超时为 4 秒。若追加测点时请求数无法均分给 10 个进程，则按秒延长预热至可均分，175 TPS 时预热 16 秒。
+
+```powershell
+python experiments/run.py saturation rates-local --seed 150200
+python experiments/run.py saturation rates-175-local --rates 175 --counts 10 --reps 5 --seed 175002
+python experiments/compare_rates.py docs/results/saturation-local runs/rates-local runs/rates-175-local --reference runs/w4-local
+python experiments/plot_rates.py docs/results/saturation-local
+```
+
+上例的 `--reference` 只读取先前完成的 `w4-local` 中 6 轮 W4 作为 250 TPS 参照，无需保留原链。若研究问题要求连续使用同一账本，先在上批命令显式加 `--keep-ledger`，再给 `saturation` 命令加 `--previous 上批目录`。脚本核对账本衔接并恢复 `initial-versions.json`，跳过重复预写。最后一批默认仍会清理账本。
+
+默认将日志写入仓库下的 `runs/`。已发布的两批补测通过环境变量 `FEDCHAIN_RUNS` 写到 `$env:LOCALAPPDATA\FedChain\runs`，历史批次仍在 `runs/w4-01`。该变量只改变新批次的根目录，命令中的路径参数需指向实际目录。当时首批以 QSCC 重读的区块 44,249–44,624 核对复测末尾的 18,750 个版本，第二批从首批接续。新流程按独立批次重新部署，区块哈希和预写版本会改变。
+
+`segments.csv` 给出四个 15 秒段的发送量、提交量、积压和高度差。`backlog.csv` 汇总每轮的五个边界，含预热结束时尚未提交的请求。`capacity.csv` 以轮为单位统计，`pairs.csv` 只含同种子、同速率下 50 笔减 10 笔的配对。跨批次汇总前检查工作负载、节流脚本、链码二进制、启动文件与依赖锁文件摘要。
+
+**判断方法**　先检查实际发送速率偏差是否在 5% 内，确认有无冲突及未进块交易。把观测窗口分成四个连续的 15 秒段，按实际发送和 Org1 提交时间计算每段末已发送但未提交的笔数。若窗口提交速率低于发送速率的 95%，未提交量在至少三段增加且最后一段仍在增加，停发时还积压超过一秒的输入量，记为持续积压。若提交速率达到发送速率的 95% 且停发积压不超过一秒的输入量，记为跟上输入。其他情况单列为波动。阈值用于本次诊断，不能直接用作控制器切换阈值。结合 Peer 高度差、延迟、停发后清空时间和重复间差异确定范围。
 
 ## 网络和数据边界
 
 - 单节点 Raft、两个组织各一个 Peer、TLS、通道 `mychannel`，三个服务均使用 Fabric 2.2.15。端口只绑定本机。客户端共用本地 Org1 管理员身份。使用 `cryptogen` 生成测试 MSP，使用仓库的外部构建器和 `-tags experiment` 初始化 100 个逻辑机构，默认构建仍为 10 个。四种负载都调用原有的 `UpdateLocalModel`。
 - `.lab/` 保存本地密钥、配置、构建产物和部署状态，Docker 卷保存账本。`stop` 只停止本项目容器，再次 `up` 会复用部署。不要分开清除证书和账本。修改链码后要重新构建部署，复用旧卷不会自动升级。
-- `runs/` 保存本机的运行结果。这两个目录均被 Git 忽略。不要分享私钥、完整连接配置或未经检查的原始日志。批次之间沿用账本，不清空世界状态。
+- `runs/` 保存本机的运行结果。这两个目录均被 Git 忽略。不要分享私钥、完整连接配置或未经检查的原始日志。输出目录必须放在 `.lab/` 外。
+- 建网前及每轮开始前检查工作区与日志卷的可用空间，短测至少 1 GiB，正式批次至少 2 GiB。检查值只用于防止磁盘耗尽，不能保证整批跑完。Docker 内部可复用的空间与宿主机可用空间分开核对。清除卷后，虚拟磁盘文件可能仍保持原大小。
 
 ## 输出与指标
 

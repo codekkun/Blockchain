@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="482" viewBox="0 0 1100 482" role="img">
+<title>W4 独立写入下的提交速率与未提交量</title>
+<desc>左图按区块容量比较观测窗口内的平均提交速率和各轮读数。右图展示容量 10 笔的平均未提交量随时间的变化。</desc>
+<rect width="1100" height="482" fill="white"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="24" y="34" font-size="23" fill="#132e45" text-anchor="start" font-weight="700">W4 独立写入下的提交速率与未提交量</text>
+<text x="24" y="79" font-size="18" fill="#132e45" text-anchor="start" font-weight="700">每秒业务提交量（TPS）</text>
+<text x="582" y="79" font-size="18" fill="#132e45" text-anchor="start" font-weight="700">每块 10 笔时，已发送但尚未提交的交易（笔）</text>
+<polyline points="26.0,107.0 51.0,107.0" stroke="#1c68ad" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="60" y="112" font-size="15" fill="#1c68ad" text-anchor="start" font-weight="700">10 笔</text>
+<polyline points="136.0,107.0 161.0,107.0" stroke="#13816c" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="170" y="112" font-size="15" fill="#13816c" text-anchor="start" font-weight="700">50 笔</text>
+<text x="265" y="112" font-size="14" fill="#445b6c" text-anchor="start" font-weight="400">实心点为均值，空心点为各轮读数</text>
+<polyline points="585.0,107.0 610.0,107.0" stroke="#1c68ad" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="619" y="112" font-size="15" fill="#1c68ad" text-anchor="start" font-weight="700">150 TPS</text>
+<polyline points="730.0,107.0 755.0,107.0" stroke="#8351a6" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="764" y="112" font-size="15" fill="#8351a6" text-anchor="start" font-weight="700">175 TPS</text>
+<polyline points="875.0,107.0 900.0,107.0" stroke="#cf5b17" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="909" y="112" font-size="15" fill="#cf5b17" text-anchor="start" font-weight="700">200 TPS</text>
+<polyline points="67.0,363.4 519.0,363.4" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="368.4" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">125</text>
+<polyline points="67.0,320.4 519.0,320.4" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="325.4" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">150</text>
+<polyline points="67.0,277.4 519.0,277.4" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="282.4" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">175</text>
+<polyline points="67.0,234.4 519.0,234.4" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="239.4" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">200</text>
+<polyline points="67.0,191.4 519.0,191.4" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="196.4" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">225</text>
+<polyline points="67.0,148.4 519.0,148.4" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="153.4" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">250</text>
+<text x="84.0" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">150</text>
+<text x="187.75" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">175</text>
+<text x="291.5" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">200</text>
+<text x="499.00000000000006" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">250</text>
+<circle cx="82.0" cy="320.4" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<circle cx="87.0" cy="320.4" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<circle cx="92.0" cy="320.4" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<circle cx="289.5" cy="234.4" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<circle cx="294.5" cy="234.4" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<circle cx="299.5" cy="234.4" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<circle cx="497.0" cy="148.4" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<circle cx="502.0" cy="157.0" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<circle cx="507.0" cy="148.4" r="3" stroke="#13816c" stroke-width="1.5" fill="white"/>
+<polyline points="87.0,320.4 294.5,234.4 502.0,151.3" stroke="#13816c" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+<circle cx="87.0" cy="320.4" r="4" stroke="#13816c" stroke-width="1.5" fill="#13816c"/>
+<circle cx="294.5" cy="234.4" r="4" stroke="#13816c" stroke-width="1.5" fill="#13816c"/>
+<circle cx="502.0" cy="151.3" r="4" stroke="#13816c" stroke-width="1.5" fill="#13816c"/>
+<circle cx="76.0" cy="320.4" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="81.0" cy="320.4" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="86.0" cy="320.7" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="174.8" cy="285.4" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="179.8" cy="285.1" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="184.8" cy="276.0" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="189.8" cy="274.5" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="194.8" cy="277.4" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="283.5" cy="279.4" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="288.5" cy="292.0" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="293.5" cy="277.4" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="491.0" cy="296.3" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="496.0" cy="302.3" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<circle cx="501.0" cy="341.6" r="3" stroke="#1c68ad" stroke-width="1.5" fill="white"/>
+<polyline points="81.0,320.5 184.8,279.7 288.5,282.9 496.0,313.4" stroke="#1c68ad" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+<circle cx="81.0" cy="320.5" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<circle cx="184.8" cy="279.7" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<circle cx="288.5" cy="282.9" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<circle cx="496.0" cy="313.4" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<text x="285" y="423" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">发送目标（TPS）</text>
+<polyline points="638.0,370.0 1064.0,370.0" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="628" y="375.0" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">0</text>
+<polyline points="638.0,323.2 1064.0,323.2" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="628" y="328.2" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">500</text>
+<polyline points="638.0,276.4 1064.0,276.4" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="628" y="281.4" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">1,000</text>
+<polyline points="638.0,229.6 1064.0,229.6" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="628" y="234.6" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">1,500</text>
+<polyline points="638.0,182.8 1064.0,182.8" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="628" y="187.8" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">2,000</text>
+<polyline points="638.0,136.0 1064.0,136.0" stroke="#dee6ed" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="628" y="141.0" font-size="14" fill="#445b6c" text-anchor="end" font-weight="400">2,500</text>
+<polyline points="647.0,319.1 747.0,279.8 847.0,237.1 947.0,196.5 1047.0,160.6" stroke="#cf5b17" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+<circle cx="647.0" cy="319.1" r="4" stroke="#cf5b17" stroke-width="1.5" fill="#cf5b17"/>
+<circle cx="747.0" cy="279.8" r="4" stroke="#cf5b17" stroke-width="1.5" fill="#cf5b17"/>
+<circle cx="847.0" cy="237.1" r="4" stroke="#cf5b17" stroke-width="1.5" fill="#cf5b17"/>
+<circle cx="947.0" cy="196.5" r="4" stroke="#cf5b17" stroke-width="1.5" fill="#cf5b17"/>
+<circle cx="1047.0" cy="160.6" r="4" stroke="#cf5b17" stroke-width="1.5" fill="#cf5b17"/>
+<polyline points="647.0,361.2 747.0,353.7 847.0,351.1 947.0,349.4 1047.0,353.7" stroke="#8351a6" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+<circle cx="647.0" cy="361.2" r="4" stroke="#8351a6" stroke-width="1.5" fill="#8351a6"/>
+<circle cx="747.0" cy="353.7" r="4" stroke="#8351a6" stroke-width="1.5" fill="#8351a6"/>
+<circle cx="847.0" cy="351.1" r="4" stroke="#8351a6" stroke-width="1.5" fill="#8351a6"/>
+<circle cx="947.0" cy="349.4" r="4" stroke="#8351a6" stroke-width="1.5" fill="#8351a6"/>
+<circle cx="1047.0" cy="353.7" r="4" stroke="#8351a6" stroke-width="1.5" fill="#8351a6"/>
+<polyline points="647.0,369.1 747.0,368.8 847.0,368.8 947.0,368.4 1047.0,368.8" stroke="#1c68ad" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+<circle cx="647.0" cy="369.1" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<circle cx="747.0" cy="368.8" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<circle cx="847.0" cy="368.8" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<circle cx="947.0" cy="368.4" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<circle cx="1047.0" cy="368.8" r="4" stroke="#1c68ad" stroke-width="1.5" fill="#1c68ad"/>
+<text x="647" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">0</text>
+<text x="747" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">15</text>
+<text x="847" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">30</text>
+<text x="947" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">45</text>
+<text x="1047" y="397" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">60</text>
+<text x="847" y="423" font-size="15" fill="#445b6c" text-anchor="middle" font-weight="400">预热结束后的观测时间（秒）</text>
+<text x="24" y="463" font-size="15" fill="#445b6c" text-anchor="start" font-weight="400">每轮观测 60 秒。250 TPS 沿用上一批 W4 实验。175 TPS 仅测 10 笔容量。右图各时刻取同条件各轮均值。</text>
+</g>
+</svg>
