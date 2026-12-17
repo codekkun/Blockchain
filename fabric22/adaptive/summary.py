@@ -36,6 +36,12 @@ for f in sorted(Path('.').glob('test*/done.json')):
   steps.append(dict(rep=rep,mode=mode,target=r,seq=j+1,blockTPS=round(len(chunk)/sec,3),validTPS=round(sum(chunk)/sec,3)))
  wall=max(duration,max(t for t,v in commits))
  trials.append(dict(rep=rep,mode=mode,n=n,send=float(a[4]),totalTPS=float(a[8]),successfulTPS=round(float(a[8])*s/n,3),ledgerTPS=round(len(ok)/wall,3),latency=float(a[7]),valid=len(ok),conflicts=len(bad),excluded=n-len(rows),timeouts=len(timeout),missed=len(lost),checked=checked,changes=len(conf),sequence='-'.join(map(str,[initial]+d['changes'])),blockEnd=round(wall,3)))
+if not trials or not steps:
+ raise SystemExit("Missing test*/done.json or stages. Historical CSVs left unchanged.")
+if not all(x['checked'] for x in trials):
+ raise SystemExit("Unverified trials. Historical CSVs left unchanged.")
+if Path('trials.csv').exists() and len(trials)<len(list(csv.DictReader(Path('trials.csv').read_text().splitlines()))):
+ raise SystemExit("Incomplete trial set. Historical CSVs left unchanged.")
 for name,table in [('trials',trials),('stages',steps)]:
  with open(name+'.csv','w',newline='') as out:
   w=csv.DictWriter(out,fieldnames=table[0]);w.writeheader();w.writerows(table)

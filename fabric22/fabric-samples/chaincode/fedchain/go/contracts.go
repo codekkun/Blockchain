@@ -23,8 +23,7 @@ import (
 	"sort"
 )
 
-var clientNum int
-var clusterNum int
+const clusterNum = 1
 
 // SmartContract provides functions for managing a car
 type SmartContract struct {
@@ -93,9 +92,6 @@ type CollaborativeInfo struct{
 
 func (s *SmartContract) InitLedger(ctx contractapi.TransactionContextInterface) error {
 
-	clientNum = 10
-	clusterNum = 1
-
 	var initCluster [][]int
 	var clientIds []int
 	for i := 0; i < clientNum; i++{
@@ -107,7 +103,12 @@ func (s *SmartContract) InitLedger(ctx contractapi.TransactionContextInterface) 
 	globalModelMetaInfoBytes, err := json.Marshal(globalModelMetaInfo)
 	err = ctx.GetStub().PutState("global",globalModelMetaInfoBytes)
 
-	timeStr := time.Now().Format("2022-10-01 15:49:05")
+	// Both endorsers must initialize the same state, even across a clock tick.
+	stamp, err := ctx.GetStub().GetTxTimestamp()
+	if err != nil {
+		return err
+	}
+	timeStr := time.Unix(stamp.Seconds, int64(stamp.Nanos)).UTC().Format("2006-01-02 15:04:05")
 	var modelBlock ModelBlock = ModelBlock{ModelType:"global", PrevHashId:"", ModelUrl:"./models/server/0.pth", Timestamp:timeStr, Organization:"Public"}
 	modelBlockBytes, err := json.Marshal(modelBlock)
 	err = ctx.GetStub().PutState("0", modelBlockBytes)

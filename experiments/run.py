@@ -1,0 +1,314 @@
+"""Reproducible fixed-rate Caliper campaigns. Run from any working directory."""
+import concurrent.futures
+import argparse
+from contextlib import contextmanager
+import csv
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import random
+import re
+import shutil
+import subprocess
+import signal
+import time
+import urllib.request
+from threading import Event
+
+from audit import audit, read
+from lab import COMPOSE, HERE, LAB, MODULES, PEER, ROOT, batch, exclusive, node_env, output, status
+
+RUNS = ROOT / "runs"
+WORKERS = 10
+
+
+def now():
+    return time.time_ns() // 1_000_000
+
+
+@contextmanager
+def keep_awake():
+    # Keep Windows from idling into standby mid-trial. No display or power-plan changes.
+    if os.name != "nt":
+        yield
+        return
+    import ctypes
+    set_state = ctypes.windll.kernel32.SetThreadExecutionState
+    set_state.argtypes = [ctypes.c_uint]
+    set_state.restype = ctypes.c_uint
+    previous = set_state(0x80000000 | 0x00000001)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+    if not previous:
+        raise OSError("Unable to keep Windows awake for the campaign")
+    try:
+        yield
+    finally:
+        set_state(previous)
+
+
+def save(path, obj):
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf8")
+    temp.replace(path)
+
+
+def spec(trial):
+    stages = trial["stages"]
+    if not stages or any(s <= 0 or rate <= 0 or (s * rate) % WORKERS for s, rate in stages):
+        raise ValueError("Every stage needs equal, positive integer worker quotas")
+    return {"test": {"name": "FedChain", "description": "Paired uploads",
+                     "workers": {"type": "local", "number": WORKERS},
+                     "rounds": [{"label": "upload", "txNumber": sum(s*r for s, r in stages),
+                                 "rateControl": {"type": "pace.js", "opts": {"stages": stages}},
+                                 "workload": {"module": "workload.js", "arguments": {
+                                     "mode": trial["mode"], "seed": trial["seed"]}}}]}}
+
+
+def submit_config(event):
+    event["command"] = now()
+    event["block"] = batch(event["count"], event["timeout"])
+    event["returned"] = now()
+    return event
+
+
+def monitor(out, done):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    metrics = ("process_cpu_seconds_total", "process_resident_memory_bytes",
+               'blockcutter_block_fill_duration_sum{channel="mychannel"}',
+               'blockcutter_block_fill_duration_count{channel="mychannel"}',
+               'ledger_blockchain_height{channel="mychannel"}')
+    with (out / "resources.jsonl").open("w") as dest:
+        while not done.is_set():
+            sample = {"time": now(), "free": shutil.disk_usage(out).free}
+            for i, name in enumerate(("orderer", "peer1", "peer2")):
+                with opener.open(f"http://127.0.0.1:1944{i}/metrics", timeout=3) as response:
+                    lines = response.read().decode().splitlines()
+                sample[name] = {k.split("{")[0]: float(v) for k, _, v in
+                                (line.partition(" ") for line in lines) if k in metrics}
+            print(json.dumps(sample), file=dest, flush=True)
+            done.wait(2)
+
+
+@contextmanager
+def manager(cmd, out, log):
+    # A failed configuration change must not leave workers sending into the next trial.
+    proc = subprocess.Popen(cmd, cwd=HERE, env=node_env(FC_DIR=str(out)), stdout=log,
+                            stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
+    try:
+        yield proc
+    finally:
+        if proc.poll() is None:
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], check=False)
+            else:
+                os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait(timeout=15)
+
+
+def pressure(out, trial):
+    save(out / "test.json", spec(trial))
+    cmd = ["node", str(MODULES / "@hyperledger/caliper-cli/caliper.js"), "launch", "manager",
+           "--caliper-workspace", ".", "--caliper-networkconfig", str(LAB / "network.json"),
+           "--caliper-benchconfig", str(out / "test.json"), "--caliper-flow-only-test",
+           "--caliper-fabric-gateway-enabled", "--caliper-report-path", str(out / "caliper.html")]
+    switches = list(trial.get("switches", []))
+    events = []
+    save(out / "events.json", events)
+    origin = None
+    pending = None
+    duration = sum(sec for sec, _ in trial["stages"])
+    deadline = now() + (duration + 180)*1000
+    with (out / "caliper.log").open("wb") as log, concurrent.futures.ThreadPoolExecutor(1) as pool, \
+            manager(cmd, out, log) as proc:
+        while proc.poll() is None:
+            if now() > deadline:
+                raise TimeoutError(f"Caliper stalled in {out}")
+            if origin is None and len(list(out.glob("ready-*"))) == WORKERS:
+                origin = now() + 1000
+                save(out / "origin", origin)
+            if pending is not None and pending.done():
+                events.append(pending.result())
+                save(out / "events.json", events)
+                pending = None
+            if origin and switches and not pending and now() - origin >= switches[0][0]*1000:
+                _, count, timeout = switches.pop(0)
+                pending = pool.submit(submit_config, dict(count=count, timeout=timeout, decision=now()))
+            time.sleep(.05)
+        if pending is not None:
+            events.append(pending.result())
+            save(out / "events.json", events)
+        if proc.returncode or not origin or switches or not (out / "caliper.html").exists():
+            raise RuntimeError(f"Caliper failed; inspect {out / 'caliper.log'}")
+
+
+def collect(out, first, wall):
+    end = status()
+    save(out / "end.json", end)
+    since = str(wall // 1000 - 2)
+    with (out / "peer.log").open("wb") as dest:
+        with subprocess.Popen(COMPOSE + ["logs", "--no-color", "--no-log-prefix", "--since", since, PEER],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
+            for line in proc.stdout:
+                if b"Committed block" in line and b"mychannel" in line:
+                    dest.write(line)
+        if proc.returncode:
+            raise RuntimeError("Cannot read Peer commit times")
+    with (out / "blocks.jsonl").open("wb") as dest:
+        subprocess.run(["node", str(HERE / "blocks.js"), str(first), str(end["height"])],
+                       check=True, env=node_env(), stdout=dest, timeout=240)
+
+
+def run(out, trial):
+    if shutil.disk_usage(ROOT).free < 2 * 1024**3:
+        raise RuntimeError("Insufficient space on the current workspace volume")
+    out.mkdir(parents=True)
+    save(out / "trial.json", trial)
+    status()
+    config = batch(trial["count"], trial["timeout"])
+    start = status(config + 1)
+    save(out / "start.json", start)
+    wall = now()
+    print(out.name, "start", start["height"], flush=True)
+    done = Event()
+    with concurrent.futures.ThreadPoolExecutor(1) as pool:
+        resources = pool.submit(monitor, out, done)
+        try:
+            pressure(out, trial)
+        finally:
+            done.set()
+        resources.result()
+    collect(out, start["height"], wall)
+    result = audit(out)
+    print(out.name, "audited", result["valid"], "/", result["n"],
+          "validTPS", round(result["validTPS"], 2), "p95", result["p95Ms"], flush=True)
+    save(out / "result.json", result)
+    return result
+
+
+def smoke(kind):
+    stage = {"fixed": [8, 50], "switch": [18, 100], "hot": [8, 100]}[kind]
+    return dict(mode="W1" if kind == "hot" else "W3", seed=42, count=10, timeout="4s", warmup=2,
+                stages=[stage], switches=[[4, 50, "200ms"], [11, 10, "4s"]] if kind == "switch" else [])
+
+
+def schedule(kind, seed):
+    rng = random.Random(seed)
+    if kind in ("fixed", "switch", "hot"):
+        return [dict(smoke(kind), seed=seed)]
+    if kind == "p0":
+        groups = [(mode, count, "4s") for mode in ("W1", "W2", "W3") for count in (10, 50)]
+        rates = [100, 250]
+    elif kind == "screen":
+        groups = [("W3", count, "4s") for count in (10, 30, 50)]
+        groups += [("W3", 50, timeout) for timeout in ("100ms", "200ms", "500ms")]
+        rates = [50, 150, 250, 400]
+    else:
+        raise ValueError(kind)
+    plan = []
+    for rep in range(1, 4):
+        rng.shuffle(rates)
+        for rate in rates:
+            paired_seed = rng.randrange(2**31)
+            rng.shuffle(groups)
+            for mode, count, timeout in groups:
+                plan.append(dict(rep=rep, mode=mode, seed=paired_seed, count=count, timeout=timeout,
+                                 stages=[[75, rate]], warmup=15))
+    return plan
+
+
+def manifest():
+    files = [p for p in HERE.iterdir() if p.suffix in (".py", ".js", ".sh", ".yaml")]
+    files.extend([LAB / "builder/fedchain", LAB / "builder/bin/run", ROOT / ".deps/caliper/package-lock.json"])
+    files.extend((ROOT / "fabric22/fabric-samples/chaincode/fedchain/go").glob("*.go"))
+    files.append(ROOT / "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml")
+    return dict(created=dt.datetime.now(dt.timezone.utc).isoformat(), git=output("git", "-C", str(ROOT), "rev-parse", "HEAD").strip(),
+                host=platform.platform(), cpus=os.cpu_count(), python=platform.python_version(),
+                node=output("node", "--version").strip(), fabric=output(*COMPOSE, "exec", "-T", "tools", "peer", "version"),
+                docker=output("docker", "info", "--format", "{{.ServerVersion}} {{.NCPU}} {{.MemTotal}}").strip(),
+                images=output(*COMPOSE, "images", "--format", "json"),
+                sha256={p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
+
+
+def trial_dir(folder, i, trial):
+    return folder / f"{i:02d}-{trial['mode']}-{trial['count']}-{trial['stages'][0][1]}"
+
+
+def archive_incomplete(out):
+    if out.is_symlink() or out.resolve().parent != out.parent.resolve():
+        raise ValueError(f"Unsafe trial directory: {out}")
+    backup = out.with_name(f"interrupted-{out.name}-{now()}")
+    out.rename(backup)
+    print("Previous attempt preserved at", backup, flush=True)
+
+
+def write_csv(path, rows):
+    temp = path.with_suffix(".tmp")
+    with temp.open("w", newline="", encoding="utf8") as dest:
+        writer = csv.DictWriter(dest, fieldnames=rows[0])
+        writer.writeheader()
+        writer.writerows(rows)
+    temp.replace(path)
+
+
+def campaign(kind, label, seed, retry=False):
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", label):
+        raise ValueError("Use a simple campaign name")
+    folder = RUNS / label
+    plan = schedule(kind, seed)
+    if folder.resolve().parent != RUNS.resolve():
+        raise ValueError("Campaign outside runs directory")
+    folder.mkdir(parents=True, exist_ok=True)
+    if (folder / "plan.json").exists():
+        if read(folder / "plan.json") != plan:
+            raise ValueError("Schedule changed; use a new campaign name")
+        original = read(folder / "manifest.json")
+        current = manifest()
+        for key in ("experiments/pace.js", "experiments/workload.js", ".deps/caliper/package-lock.json",
+                    ".lab/builder/fedchain", ".lab/builder/bin/run"):
+            if current["sha256"][key] != original["sha256"][key]:
+                raise ValueError(f"{key} changed; use a new campaign name")
+        if current["sha256"] != original["sha256"]:
+            save(folder / f"resume-{now()}.json", current)
+    else:
+        if any(folder.iterdir()):
+            raise ValueError("Campaign folder is not empty; use a new label")
+        save(folder / "manifest.json", manifest())
+        (folder / "source").mkdir()
+        for path in HERE.iterdir():
+            if path.suffix in (".py", ".js", ".sh", ".yaml"):
+                shutil.copy2(path, folder / "source")
+        save(folder / "plan.json", plan)
+    rows = []
+    changed = False
+    try:
+        for i, trial in enumerate(plan, 1):
+            out = trial_dir(folder, i, trial)
+            if (out / "trial.json").exists() and read(out / "trial.json") != trial:
+                raise ValueError(f"Trial mismatch at {out}")
+            if (out / "result.json").exists():
+                data = audit(out)
+            else:
+                if out.exists():
+                    if not retry:
+                        raise ValueError(f"Inspect {out} first; use --retry-incomplete to archive and repeat")
+                    archive_incomplete(out)
+                changed = True
+                data = run(out, trial)
+            rows.append(dict(rep=trial.get("rep", 0), rate=trial["stages"][0][1], **data))
+            write_csv(folder / "summary.csv", rows)
+    finally:
+        if changed:
+            status(batch(10, "4s") + 1)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("kind", choices=["fixed", "switch", "hot", "p0", "screen"])
+    parser.add_argument("label")
+    parser.add_argument("--seed", type=int, default=20261217)
+    parser.add_argument("--retry-incomplete", action="store_true")
+    args = parser.parse_args()
+    with exclusive(), keep_awake():
+        campaign(args.kind, args.label, args.seed, args.retry_incomplete)

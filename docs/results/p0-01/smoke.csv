@@ -1,0 +1,4 @@
+label,mode,count,timeout,seed,n,seconds,valid,mvcc,other,notInBlock,unknown,endorsementMismatch,clientFailed,clientSuccessWindow,timeouts,timeoutsValid,caliperTPS,sentTPS,blockTPS,validTPS,p50Ms,p95Ms,sendLagP95Ms,waitMs,blocks,switches,avgBlockSize,keyOverlaps,peakSameKey,mvccSameBlock,mvccCrossBlock,peakQ,startQ,endQ,growthPerSec,validPct,mvccPct,timeoutPct,failPct,drainMs
+smoke-02,W3,10,4s,42,400,6.0,400,0,0,0,0,0,0,300,0,0,50.7,50.0,50.0,50.0,83,98,16,0,40,0,10.0,0,1,0,0,10,0,0,0.0,100.0,0.0,0.0,0.0,0
+smoke-03,W3,10,4s,42,1800,16.0,1800,0,0,0,0,0,0,1600,0,0,100.1,100.0,100.0,100.0,92,300,16,0,138,2,13.043478260869565,0,1,0,0,40,0,0,0.0,100.0,0.0,0.0,0.0,0
+smoke-04,W1,10,4s,42,800,6.0,80,720,0,0,0,0,720,60,0,0,100.3,100.0,100.0,10.0,69,88,15,0,80,0,10.0,720,10,720,0,20,0,0,0.0,10.0,90.0,0.0,90.0,0

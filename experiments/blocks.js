@@ -1,0 +1,67 @@
+'use strict';
+// Read each business transaction once, including invalid transactions and their codes.
+const fs = require('fs');
+const path = require('path');
+const {Gateway, Wallets} = require('fabric-network');
+const {common, protos, orderer} = require('fabric-protos');
+
+function decode(raw, height) {
+    const block = common.Block.decode(raw);
+    if (Number(block.header.number) !== height) throw Error('Wrong block height');
+    return block.data.data.map((data, index) => {
+        const payload = common.Payload.decode(common.Envelope.decode(data).payload);
+        const head = common.ChannelHeader.decode(payload.header.channel_header);
+        const code = block.metadata.metadata[2][index];
+        if (head.type === 1) {
+            const values = common.ConfigEnvelope.decode(payload.data).config.channel_group.groups.Orderer.values;
+            return {height, code, count: orderer.BatchSize.decode(values.BatchSize.value).max_message_count,
+                timeout: orderer.BatchTimeout.decode(values.BatchTimeout.value).timeout};
+        }
+        if (head.type !== 3) throw Error('Unexpected envelope type ' + head.type);
+        const action = protos.Transaction.decode(payload.data).actions[0];
+        const proposal = protos.ChaincodeActionPayload.decode(action.payload).chaincode_proposal_payload;
+        const input = protos.ChaincodeProposalPayload.decode(proposal).input;
+        const spec = protos.ChaincodeInvocationSpec.decode(input).chaincode_spec;
+        const [op, org, hash, , round] = spec.input.args.map(a => a.toString());
+        if (spec.chaincode_id.name !== 'fedchain' || op !== 'UpdateLocalModel') {
+            throw Error('Unrelated transaction at height ' + height);
+        }
+        return {height, index, code, txid: head.tx_id, org, hash, round: Number(round)};
+    });
+}
+
+async function main(start, end) {
+    const config = require('../.lab/network.json').organizations[0];
+    const id = config.identities.certificates[0];
+    const wallet = await Wallets.newInMemoryWallet();
+    await wallet.put('reader', {type: 'X.509', mspId: config.mspid, credentials: {
+        certificate: fs.readFileSync(id.clientSignedCert.path, 'utf8'),
+        privateKey: fs.readFileSync(id.clientPrivateKey.path, 'utf8')}});
+    const gateway = new Gateway();
+    try {
+        await gateway.connect(require(path.resolve(config.connectionProfile.path)), {
+            wallet, identity: 'reader', discovery: {enabled: true, asLocalhost: true}});
+        const network = await gateway.getNetwork('mychannel');
+        if (process.argv[2] === '--ready') {
+            for (const msp of ['Org1MSP', 'Org2MSP']) {
+                if (!network.getChannel().getEndorsers(msp).length) throw Error('Missing endorser for ' + msp);
+            }
+            const record = await network.getContract('fedchain').evaluateTransaction('GetLocalModelMetaInfo', 'org99');
+            if (!JSON.parse(record.toString()).curHashId) throw Error('Missing org99');
+            return;
+        }
+        const qscc = network.getContract('qscc');
+        for (let i = start; i < end; i += 6) {
+            const reads = Array.from({length: Math.min(6, end - i)}, async (_, j) => {
+                const raw = await qscc.evaluateTransaction('GetBlockByNumber', 'mychannel', String(i+j));
+                return decode(raw, i+j);
+            });
+            for (const group of await Promise.all(reads)) {
+                for (const row of group) process.stdout.write(JSON.stringify(row) + '\n');
+            }
+        }
+    } finally {
+        gateway.disconnect();
+    }
+}
+main(Number(process.argv[2]), Number(process.argv[3])).catch(e => { console.error(e); process.exitCode = 1; });

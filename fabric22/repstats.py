@@ -38,6 +38,8 @@ for pat in (['fig7-*.csv','rep?-*.csv'] if prefix=='repeat' else ['tri?-*.csv'])
  for p in Path('.').glob(pat):
   if p.stem not in cache:cache[p.stem]=summarize(p)
 stats=sorted(cache.values(),key=lambda x:(x['rate'],x['size'],x['label']))
+if not stats:
+ raise SystemExit("No raw trial files or cached data. Historical results left unchanged.")
 Path(prefix+'-data.json').write_text(json.dumps(stats))
 write(prefix+'-trials.csv',stats)
 summary=[]

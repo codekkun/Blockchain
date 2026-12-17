@@ -1,0 +1,48 @@
+'use strict';
+const {WorkloadModuleBase} = require('@hyperledger/caliper-core');
+const {createHash} = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+function request(mode, seed, worker, seq, planned) {
+    const base = seq % 10;
+    const index = {W1: base, W2: (seq + worker) % 10, W3: 10 * worker + base}[mode];
+    if (index === undefined) throw Error('Unknown workload ' + mode);
+    const org = 'org' + index;
+    // A request has the same ID and vector in every member of a paired trial.
+    const hash = createHash('sha256').update([seed, worker, seq].join('/')).digest('hex').slice(0, 24);
+    let state = parseInt(hash.slice(0, 8), 16);
+    const vector = Array.from({length: 100}, () => {
+        state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+        return state / 4294967296;
+    });
+    // Compensate for the extra byte of org10..org99 in both org and URL.
+    const url = './' + org + '/' + hash + '_'.repeat(2 * (5 - org.length));
+    return [org, hash, url, String(seq), String(planned), JSON.stringify(vector)];
+}
+
+class Upload extends WorkloadModuleBase {
+    async initializeWorkloadModule(...args) {
+        await super.initializeWorkloadModule(...args);
+        this.seq = 0;
+        this.file = path.join(process.env.FC_DIR, 'client-' + this.workerIndex + '.jsonl');
+    }
+
+    async submitTransaction() {
+        const {mode, seed} = this.roundArguments;
+        const worker = this.workerIndex;
+        const seq = ++this.seq;
+        const planned = require('./pace').planned();
+        const params = request(mode, seed, worker, seq, planned);
+        const [org, hash] = params;
+        const status = await this.sutAdapter.sendRequests({
+            contractId: 'fedchain', contractFunction: 'UpdateLocalModel',
+            invokerIdentity: 'Admin@org1.example.com', contractArguments: params, readOnly: false
+        });
+        const record = {worker, seq, planned, org, hash, txid: status.GetID(),
+            sent: status.GetTimeCreate(), final: status.GetTimeFinal(), status: status.GetStatus()};
+        fs.appendFileSync(this.file, JSON.stringify(record) + '\n');
+    }
+}
+
+module.exports = {request, createWorkloadModule: () => new Upload()};

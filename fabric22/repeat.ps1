@@ -1,5 +1,10 @@
 $ErrorActionPreference='Stop'
 $base=$PSScriptRoot
+foreach($file in @('schedule.csv','verify.py')){
+ if(!(Test-Path -LiteralPath (Join-Path $base $file) -PathType Leaf)){
+   throw "Legacy run requires $file. Use python experiments/run.py p0 <label> from the repository root."
+ }
+}
 function Read-LabHeight([int]$size,[string]$label){
  Set-Location $base
  ./lab.ps1 size $size *> "$base/$label.config"
@@ -16,7 +21,7 @@ try {
    Set-Location $base
    if(Test-Path "$label.csv"){continue}
    if(Test-Path "$label.log"){throw "Check interrupted trial $label"}
-   $remaining=Get-PSDrive E
+   $remaining=Get-PSDrive -Name (Get-Item -LiteralPath $base).PSDrive.Name
    if($remaining.Free -lt 10GB){throw 'Low disk space'}
    $height=Read-LabHeight $size $label
    Set-Location $base

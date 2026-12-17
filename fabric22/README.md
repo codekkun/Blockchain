@@ -1,5 +1,7 @@
 # FedChain 链上实验
 
+本文记录历史环境。新实验使用[独立运行入口](../experiments/README.md)，在本机生成证书、部署链码、生成日程和逐笔对账。旧工作区的原始日志、私钥和部分上游文件未随仓库分发。
+
 作者仓库 eb62d9f6，合并官方 fabric-samples release-2.2 与 on-chain 下的 blockchain-network、chaincode/fedchain、caliper-workspace，以及 off-chain/offchain-server。未连接作者外部服务。Docker 项目 fcrepro22，Fabric 2.2.15，CA 1.5.7，两个组织各一个 Peer，单节点 Raft，mychannel，每块 10 笔，超时 4 秒。10 个逻辑客户端共用 Org1 管理员身份。
 
 ## 运行差异
@@ -10,7 +12,7 @@ Caliper 0.5.0，fabric-network 2.2.20，使用新生成的本地证书、连接�
 
 ## 核查和复跑
 
-在本目录用 PowerShell 运行以下命令。verify.py 仅读取本地结果。CSV 中 position 从 0 开始，validationCode 0 为有效，11 为 MVCC 读版本冲突。timestamp 为客户端生成时间，不能当作提交时间。
+以下命令仅适用于备有旧工作区和原始结果的环境。仓库未附带 `verify.py` 与 `schedule.csv`，新实验可在仓库根目录运行 `python experiments/report.py runs/<批次>`。历史 CSV 中 position 从 0 开始，validationCode 0 为有效，11 为 MVCC 读版本冲突。timestamp 为客户端生成时间，不能当作提交时间。
 
 ```powershell
 python verify.py run01 fixed200

@@ -1,0 +1,245 @@
+import csv
+import hashlib
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+import audit
+import lab
+import report
+import run
+
+
+def request(i, status="failed"):
+    return dict(worker=i, seq=1, hash=f"{i:024x}", org=f"org{i}", txid=f"{i:064x}",
+                planned=1000, sent=1000, final=1100, status=status)
+
+
+def block(r, code, height=1, index=0):
+    return dict(height=height, index=index, commit=1050, code=code, txid=r["txid"],
+                org=r["org"], hash=r["hash"], round=r["seq"])
+
+
+def message(r, error):
+    return f"using arguments [{r['org']},{r['hash']},...]  with error: {error}\n"
+
+
+class Campaign(unittest.TestCase):
+    def test_paired_randomized_blocks(self):
+        for kind, size in [("p0", 36), ("screen", 72)]:
+            plan = run.schedule(kind, 42)
+            self.assertEqual(len(plan), size)
+            self.assertEqual(run.schedule(kind, 42), plan)
+            self.assertNotEqual(run.schedule(kind, 43), plan)
+            for i in range(0, size, 6):
+                group = plan[i:i+6]
+                self.assertEqual(len({(t["rep"], t["seed"], t["stages"][0][1]) for t in group}), 1)
+                self.assertEqual(len({(t["mode"], t["count"], t["timeout"]) for t in group}), 6)
+            for t in plan:
+                seconds, rate = t["stages"][0]
+                self.assertEqual(run.spec(t)["test"]["rounds"][0]["txNumber"], 75 * rate)
+                self.assertEqual(seconds-t["warmup"], 60)
+
+    def test_no_truncated_quotas_or_external_paths(self):
+        with self.assertRaises(ValueError):
+            run.spec(dict(run.smoke("fixed"), stages=[[1, 51]]))
+        with self.assertRaises(ValueError):
+            run.campaign("p0", "../bad", 123)
+
+    def test_all_statuses_and_late_timeout(self):
+        rs = [request(i) for i in range(5)]
+        txs = {r["txid"]: block(r, c) for r, c in zip(rs, [0, 11, 12])}
+        log = message(rs[0], "TimeoutError") + message(rs[3], "No valid responses from any peers.")
+        log += "    peer=undefined, status=grpc, message=Peer endorsements do not match\n"
+        counts = audit.reconcile(rs, txs, log.splitlines())
+        self.assertTrue(rs[3]["endorsementMismatch"])
+        self.assertEqual(counts, dict(valid=1, mvcc=1, other=1, not_in_block=1, unknown=1))
+        self.assertTrue(rs[0]["timeout"])
+        self.assertEqual(rs[0]["result"], "valid")
+        self.assertEqual(rs[4]["result"], "unknown")
+
+    def test_disallow_ambiguous_or_false_success(self):
+        ok = request(1, "success")
+        for rows, txs in [
+            ([ok], {}), ([ok], {ok["txid"]: block(ok, 11)}),
+            ([ok, ok], {ok["txid"]: block(ok, 0)}),
+            ([ok], {ok["txid"]: block(request(2), 0)}),
+            ([], {ok["txid"]: block(ok, 0)}),
+        ]:
+            with self.assertRaises(ValueError):
+                audit.reconcile(rows, txs, "")
+
+    def test_quantiles(self):
+        self.assertIsNone(audit.percentile([], 95))
+        self.assertEqual(audit.percentile(list(range(1, 101)), 95), 95)
+
+    def test_schedule_and_key_assignment(self):
+        rows = [dict(request(w), org=f"org{w*10+1}", hash=hashlib.sha256(
+            f"42/{w}/1".encode()).hexdigest()[:24]) for w in range(10)]
+        t = dict(mode="W3", seed=42, stages=[[1,10]])
+        audit.check_schedule(rows, t, 1000)
+        for bad in [dict(org="org2"), dict(planned=999), dict(hash="0"), dict(worker=1)]:
+            with self.assertRaises(ValueError):
+                audit.check_schedule([dict(rows[0], **bad)] + rows[1:], t, 1000)
+
+    def test_inflight_and_mvcc_by_block(self):
+        rows = [request(1), dict(request(2), org="org1", sent=1050, final=1100),
+                dict(request(3), org="org1", sent=1100, final=1200)]
+        txs = {0: block(rows[0],0), 1: block(rows[1],11,1,1), 2: block(rows[2],11,2)}
+        stats = audit.contention(rows, txs, 1000, 1150)
+        self.assertEqual([stats[k] for k in ("peakSameKey", "keyOverlaps", "startQ", "endQ",
+                                              "mvccSameBlock", "mvccCrossBlock")], [2,1,0,1,1,1])
+        with self.assertRaises(ValueError):
+            audit.contention(rows, {**txs, 1: block(rows[1],0,1,1)}, 1000, 1150)
+
+    def test_pair_differences_and_missing_latency(self):
+        def row(mode, seed, value):
+            return dict(mode=mode, label=mode, rep=1, rate=100, seed=seed, count=10, timeout="4s",
+                        validTPS=value, valid=value*60, p95Ms=None, mvccPct=4, failPct=5)
+        rows = [row("W1", 42, 10), row("W2", 42, 15), row("W3", 56, 45)]
+        pair, = report.paired(rows)
+        self.assertEqual(pair["target"], "W2")
+        self.assertEqual(pair["validTPSDelta"], 5)
+        self.assertIsNone(pair["p95MsDelta"])
+        with self.assertRaises(ValueError):
+            report.paired(rows + [rows[0]])
+
+    def test_replay_keeps_delayed_commit_after_timeout(self):
+        rows = [dict(worker=0, seq=1, sent=0, final=50, commit=200),
+                dict(worker=1, seq=1, sent=0, final=50, commit=200),
+                dict(worker=0, seq=11, sent=100, final=140, commit=""),
+                dict(worker=0, seq=21, sent=150, final=170, commit=165)]
+        self.assertEqual(report.replay(rows, 100), (0,2))
+        self.assertEqual(report.replay(rows, 1000), (0,0))
+        with self.assertRaises(ValueError):
+            report.replay(rows, 11)
+
+    def test_reject_standby_gap(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "resources.jsonl").write_text('{"time": 0}\n{"time": 10001}\n')
+            with self.assertRaisesRegex(ValueError, "standby"):
+                audit.resources(out, 0, 20000)
+
+    def test_lock_releases_on_exception(self):
+        with TemporaryDirectory() as tmp, patch.object(lab, "LAB", Path(tmp)):
+            with self.assertRaisesRegex(RuntimeError, "Another experiment"):
+                with lab.exclusive(), lab.exclusive():
+                    self.fail("Concurrent access")
+            with lab.exclusive():
+                pass
+
+    def test_resume_does_not_reset_another_run(self):
+        with TemporaryDirectory() as tmp, patch.object(run, "RUNS", Path(tmp)), \
+                patch.object(run, "manifest", return_value={"sha256": {}}), \
+                patch.object(run, "batch", return_value=1) as batch, patch.object(run, "status"), \
+                patch.object(run, "run", return_value={"valid": 400}) as execute:
+            hashes = run.manifest()["sha256"]
+            for key in ("experiments/pace.js", "experiments/workload.js", ".deps/caliper/package-lock.json",
+                        ".lab/builder/fedchain", ".lab/builder/bin/run"):
+                hashes[key] = "abc"
+            folder = Path(tmp) / "check"
+            plan = run.schedule("fixed", 42)
+            out = run.trial_dir(folder, 1, plan[0])
+            out.mkdir(parents=True)
+            run.save(folder / "plan.json", plan)
+            run.save(folder / "manifest.json", run.manifest())
+            run.save(out / "trial.json", plan[0])
+            with self.assertRaisesRegex(ValueError, "retry-incomplete"):
+                run.campaign("fixed", "check", 42)
+            with self.assertRaisesRegex(ValueError, "Schedule changed"):
+                run.campaign("fixed", "check", 43)
+            batch.assert_not_called()
+            execute.assert_not_called()
+            run.campaign("fixed", "check", 42, retry=True)
+            execute.assert_called_once_with(out, plan[0])
+            batch.assert_called_once_with(10, "4s")
+            archived, = folder.glob("interrupted-*/trial.json")
+            self.assertEqual(audit.read(archived), plan[0])
+
+    def test_require_synced_orderer_and_hashes(self):
+        peer = 'Blockchain info: {"height": 2, "currentBlockHash": "foo"}' + "\n"
+        with patch.object(lab, "output", return_value=peer*2) as query, \
+                patch("urllib.request.build_opener") as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.read.return_value = b'ledger_blockchain_height{channel="mychannel"} 3'
+            with self.assertRaises(RuntimeError):
+                lab.status(timeout=0)
+            response.read.return_value = b'ledger_blockchain_height{channel="mychannel"} 2'
+            self.assertEqual(lab.status(timeout=0)["height"], 2)
+            query.return_value = peer + peer.replace("foo", "bar")
+            with self.assertRaises(RuntimeError):
+                lab.status(timeout=0)
+
+    def test_restarted_channel_must_elect_a_leader(self):
+        with TemporaryDirectory() as tmp, patch.object(lab, "LAB", Path(tmp)), \
+                patch("urllib.request.build_opener") as opener, patch.object(lab, "output") as ping, \
+                patch("time.sleep") as sleep:
+            (Path(tmp) / "initialized").touch()
+            system = b'consensus_etcdraft_is_leader{channel="system-channel"} 1\n'
+            channel = b'consensus_etcdraft_is_leader{channel="mychannel"} '
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.read.side_effect = [system, system + channel + b"0", system + channel + b"1"]
+            lab.ready()
+            self.assertEqual(sleep.call_count, 2)
+            ping.assert_called_once_with(*lab.TOOLS, "ready")
+
+    def test_published_p0_data(self):
+        base = lab.ROOT / "docs/results/p0-01"
+        plan = run.schedule("p0", audit.read(base / "environment.json")["seed"])
+        def table(name):
+            with (base / (name + ".csv")).open(encoding="utf8", newline="") as f:
+                return list(csv.DictReader(f))
+        rows = table("trials")
+        heights = table("heights")
+        self.assertEqual(len(rows), len(plan))
+        self.assertEqual(len(heights), len(plan))
+        self.assertEqual(sum(int(r["n"]) for r in rows), 472500)
+        for i, (trial, row, height) in enumerate(zip(plan, rows, heights), 1):
+            self.assertEqual(row["label"], run.trial_dir(base, i, trial).name)
+            self.assertEqual(row["label"], height["label"])
+            self.assertEqual(int(row["seed"]), trial["seed"])
+            self.assertEqual(int(row["blocks"]), int(height["endHeight"])-int(height["startHeight"]))
+            self.assertEqual(int(row["unknown"]), 0)
+            self.assertEqual(int(row["n"]), sum(int(row[k]) for k in
+                                                ["valid", "mvcc", "other", "notInBlock", "unknown"]))
+            self.assertEqual(int(row["mvcc"]), int(row["mvccSameBlock"])+int(row["mvccCrossBlock"]))
+        self.assertEqual(len(table("pairs")), 42)
+        for group in table("groups"):
+            matches = [r for r in rows if all(r[k] == group[k] for k in ("mode", "rate", "count"))]
+            self.assertEqual(len(matches), 3)
+            for key in ("validTPS", "validPct", "mvccPct", "p95Ms"):
+                self.assertAlmostEqual(float(group[key+"Mean"]), sum(float(r[key]) for r in matches)/3,
+                                       delta=0.00002)
+
+    def test_ledger_config_boundary(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            run.save(out / "start.json", {"height": 1})
+            run.save(out / "end.json", {"height": 3})
+            run.save(out / "events.json", [{"block": 1, "count": 2, "timeout": "200ms"}])
+            (out / "peer.log").write_text("".join(
+                f"1970-01-01 00:00:0{i}.500 UTC [mychannel] Committed block [{i}] with {i} transaction(s)\n"
+                for i in [1,2]))
+            rows = [dict(height=1, code=0, count=2, timeout="200ms"),
+                    block(request(1), 0, 2, 0), block(request(2), 11, 2, 1)]
+            path = out / "blocks.jsonl"
+            path.write_text("\n".join(map(json.dumps, rows)))
+            trial = dict(count=1)
+            txs, events, sizes = audit.ledger(out, trial)
+            self.assertEqual(len(txs), 2)
+            self.assertEqual(events[0]["effective"], 1500)
+            self.assertEqual(sizes, {2: 2})
+            for altered in (rows[:-1], [dict(rows[0], timeout="4s"), *rows[1:]],
+                            [*rows,rows[-1]], rows[::-1]):
+                path.write_text("\n".join(map(json.dumps, altered)))
+                with self.assertRaises(ValueError):
+                    audit.ledger(out, trial)
+
+
+if __name__ == "__main__":
+    unittest.main()

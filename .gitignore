@@ -1,4 +1,6 @@
 .deps/*
+/.lab/
+/runs/
 !.deps/caliper/
 .deps/caliper/*
 !.deps/caliper/package*.json
@@ -19,3 +21,10 @@ fabric22/*
 fabric22/adaptive/*/
 !fabric22/fabric-samples/
 fabric22/fabric-samples/*
+!fabric22/fabric-samples/chaincode/
+fabric22/fabric-samples/chaincode/*
+!fabric22/fabric-samples/chaincode/fedchain/
+fabric22/fabric-samples/chaincode/fedchain/*
+!fabric22/fabric-samples/chaincode/fedchain/go/
+fabric22/fabric-samples/chaincode/fedchain/go/*
+!fabric22/fabric-samples/chaincode/fedchain/go/clients*.go
