@@ -1,0 +1,20 @@
+name: local-fabric22
+version: '2.0.0'
+caliper:
+  blockchain: fabric
+channels:
+  - channelName: mychannel
+    contracts:
+      - id: fedchain
+organizations:
+  - mspid: Org1MSP
+    identities:
+      certificates:
+        - name: Admin@org1.example.com
+          clientPrivateKey:
+            path: ../blockchain-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/keystore/8b13c837cb6c3a366efeedf399fcd600b5ec9f9f285ed5fd7b27ebe1cd501ac5_sk
+          clientSignedCert:
+            path: ../blockchain-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp/signcerts/cert.pem
+    connectionProfile:
+      path: ../blockchain-network/organizations/peerOrganizations/org1.example.com/connection-org1.json
+      discover: true
