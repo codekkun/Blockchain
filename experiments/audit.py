@@ -229,7 +229,12 @@ def audit(out):
             if trial["mode"] == "W4":
                 require(tx["readBlock"] < first, "W4 read a key modified within this trial")
     switches = trial.get("switches", [])
-    require(len(events) == len(switches), "Unexpected number of switches")
+    if "policy" in trial:
+        from feedback import verify
+        require(not switches, "Online runs must not schedule switches")
+        verify(out, trial, origin, stop, events)
+    else:
+        require(len(events) == len(switches), "Unexpected number of switches")
     for (offset, count, timeout), event in zip(switches, events):
         require((event["count"], event["timeout"]) == (count, timeout)
                 and origin + offset*1000 <= event["decision"] <= event["command"] <= event["returned"]
@@ -274,6 +279,8 @@ def audit(out):
                 waitMs=max(0, max(r["final"] for r in clients)-stop),
                 blocks=len(sizes), switches=len(events), avgBlockSize=len(txs)/len(sizes) if sizes else None)
     require(data["unknown"] == 0, f"{data['unknown']} unresolved transactions; inspect joined.csv")
+    if "policy" in trial:
+        data.update(policy=trial["policy"], scenario=trial["scenario"])
     if trial.get("preload"):
         require(data["valid"] == expected, "Incomplete key preload")
     if trial.get("checkVersions"):

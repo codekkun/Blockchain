@@ -120,8 +120,12 @@ def pool_replay(folder, rows):
 def report(folder, partial):
     rows = verified(folder, partial)
     prefix = "partial-" if partial else ""
-    tables = {"trials": rows, "groups": group_stats(rows), "pairs": paired(rows),
-              "pool-replay": pool_replay(folder, rows)}
+    if "policy" in rows[0]:
+        from dynamic_stats import tables_for
+        tables = tables_for(folder, rows, partial)
+    else:
+        tables = {"trials": rows, "groups": group_stats(rows), "pairs": paired(rows),
+                  "pool-replay": pool_replay(folder, rows)}
     if read(folder / "plan.json")[0].get("saturation"):
         tables.update(saturation.analyze(folder, rows))
     elif not partial and any(r["mode"] == "W4" for r in rows) and not (

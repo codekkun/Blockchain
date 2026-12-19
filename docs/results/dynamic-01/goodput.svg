@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="498" viewBox="0 0 1120 498" role="img"><title>W3 动态实验   /   1 秒内有效提交的登记数（笔 / 秒）</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="26" y="38" font-size="23" fill="#122d44" text-anchor="start" font-weight="700">W3 动态实验   /   1 秒内有效提交的登记数（笔 / 秒）</text>
+<text x="26" y="69" font-size="15" fill="#486176" text-anchor="start" font-weight="400">柱长与右侧数字表示各轮均值，空心圆表示单轮结果。两条轨迹都在 180 秒内发送 27,000 笔。</text>
+<text x="28" y="115" font-size="20" fill="#122d44" text-anchor="start" font-weight="700">持续高峰</text>
+<text x="131" y="114" font-size="15" fill="#486176" text-anchor="start" font-weight="400">1 次 × 60 秒</text>
+<rect x="127.00" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="127.0" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">0</text>
+<rect x="195.10" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="195.1" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">30</text>
+<rect x="263.20" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="263.2" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">60</text>
+<rect x="331.30" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="331.3" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">90</text>
+<rect x="399.40" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="399.4" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">120</text>
+<rect x="467.50" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="467.5" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">150</text>
+<text x="28" y="166" font-size="16" fill="#61839d" text-anchor="start" font-weight="700">Fixed-10</text>
+<rect x="127.00" y="149.00" width="82.02" height="20" fill="#61839d"/>
+<circle cx="213.27" cy="153.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="206.90" cy="159.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="206.89" cy="165.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<text x="541" y="165" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">36.13</text>
+<text x="28" y="222" font-size="16" fill="#61839d" text-anchor="start" font-weight="700">Fixed-30</text>
+<rect x="127.00" y="205.00" width="328.65" height="20" fill="#61839d"/>
+<circle cx="467.50" cy="209.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="467.50" cy="215.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="431.95" cy="221.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<text x="541" y="221" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">144.78</text>
+<text x="28" y="278" font-size="16" fill="#61839d" text-anchor="start" font-weight="700">Fixed-50</text>
+<rect x="127.00" y="261.00" width="335.70" height="20" fill="#61839d"/>
+<circle cx="466.66" cy="265.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="455.00" cy="271.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="466.45" cy="277.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<text x="541" y="277" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">147.89</text>
+<text x="28" y="334" font-size="16" fill="#bf5a16" text-anchor="start" font-weight="700">原反馈</text>
+<rect x="127.00" y="317.00" width="317.73" height="20" fill="#bf5a16"/>
+<circle cx="456.26" cy="321.00" r="3.8" fill="white" stroke="#bf5a16" stroke-width="2"/>
+<circle cx="443.69" cy="327.00" r="3.8" fill="white" stroke="#bf5a16" stroke-width="2"/>
+<circle cx="434.24" cy="333.00" r="3.8" fill="white" stroke="#bf5a16" stroke-width="2"/>
+<text x="541" y="333" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">139.97</text>
+<text x="28" y="390" font-size="16" fill="#087666" text-anchor="start" font-weight="700">V1</text>
+<rect x="127.00" y="373.00" width="324.32" height="20" fill="#087666"/>
+<circle cx="440.70" cy="377.00" r="3.8" fill="white" stroke="#087666" stroke-width="2"/>
+<circle cx="457.64" cy="383.00" r="3.8" fill="white" stroke="#087666" stroke-width="2"/>
+<circle cx="455.61" cy="389.00" r="3.8" fill="white" stroke="#087666" stroke-width="2"/>
+<text x="541" y="389" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">142.87</text>
+<text x="574" y="115" font-size="20" fill="#122d44" text-anchor="start" font-weight="700">短时突发</text>
+<text x="677" y="114" font-size="15" fill="#486176" text-anchor="start" font-weight="400">4 次 × 15 秒</text>
+<rect x="673.00" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="673.0" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">0</text>
+<rect x="741.10" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="741.1" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">30</text>
+<rect x="809.20" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="809.2" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">60</text>
+<rect x="877.30" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="877.3" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">90</text>
+<rect x="945.40" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="945.4" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">120</text>
+<rect x="1013.50" y="135.00" width="1.00" height="278" fill="#dbe5ec"/>
+<text x="1013.5" y="435" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">150</text>
+<text x="574" y="166" font-size="16" fill="#61839d" text-anchor="start" font-weight="700">Fixed-10</text>
+<rect x="673.00" y="149.00" width="55.06" height="20" fill="#61839d"/>
+<circle cx="748.79" cy="153.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="721.46" cy="159.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="713.94" cy="165.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<text x="1087" y="165" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">24.26</text>
+<text x="574" y="222" font-size="16" fill="#61839d" text-anchor="start" font-weight="700">Fixed-30</text>
+<rect x="673.00" y="205.00" width="339.21" height="20" fill="#61839d"/>
+<circle cx="1009.94" cy="209.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="1013.21" cy="215.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="1013.47" cy="221.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<text x="1087" y="221" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">149.43</text>
+<text x="574" y="278" font-size="16" fill="#61839d" text-anchor="start" font-weight="700">Fixed-50</text>
+<rect x="673.00" y="261.00" width="338.34" height="20" fill="#61839d"/>
+<circle cx="1011.99" cy="265.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="1012.01" cy="271.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<circle cx="1010.03" cy="277.00" r="3.8" fill="white" stroke="#61839d" stroke-width="2"/>
+<text x="1087" y="277" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">149.05</text>
+<text x="574" y="334" font-size="16" fill="#bf5a16" text-anchor="start" font-weight="700">原反馈</text>
+<rect x="673.00" y="317.00" width="212.51" height="20" fill="#bf5a16"/>
+<circle cx="946.14" cy="321.00" r="3.8" fill="white" stroke="#bf5a16" stroke-width="2"/>
+<circle cx="871.50" cy="327.00" r="3.8" fill="white" stroke="#bf5a16" stroke-width="2"/>
+<circle cx="838.90" cy="333.00" r="3.8" fill="white" stroke="#bf5a16" stroke-width="2"/>
+<text x="1087" y="333" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">93.62</text>
+<text x="574" y="390" font-size="16" fill="#087666" text-anchor="start" font-weight="700">V1</text>
+<rect x="673.00" y="373.00" width="299.03" height="20" fill="#087666"/>
+<circle cx="979.25" cy="377.00" r="3.8" fill="white" stroke="#087666" stroke-width="2"/>
+<circle cx="972.48" cy="383.00" r="3.8" fill="white" stroke="#087666" stroke-width="2"/>
+<circle cx="964.38" cy="389.00" r="3.8" fill="white" stroke="#087666" stroke-width="2"/>
+<text x="1087" y="389" font-size="16" fill="#122d44" text-anchor="end" font-weight="700">131.73</text>
+<text x="26" y="476" font-size="15" fill="#486176" text-anchor="start" font-weight="400">分子按发送时间归组，从实际发送计至 Org1 有效提交。冲突、未进块和超过 1 秒才生效的请求均不计入。</text>
+</g></svg>

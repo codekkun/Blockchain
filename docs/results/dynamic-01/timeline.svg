@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="660" viewBox="0 0 1120 660" role="img"><title>从负载上升到区块容量实际生效</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="26" y="38" font-size="23" fill="#122d44" text-anchor="start" font-weight="700">从负载上升到区块容量实际生效</text>
+<text x="26" y="67" font-size="15" fill="#486176" text-anchor="start" font-weight="400">以 Org1 提交配置块的时间绘制。每行从下到上对应每块上限 10 至 50 笔。R1–R3 为三批独立重复。</text>
+<text x="26" y="107" font-size="18" fill="#122d44" text-anchor="start" font-weight="700">持续高峰</text>
+<rect x="143.00" y="120.00" width="930.60" height="193" fill="#f4f7fa"/>
+<rect x="453.20" y="120.00" width="310.20" height="193" fill="#d9e9f9"/>
+<rect x="143.00" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="143.0" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">0</text>
+<rect x="220.55" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="220.55" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">15</text>
+<rect x="298.10" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="298.1" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">30</text>
+<rect x="375.65" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="375.65" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">45</text>
+<rect x="453.20" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="453.2" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">60</text>
+<rect x="530.75" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="530.75" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">75</text>
+<rect x="608.30" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="608.3" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">90</text>
+<rect x="685.85" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="685.85" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">105</text>
+<rect x="763.40" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="763.4" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">120</text>
+<rect x="840.95" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="840.95" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">135</text>
+<rect x="918.50" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="918.5" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">150</text>
+<rect x="996.05" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="996.05" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">165</text>
+<rect x="1073.60" y="120.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="1073.6" y="334" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">180</text>
+<text x="28" y="143" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="700">原反馈</text>
+<text x="96" y="143" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="400">R1</text>
+<polyline points="143.00,147.00 469.90,147.00 469.90,141.50 490.35,141.50 490.35,136.00 520.29,136.00 520.29,130.50 546.34,130.50 546.34,125.00 782.95,125.00 782.95,147.00 1073.60,147.00" fill="none" stroke="#bf5a16" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="175" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="700">原反馈</text>
+<text x="96" y="175" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="400">R2</text>
+<polyline points="143.00,179.00 471.72,179.00 471.72,173.50 495.19,173.50 495.19,168.00 517.25,168.00 517.25,162.50 543.58,162.50 543.58,157.00 781.06,157.00 781.06,179.00 1073.60,179.00" fill="none" stroke="#bf5a16" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="207" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="700">原反馈</text>
+<text x="96" y="207" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="400">R3</text>
+<polyline points="143.00,211.00 475.24,211.00 475.24,205.50 502.18,205.50 502.18,200.00 518.84,200.00 518.84,194.50 544.91,194.50 544.91,189.00 781.90,189.00 781.90,211.00 1073.60,211.00" fill="none" stroke="#bf5a16" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="239" font-size="14" fill="#087666" text-anchor="start" font-weight="700">V1</text>
+<text x="96" y="239" font-size="14" fill="#087666" text-anchor="start" font-weight="400">R1</text>
+<polyline points="143.00,243.00 472.98,243.00 472.98,221.00 780.60,221.00 780.60,243.00 1073.60,243.00" fill="none" stroke="#087666" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="271" font-size="14" fill="#087666" text-anchor="start" font-weight="700">V1</text>
+<text x="96" y="271" font-size="14" fill="#087666" text-anchor="start" font-weight="400">R2</text>
+<polyline points="143.00,275.00 471.61,275.00 471.61,253.00 782.18,253.00 782.18,275.00 1073.60,275.00" fill="none" stroke="#087666" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="303" font-size="14" fill="#087666" text-anchor="start" font-weight="700">V1</text>
+<text x="96" y="303" font-size="14" fill="#087666" text-anchor="start" font-weight="400">R3</text>
+<polyline points="143.00,307.00 473.08,307.00 473.08,285.00 780.68,285.00 780.68,307.00 1073.60,307.00" fill="none" stroke="#087666" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="26" y="375" font-size="18" fill="#122d44" text-anchor="start" font-weight="700">短时突发</text>
+<rect x="143.00" y="388.00" width="930.60" height="193" fill="#f4f7fa"/>
+<rect x="220.55" y="388.00" width="77.55" height="193" fill="#d9e9f9"/>
+<rect x="453.20" y="388.00" width="77.55" height="193" fill="#d9e9f9"/>
+<rect x="685.85" y="388.00" width="77.55" height="193" fill="#d9e9f9"/>
+<rect x="918.50" y="388.00" width="77.55" height="193" fill="#d9e9f9"/>
+<rect x="143.00" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="143.0" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">0</text>
+<rect x="220.55" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="220.55" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">15</text>
+<rect x="298.10" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="298.1" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">30</text>
+<rect x="375.65" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="375.65" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">45</text>
+<rect x="453.20" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="453.2" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">60</text>
+<rect x="530.75" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="530.75" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">75</text>
+<rect x="608.30" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="608.3" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">90</text>
+<rect x="685.85" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="685.85" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">105</text>
+<rect x="763.40" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="763.4" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">120</text>
+<rect x="840.95" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="840.95" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">135</text>
+<rect x="918.50" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="918.5" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">150</text>
+<rect x="996.05" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="996.05" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">165</text>
+<rect x="1073.60" y="388.00" width="1.00" height="193" fill="#dbe5ec"/>
+<text x="1073.6" y="602" font-size="14" fill="#486176" text-anchor="middle" font-weight="400">180</text>
+<text x="28" y="411" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="700">原反馈</text>
+<text x="96" y="411" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="400">R1</text>
+<polyline points="143.00,415.00 235.99,415.00 235.99,409.50 260.06,409.50 260.06,404.00 286.30,404.00 286.30,398.50 317.15,398.50 317.15,415.00 472.04,415.00 472.04,409.50 495.73,409.50 495.73,404.00 519.62,404.00 519.62,398.50 547.83,398.50 547.83,415.00 702.59,415.00 702.59,409.50 726.01,409.50 726.01,404.00 753.41,404.00 753.41,398.50 780.95,398.50 780.95,415.00 939.42,415.00 939.42,409.50 965.62,409.50 965.62,404.00 987.03,404.00 987.03,398.50 1014.40,398.50 1014.40,415.00 1073.60,415.00" fill="none" stroke="#bf5a16" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="443" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="700">原反馈</text>
+<text x="96" y="443" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="400">R2</text>
+<polyline points="143.00,447.00 252.02,447.00 252.02,441.50 285.78,441.50 285.78,436.00 311.31,436.00 311.31,430.50 321.53,430.50 321.53,447.00 478.52,447.00 478.52,441.50 502.55,441.50 502.55,436.00 520.67,436.00 520.67,430.50 549.16,430.50 549.16,447.00 732.74,447.00 732.74,441.50 766.91,441.50 766.91,436.00 779.83,436.00 779.83,430.50 802.96,430.50 802.96,447.00 936.72,447.00 936.72,441.50 957.66,441.50 957.66,436.00 985.65,436.00 985.65,430.50 1013.13,430.50 1013.13,447.00 1073.60,447.00" fill="none" stroke="#bf5a16" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="475" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="700">原反馈</text>
+<text x="96" y="475" font-size="14" fill="#bf5a16" text-anchor="start" font-weight="400">R3</text>
+<polyline points="143.00,479.00 242.01,479.00 242.01,473.50 268.00,473.50 268.00,468.00 287.24,468.00 287.24,462.50 314.80,462.50 314.80,479.00 472.95,479.00 472.95,473.50 504.24,473.50 504.24,468.00 526.60,468.00 526.60,462.50 543.75,462.50 543.75,457.00 568.74,457.00 568.74,479.00 734.61,479.00 734.61,473.50 778.56,473.50 778.56,468.00 797.10,468.00 797.10,479.00 936.53,479.00 936.53,473.50 967.38,473.50 967.38,468.00 986.82,468.00 986.82,462.50 1007.85,462.50 1007.85,457.00 1033.72,457.00 1033.72,479.00 1073.60,479.00" fill="none" stroke="#bf5a16" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="507" font-size="14" fill="#087666" text-anchor="start" font-weight="700">V1</text>
+<text x="96" y="507" font-size="14" fill="#087666" text-anchor="start" font-weight="400">R1</text>
+<polyline points="143.00,511.00 240.44,511.00 240.44,489.00 316.85,489.00 316.85,511.00 470.15,511.00 470.15,489.00 548.53,489.00 548.53,511.00 705.44,511.00 705.44,489.00 780.47,489.00 780.47,511.00 935.68,511.00 935.68,489.00 1015.26,489.00 1015.26,511.00 1073.60,511.00" fill="none" stroke="#087666" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="539" font-size="14" fill="#087666" text-anchor="start" font-weight="700">V1</text>
+<text x="96" y="539" font-size="14" fill="#087666" text-anchor="start" font-weight="400">R2</text>
+<polyline points="143.00,543.00 243.28,543.00 243.28,521.00 315.36,521.00 315.36,543.00 470.72,543.00 470.72,521.00 548.42,521.00 548.42,543.00 701.88,543.00 701.88,521.00 780.95,521.00 780.95,543.00 939.54,543.00 939.54,521.00 1013.76,521.00 1013.76,543.00 1073.60,543.00" fill="none" stroke="#087666" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="28" y="571" font-size="14" fill="#087666" text-anchor="start" font-weight="700">V1</text>
+<text x="96" y="571" font-size="14" fill="#087666" text-anchor="start" font-weight="400">R3</text>
+<polyline points="143.00,575.00 240.73,575.00 240.73,553.00 314.49,553.00 314.49,575.00 473.89,575.00 473.89,553.00 548.06,553.00 548.06,575.00 703.36,575.00 703.36,553.00 782.15,553.00 782.15,575.00 937.39,575.00 937.39,553.00 1014.70,553.00 1014.70,575.00 1073.60,575.00" fill="none" stroke="#087666" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="143.00" y="628.00" width="21.00" height="13" fill="#d9e9f9"/>
+<text x="172" y="640" font-size="14" fill="#486176" text-anchor="start" font-weight="400">高峰 250 TPS，其他时段 100 TPS</text>
+<text x="1074" y="640" font-size="14" fill="#486176" text-anchor="end" font-weight="400">观测窗开始后的时间（秒）</text>
+</g></svg>

@@ -1,6 +1,6 @@
 # FedChain 链上登记实验
 
-[研究问题和实验顺序](../docs/FedChain实验结果与后续计划.md)中的 P0、P1 使用这里的入口。命令在仓库根目录执行。历史分析脚本和 `fcrepro22` 网络无需启动。
+[研究问题和实验顺序](../docs/FedChain实验结果与后续计划.md)中的 P0、P1 和 P2 使用这里的入口。命令在仓库根目录执行。历史分析脚本和 `fcrepro22` 网络无需启动。
 
 ## 环境与首次运行
 
@@ -40,6 +40,27 @@ python experiments/report.py runs/p0-local
 - Windows 下运行时会临时请求系统保持唤醒，退出时恢复，不修改电源计划。避免手动休眠。连续两次资源采样相隔超过 10 秒时，该轮会暂停验收，需排查待机或采集异常。
 - **中断与续跑**　发压、对账或报告导出失败时保留账本与 `.lab/batch.json`，防止其他批次接管。用相同批次名、种子和计划重跑原命令。若有未完成目录，检查日志和已提交写入后再加 `--retry-incomplete`，原目录归档为 `interrupted-*`。已完成轮次不重复发压。已清理的完整批次再次运行同一命令时只做离线复核，重新发压需换批次名。单独运行 `report.py` 不触发任何清理。
 - **手动排查**　需要人为保留网络时在发压命令末尾加 `--keep-ledger`。可用 `python experiments/lab.py status` 查看高度，`python experiments/lab.py stop` 仅停容器，`python experiments/lab.py up` 启动或恢复手动网络。批次外调参可执行 `python experiments/lab.py batch 50 200ms`，再用 `python experiments/lab.py batch 10 4s` 恢复。结束排查或决定放弃失败批次后，用 `python experiments/lab.py clean` 删除本项目部署和账本，原批次随后无法在原链上续跑。新批次不会接管未清理的手动网络。
+
+## P1 与 P2 动态容量实验
+
+新主线使用 W3 和统一的 4 秒打包超时。三种固定策略使用 10、30、50 笔。原反馈和 V1 每约 0.5 秒读取十个工作进程已写出的计数，用各进程最近约 2 秒的增量估计发送速率。只要已有一笔配置尚未在 Org1 确认，就继续采样并暂停发出新指令。原反馈逐级扩容，V1 满足同一扩容条件时直接跳到 50 笔。两者的缩容规则和确认要求相同。
+
+以下命令从仓库根目录运行。新实验请替换两个批次名前缀，保留默认种子 `20261218` 可复现本次输入与运行顺序。若已有原始记录，省略两行 `dynamic.py` 即可离线汇总。下面将复算结果写入批次目录下的独立文件夹，便于与[已发布数据](../docs/results/dynamic-01)比较。
+
+```powershell
+$env:FEDCHAIN_RUNS = Join-Path $env:LOCALAPPDATA 'FedChain/runs'
+python experiments/dynamic.py p1-online-01 --reps 0
+python experiments/dynamic.py p2-online-01 --reps 1 2 3
+$batches = @('p1-online-01-r0','p2-online-01-r1','p2-online-01-r2','p2-online-01-r3') | ForEach-Object { Join-Path $env:FEDCHAIN_RUNS $_ }
+$outputDir = Join-Path $env:FEDCHAIN_RUNS 'dynamic-01-report'
+python experiments/analyze_dynamic.py $outputDir @batches
+python experiments/plot_dynamic.py $outputDir
+```
+
+- 第 0 批为两轮通路短测。第 1–3 批分别独立部署网络，每批运行两条轨迹各五种策略，均逐笔核对，完成全批报告后自动删除本批账本。中途排查可单独指定重复编号。重跑未完成轮次前检查原始日志和已提交写入，确认后使用 `--retry-incomplete`。若留下未经复核的额外区块，跨轮版本审计会拒绝该批次。
+- 每个策略只接收当时可用的采样数据。每轮的 `observations.jsonl` 记录采样行号、实发速率、在途量和决策，`switches.json` 记录配置区块的实际提交时刻。固定组不产生控制决策。复核按相同种子和工作进程配额重建请求，按观测记录重放在线选择。批次完成后在原始目录中单独运行 `report.py` 即可离线重建明细。
+- `analyze_dynamic.py` 合并不同批次，核对工作负载摘要及相邻区块哈希，按每个机构键首次观察的读版本初始化离线重放。组间差值均为 V1 减对照。分段表的 `validTPS` 按提交时刻统计，`issuedValidTPS` 按发送时刻统计最终有效交易。限时有效 TPS 以实际发送至链上有效提交为准。客户端超时但最终按时有效仍计入，未进块或版本冲突不计。相邻低负载段在分析时合并，高峰结束后该段最后一笔进块交易的提交滞后单列为 `tailMs`。
+- 合并结果中 `probe` 是 P1 短测，`long` 和 `burst` 是 P2 的持续高峰和短时突发。`phases.csv` 按轮合并同档输入，`segments.csv` 保留连续负载区间，`high_intervals.csv` 以每次高峰开始为零点，分 5 秒统计有效写入和节点高度差。`changes.csv` 以预热结束为零点，记录各次决策与实际生效时刻。所有分段均用于诊断，重复单位为整轮。
 
 ## W3 与 W4 配对补测
 

@@ -1,0 +1,1669 @@
+{
+  "seed": 20261218,
+  "batches": {
+    "p1-online-01-r0": {
+      "created": "2026-12-17T12:58:45.555931+00:00",
+      "git": "4056b8726e27239192d6f8599ab5d33d4abfc93c",
+      "docker": "29.9.2 14 16503099392",
+      "host": "Windows-11-10.0.26300-SP0",
+      "python": "3.13.7",
+      "node": "v24.18.0",
+      "fabric": "peer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n Chaincode:\n  Base Docker Label: org.hyperledger.fabric\n  Docker Namespace: hyperledger\n\n",
+      "sha256": {
+        "experiments/audit.py": "eb361c6b5626b998eede2ef0793c236f7c0e66e636c489841e0c61e54368d3c3",
+        "experiments/blocks.js": "98c931c8e27c89b1107be8a33c6bb259dc89b4b8edb8f1337cc14573f06ab181",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/dynamic.py": "b17cd51e4863ab8c890e9d83cc6ddffab6d2133fc38cf6f544c70584cf28c4b1",
+        "experiments/dynamic_stats.py": "ba3d480a8fbcca99eb0e1b5deae2e2d168ce6635d2dba6d924f286fa31b69526",
+        "experiments/feedback.py": "79b4eb6dc4a4260ea14791ab763e413bb0f234219c42184f6c7ad16fdf6c0ae8",
+        "experiments/lab.py": "b5323b8bc7f6437720b8e8d15062629df6695468686d80c36b96d90afd9ee1c5",
+        "experiments/network.sh": "36cc8396825e1454f36576ee0dcc3f756b16dbace5b3cd4dc126e1682eaee826",
+        "experiments/pace.js": "fcef02df02e4cb69b2209766cde84975b91d1c25a1db9580458620ca5a870ef9",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/report.py": "852209efc613e065728d4a750e2d270351d0818d2c872ea2101937b4a651d62c",
+        "experiments/run.py": "f7d43672cae60b5ff0ac559f1f985b9c3a88789c0b54121894f7a524e4365006",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/workload.js": "7876d57a9a9c5d772d670468d1cf86bf9446b9dfbc491836eaa8bf1df7596ae9",
+        ".lab/builder/fedchain": "bce4085f37775395edf3ccccada51bdc0a016f9b06d7b1437e7ca8ac7119e6f5",
+        ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc",
+        ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "df9d11f2ae5812aa16fd7dc97dcc03adb18a89e8a822f30895315ef89bfab2c2",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "c783f8effb63d33c1d8bf5ac8d1064886f90ac99a2b9a14088829192b4b925e6",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1"
+      },
+      "plan": [
+        {
+          "mode": "W3",
+          "policy": "Feedback",
+          "scenario": "probe",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 0,
+          "seed": 20261218,
+          "warmup": 5,
+          "checkVersions": true,
+          "stages": [
+            [
+              5,
+              100
+            ],
+            [
+              4,
+              100
+            ],
+            [
+              12,
+              250
+            ],
+            [
+              9,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "V1",
+          "scenario": "probe",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 0,
+          "seed": 20261218,
+          "warmup": 5,
+          "checkVersions": true,
+          "stages": [
+            [
+              5,
+              100
+            ],
+            [
+              4,
+              100
+            ],
+            [
+              12,
+              250
+            ],
+            [
+              9,
+              100
+            ]
+          ]
+        }
+      ],
+      "images": {
+        "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60",
+        "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77",
+        "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b"
+      }
+    },
+    "p2-online-01-r1": {
+      "created": "2026-12-17T13:01:04.376639+00:00",
+      "git": "4056b8726e27239192d6f8599ab5d33d4abfc93c",
+      "docker": "29.9.2 14 16503099392",
+      "host": "Windows-11-10.0.26300-SP0",
+      "python": "3.13.7",
+      "node": "v24.18.0",
+      "fabric": "peer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n Chaincode:\n  Base Docker Label: org.hyperledger.fabric\n  Docker Namespace: hyperledger\n\n",
+      "sha256": {
+        "experiments/audit.py": "eb361c6b5626b998eede2ef0793c236f7c0e66e636c489841e0c61e54368d3c3",
+        "experiments/blocks.js": "98c931c8e27c89b1107be8a33c6bb259dc89b4b8edb8f1337cc14573f06ab181",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/dynamic.py": "b17cd51e4863ab8c890e9d83cc6ddffab6d2133fc38cf6f544c70584cf28c4b1",
+        "experiments/dynamic_stats.py": "d733df02152caaa700865e78dcaeb7554f7aac7b278a9dd23d6f55fde4ec753a",
+        "experiments/feedback.py": "19ed3048389971a277c18b078b17439f4cca066e0fd78eb2db037022d9cb281b",
+        "experiments/lab.py": "b5323b8bc7f6437720b8e8d15062629df6695468686d80c36b96d90afd9ee1c5",
+        "experiments/network.sh": "36cc8396825e1454f36576ee0dcc3f756b16dbace5b3cd4dc126e1682eaee826",
+        "experiments/pace.js": "fcef02df02e4cb69b2209766cde84975b91d1c25a1db9580458620ca5a870ef9",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/report.py": "852209efc613e065728d4a750e2d270351d0818d2c872ea2101937b4a651d62c",
+        "experiments/run.py": "b22d53c00f2c681fedef43ed9bf12201d36540e3c51918d8164f6977babd6e63",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/workload.js": "7876d57a9a9c5d772d670468d1cf86bf9446b9dfbc491836eaa8bf1df7596ae9",
+        ".lab/builder/fedchain": "bce4085f37775395edf3ccccada51bdc0a016f9b06d7b1437e7ca8ac7119e6f5",
+        ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc",
+        ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "df9d11f2ae5812aa16fd7dc97dcc03adb18a89e8a822f30895315ef89bfab2c2",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "c783f8effb63d33c1d8bf5ac8d1064886f90ac99a2b9a14088829192b4b925e6",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1"
+      },
+      "plan": [
+        {
+          "mode": "W3",
+          "policy": "V1",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 1197967187,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-30",
+          "scenario": "long",
+          "count": 30,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 1197967187,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-50",
+          "scenario": "long",
+          "count": 50,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 1197967187,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-10",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 1197967187,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Feedback",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 1197967187,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-30",
+          "scenario": "burst",
+          "count": 30,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 146464950,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-50",
+          "scenario": "burst",
+          "count": 50,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 146464950,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-10",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 146464950,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Feedback",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 146464950,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "V1",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 1,
+          "seed": 146464950,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        }
+      ],
+      "images": {
+        "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60",
+        "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77",
+        "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b"
+      }
+    },
+    "p2-online-01-r2": {
+      "created": "2026-12-17T13:39:38.113893+00:00",
+      "git": "4056b8726e27239192d6f8599ab5d33d4abfc93c",
+      "docker": "29.9.2 14 16503099392",
+      "host": "Windows-11-10.0.26300-SP0",
+      "python": "3.13.7",
+      "node": "v24.18.0",
+      "fabric": "peer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n Chaincode:\n  Base Docker Label: org.hyperledger.fabric\n  Docker Namespace: hyperledger\n\n",
+      "sha256": {
+        "experiments/analyze_dynamic.py": "fbb1dab8c9825b3f65c5b574d1db55d5703aa47efb5c13482239bb911ce48619",
+        "experiments/audit.py": "eb361c6b5626b998eede2ef0793c236f7c0e66e636c489841e0c61e54368d3c3",
+        "experiments/blocks.js": "98c931c8e27c89b1107be8a33c6bb259dc89b4b8edb8f1337cc14573f06ab181",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/dynamic.py": "b17cd51e4863ab8c890e9d83cc6ddffab6d2133fc38cf6f544c70584cf28c4b1",
+        "experiments/dynamic_stats.py": "d733df02152caaa700865e78dcaeb7554f7aac7b278a9dd23d6f55fde4ec753a",
+        "experiments/feedback.py": "19ed3048389971a277c18b078b17439f4cca066e0fd78eb2db037022d9cb281b",
+        "experiments/lab.py": "b5323b8bc7f6437720b8e8d15062629df6695468686d80c36b96d90afd9ee1c5",
+        "experiments/network.sh": "36cc8396825e1454f36576ee0dcc3f756b16dbace5b3cd4dc126e1682eaee826",
+        "experiments/pace.js": "fcef02df02e4cb69b2209766cde84975b91d1c25a1db9580458620ca5a870ef9",
+        "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/report.py": "852209efc613e065728d4a750e2d270351d0818d2c872ea2101937b4a651d62c",
+        "experiments/run.py": "b22d53c00f2c681fedef43ed9bf12201d36540e3c51918d8164f6977babd6e63",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/workload.js": "7876d57a9a9c5d772d670468d1cf86bf9446b9dfbc491836eaa8bf1df7596ae9",
+        ".lab/builder/fedchain": "bce4085f37775395edf3ccccada51bdc0a016f9b06d7b1437e7ca8ac7119e6f5",
+        ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc",
+        ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "df9d11f2ae5812aa16fd7dc97dcc03adb18a89e8a822f30895315ef89bfab2c2",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "c783f8effb63d33c1d8bf5ac8d1064886f90ac99a2b9a14088829192b4b925e6",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1"
+      },
+      "plan": [
+        {
+          "mode": "W3",
+          "policy": "Fixed-50",
+          "scenario": "burst",
+          "count": 50,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1235787319,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-10",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1235787319,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Feedback",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1235787319,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "V1",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1235787319,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-30",
+          "scenario": "burst",
+          "count": 30,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1235787319,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-10",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1918357885,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Feedback",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1918357885,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "V1",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1918357885,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-30",
+          "scenario": "long",
+          "count": 30,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1918357885,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-50",
+          "scenario": "long",
+          "count": 50,
+          "timeout": "4s",
+          "rep": 2,
+          "seed": 1918357885,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        }
+      ],
+      "images": {
+        "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60",
+        "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b",
+        "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77"
+      }
+    },
+    "p2-online-01-r3": {
+      "created": "2026-12-17T14:18:00.056098+00:00",
+      "git": "4056b8726e27239192d6f8599ab5d33d4abfc93c",
+      "docker": "29.9.2 14 16503099392",
+      "host": "Windows-11-10.0.26300-SP0",
+      "python": "3.13.7",
+      "node": "v24.18.0",
+      "fabric": "peer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n Chaincode:\n  Base Docker Label: org.hyperledger.fabric\n  Docker Namespace: hyperledger\n\n",
+      "sha256": {
+        "experiments/analyze_dynamic.py": "fbb1dab8c9825b3f65c5b574d1db55d5703aa47efb5c13482239bb911ce48619",
+        "experiments/audit.py": "eb361c6b5626b998eede2ef0793c236f7c0e66e636c489841e0c61e54368d3c3",
+        "experiments/blocks.js": "98c931c8e27c89b1107be8a33c6bb259dc89b4b8edb8f1337cc14573f06ab181",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/dynamic.py": "b17cd51e4863ab8c890e9d83cc6ddffab6d2133fc38cf6f544c70584cf28c4b1",
+        "experiments/dynamic_stats.py": "d733df02152caaa700865e78dcaeb7554f7aac7b278a9dd23d6f55fde4ec753a",
+        "experiments/feedback.py": "19ed3048389971a277c18b078b17439f4cca066e0fd78eb2db037022d9cb281b",
+        "experiments/lab.py": "b5323b8bc7f6437720b8e8d15062629df6695468686d80c36b96d90afd9ee1c5",
+        "experiments/network.sh": "36cc8396825e1454f36576ee0dcc3f756b16dbace5b3cd4dc126e1682eaee826",
+        "experiments/pace.js": "fcef02df02e4cb69b2209766cde84975b91d1c25a1db9580458620ca5a870ef9",
+        "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/report.py": "852209efc613e065728d4a750e2d270351d0818d2c872ea2101937b4a651d62c",
+        "experiments/run.py": "b22d53c00f2c681fedef43ed9bf12201d36540e3c51918d8164f6977babd6e63",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/workload.js": "7876d57a9a9c5d772d670468d1cf86bf9446b9dfbc491836eaa8bf1df7596ae9",
+        ".lab/builder/fedchain": "bce4085f37775395edf3ccccada51bdc0a016f9b06d7b1437e7ca8ac7119e6f5",
+        ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc",
+        ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "df9d11f2ae5812aa16fd7dc97dcc03adb18a89e8a822f30895315ef89bfab2c2",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "c783f8effb63d33c1d8bf5ac8d1064886f90ac99a2b9a14088829192b4b925e6",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1"
+      },
+      "plan": [
+        {
+          "mode": "W3",
+          "policy": "Feedback",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 2008324192,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "V1",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 2008324192,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-30",
+          "scenario": "long",
+          "count": 30,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 2008324192,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-50",
+          "scenario": "long",
+          "count": 50,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 2008324192,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-10",
+          "scenario": "long",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 2008324192,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              60,
+              100
+            ],
+            [
+              60,
+              250
+            ],
+            [
+              60,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "V1",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 646378877,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-30",
+          "scenario": "burst",
+          "count": 30,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 646378877,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-50",
+          "scenario": "burst",
+          "count": 50,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 646378877,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Fixed-10",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 646378877,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        },
+        {
+          "mode": "W3",
+          "policy": "Feedback",
+          "scenario": "burst",
+          "count": 10,
+          "timeout": "4s",
+          "rep": 3,
+          "seed": 646378877,
+          "warmup": 15,
+          "checkVersions": true,
+          "stages": [
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              100
+            ],
+            [
+              15,
+              250
+            ],
+            [
+              15,
+              100
+            ]
+          ]
+        }
+      ],
+      "images": {
+        "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60",
+        "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b",
+        "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77"
+      }
+    }
+  },
+  "analysisSha256": {
+    "analyze_dynamic.py": "8ebeb0b907d24370b9ec716904f5e3ba4db0014e43a5416539a2231a2e1f0921",
+    "audit.py": "eb361c6b5626b998eede2ef0793c236f7c0e66e636c489841e0c61e54368d3c3",
+    "feedback.py": "19ed3048389971a277c18b078b17439f4cca066e0fd78eb2db037022d9cb281b",
+    "report.py": "852209efc613e065728d4a750e2d270351d0818d2c872ea2101937b4a651d62c",
+    "dynamic_stats.py": "d733df02152caaa700865e78dcaeb7554f7aac7b278a9dd23d6f55fde4ec753a",
+    "versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a"
+  }
+}

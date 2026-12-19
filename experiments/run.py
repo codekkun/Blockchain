@@ -19,6 +19,7 @@ import urllib.request
 from threading import Event
 
 import lab
+import feedback
 from audit import audit, read, records, require
 from lab import COMPOSE, HERE, LAB, MODULES, PEER, ROOT, batch, exclusive, node_env, output, status
 
@@ -72,6 +73,19 @@ def spec(trial):
 def submit_config(event):
     event["command"] = now()
     event["block"] = batch(event["count"], event["timeout"])
+    if event.get("online"):
+        # Wait for the local committing peer, without requiring every peer to catch the orderer.
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        deadline = time.monotonic()+120
+        while True:
+            with opener.open("http://127.0.0.1:19441/metrics", timeout=5) as response:
+                match = re.search(r'^ledger_blockchain_height\{channel="mychannel"\} (\S+)',
+                                  response.read().decode(), re.MULTILINE)
+            if match and int(float(match[1])) > event["block"]:
+                break
+            if time.monotonic() > deadline:
+                raise TimeoutError("Org1 did not commit the configuration")
+            time.sleep(.1)
     event["returned"] = now()
     return event
 
@@ -122,6 +136,7 @@ def pressure(out, trial):
     save(out / "events.json", events)
     origin = None
     pending = None
+    live = None
     duration = sum(sec for sec, _ in trial["stages"])
     deadline = now() + (duration + 180)*1000
     with (out / "caliper.log").open("wb") as log, concurrent.futures.ThreadPoolExecutor(1) as pool, \
@@ -132,10 +147,20 @@ def pressure(out, trial):
             if origin is None and len(list(out.glob("ready-*"))) == WORKERS:
                 origin = now() + 1000
                 save(out / "origin", origin)
+                if trial.get("policy") in feedback.ONLINE:
+                    live = feedback.Live(out, trial["policy"], origin)
             if pending is not None and pending.done():
                 events.append(pending.result())
                 save(out / "events.json", events)
+                if live:
+                    live.control.current = events[-1]["count"]
                 pending = None
+            tick = now()
+            if live and tick < origin + duration*1000:
+                count = live.poll(tick, pending is not None)
+                if count is not None:
+                    pending = pool.submit(submit_config, dict(count=count, timeout="4s",
+                                                              online=True, decision=tick))
             if origin and switches and not pending and now() - origin >= switches[0][0]*1000:
                 _, count, timeout = switches.pop(0)
                 pending = pool.submit(submit_config, dict(count=count, timeout=timeout, decision=now()))
@@ -295,6 +320,8 @@ def manifest():
 
 
 def trial_dir(folder, i, trial):
+    if "policy" in trial:
+        return folder / f"{i:02d}-{trial['scenario']}-{trial['policy']}"
     return folder / f"{i:02d}-{trial['mode']}-{trial['count']}-{trial['stages'][0][1]}"
 
 
@@ -383,6 +410,8 @@ def measure(folder, plan, setup, retry, previous, reference):
     current = manifest()
     shared = ("experiments/pace.js", "experiments/workload.js", ".deps/caliper/package-lock.json",
               ".lab/builder/fedchain", ".lab/builder/bin/run")
+    if "policy" in plan[0]:
+        shared += ("experiments/feedback.py", "experiments/dynamic.py")
     if reference:
         original = read(reference / "manifest.json")
         for key in shared:
