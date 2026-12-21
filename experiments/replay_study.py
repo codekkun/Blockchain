@@ -1,0 +1,188 @@
+"""Publish and replay compact W3 transaction records without identities or host timestamps.
+
+Use --export RAW_ROOT only after the original full audit and evidence.py. The default
+rechecks the published CSVs offline. No Fabric, Caliper or third-party packages required.
+"""
+import argparse
+from collections import Counter, defaultdict
+import csv
+import gzip
+import io
+import json
+from pathlib import Path
+import re
+
+from analyze_dynamic import score, windows
+from audit import read, records, require
+from compare_study import PUBLISHED, key, table
+from versions import check_version
+
+COLUMNS = ("trial", "worker", "seq", "sentMs", "finalMs", "success", "timeout", "endorsementMismatch",
+           "height", "index", "readBlock", "readIndex", "commitMs", "code")
+RESULT = {0: "valid", 11: "mvcc", None: "not_in_block"}
+
+
+def extract(folder, order):
+    start = read(folder / "origin") + read(folder / "trial.json")["warmup"]*1000
+    ledger = {r["txid"]: r for r in records(folder / "blocks.jsonl") if "org" in r}
+    with (folder / "joined.csv").open(encoding="utf8", newline="") as f:
+        for t in csv.DictReader(f):
+            tx = ledger.pop(t["txid"], None)
+            require(t["status"] in ("success", "failed") and
+                    all(t[k] in ("True", "False") for k in ("timeout", "endorsementMismatch")),
+                    "Unexpected client fields")
+            version = [None]*6
+            if tx:
+                require((t["org"], int(t["height"]), int(t["index"]), int(t["code"])) ==
+                        (tx["org"], tx["height"], tx["index"], tx["code"]), "Join disagrees with ledger")
+                version = [tx["height"], tx["index"], tx["readBlock"], tx["readIndex"],
+                           int(t["commit"])-start, tx["code"]]
+            require(t["result"] == RESULT[version[-1]], "Outcome disagrees with ledger")
+            yield (order, int(t["worker"]), int(t["seq"]), int(t["sent"])-start, int(t["final"])-start,
+                   int(t["status"] == "success"), int(t["timeout"] == "True"),
+                   int(t["endorsementMismatch"] == "True"), *version)
+    require(not ledger, "Transactions without client records")
+
+
+def export(path, raw, trials):
+    path.parent.mkdir(exist_ok=True, parents=True)
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("wb") as fp, gzip.GzipFile(filename="", mode="wb", fileobj=fp, mtime=0, compresslevel=6) as gz, \
+            io.TextIOWrapper(gz, encoding="ascii", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(COLUMNS)
+        for i, t in enumerate(trials, 1):
+            folder = raw / t["batch"] / t["label"]
+            require(folder.resolve().is_relative_to(raw.resolve()), "Trial outside raw folder")
+            writer.writerows(extract(folder, i))
+    tmp.replace(path)
+
+
+def rows_from(path, n):
+    with gzip.open(path, "rt", encoding="ascii", newline="") as f:
+        rows = csv.reader(f)
+        require(tuple(next(rows)) == COLUMNS, "Wrong replay format")
+        for i in range(1, n+1):
+            batch = []
+            for _ in range(14500):
+                record = next(rows, [])
+                require(len(record) == len(COLUMNS) and record[0] == str(i), "Missing transaction or wrong trial")
+                batch.append(tuple(int(v) if v else None for v in record[1:]))
+            yield batch
+        require(next(rows, None) is None, "Extra records")
+
+
+def match_scores(clients, spans, row):
+    values = score(clients, spans)
+    for k, value in values.items():
+        require(row[k] == "" if value is None else round(value, 5) == float(row[k]), f"{k} differs in {key(row)}")
+
+
+def replay(trial, records_, latest, heights, changes, samples):
+    """Rebuild send windows and replay writes in block order, carrying key state between trials."""
+    clients, seen, indexed = [], set(), {}
+    counts = Counter()
+    bins = [Counter() for _ in range(90)]
+    for worker, seq, sent, final, ok, timeout, mismatch, h, idx, rb, ri, commit, code in records_:
+        require(0 <= worker < 10 and 1 <= seq <= 1450 and (worker, seq) not in seen, "Worker quota")
+        seen.add((worker, seq))
+        require(ok in (0, 1) and timeout in (0, 1) and mismatch in (0, 1) and sent <= final, "Client record")
+        result = RESULT[code]
+        counts[result] += 1
+        counts["timeouts"] += timeout
+        counts["endorsementMismatch"] += mismatch
+        clients.append((sent, final, commit, result, bool(ok)))
+        if code is None:
+            require(h is idx is rb is ri is commit is None and not ok, "Unexpected block data")
+        else:
+            require((h, idx) not in indexed and min(h, idx, rb, ri) >= 0 and commit >= sent, "Block record")
+            indexed[h, idx] = (f"org{10*worker+seq%10}", rb, ri, code, sent, commit)
+        if 0 <= sent < 90000:
+            b = bins[sent//1000]
+            b["sent"] += 1
+            b["missing" if code is None else result] += 1
+            if code == 0:
+                for ms in (500, 1000, 2000):
+                    b[f"ok{ms}"] += commit-sent <= ms
+    require(len(seen) == 14500, "Missing requests")
+    for k in ("valid", "mvcc", "timeouts", "endorsementMismatch", "notInBlock"):
+        require(int(trial[k]) == counts["not_in_block" if k == "notInBlock" else k], f"{k} differs")
+    config = {int(e["block"]) for e in changes}
+    begin, end = int(heights["startHeight"]), int(heights["endHeight"])
+    blocks = {h for h, _ in indexed}
+    require(not blocks & config and blocks | config == set(range(begin, end)), "Ledger range differs")
+    sizes = Counter()
+    for (h, idx), (org, rb, ri, code, sent, commit) in sorted(indexed.items()):
+        require(sizes[h] == idx, "Block index gap")
+        sizes[h] += 1
+        # Bootstrap each key from its first read, then retain it across all six trials.
+        latest.setdefault(org, (rb, ri))
+        before = latest[org]
+        check_version(dict(height=h, index=idx, org=org, readBlock=rb, readIndex=ri, code=code), latest)
+        if (h, idx) in samples:
+            key_name, item = samples.pop((h, idx))
+            require(key_name == org and item["read"] == [rb, ri] and item["before"] == list(before)
+                    and item["after"] == list(latest[org]) and item["code"] == code and
+                    (item["sentMs"], item["commitMs"]) == (sent, commit), "Example differs")
+    require(not samples, "Example not found")
+    return clients, bins
+
+
+def verify(directory, raw=None, batch=None):
+    env = read(directory / "environment.json")
+    trials, detail, changes, seconds, examples = (defaultdict(list) for _ in range(5))
+    heights = {(r["batch"], r["label"]): r for r in table(directory, "heights")}
+    for t in table(directory, "trials"):
+        trials[t["batch"]].append(t)
+    for name in ("phases", "segments", "high_intervals"):
+        for r in table(directory, name):
+            detail[key(r)].append(r)
+    for group, name in ((changes, "changes"), (seconds, "seconds")):
+        for r in table(directory, name):
+            group[key(r)].append(r)
+    for case in json.loads((directory / "cases.json").read_text(encoding="utf8")):
+        examples[key(case)].append(case)
+    require(batch is None or batch in trials, "Unknown batch")
+    total = 0
+    for name, group in trials.items():
+        if batch is not None and name != batch:
+            continue
+        require(re.fullmatch(r"[A-Za-z0-9_-]+", name) and len(group) == 6, "Invalid batch")
+        path = directory / "records" / (name + ".csv.gz")
+        if raw is not None:
+            export(path, raw, group)
+        latest = {}
+        for i, rows in enumerate(rows_from(path, len(group))):
+            trial = group[i]
+            k = key(trial)
+            plan = env["batches"][name]["plan"][i]
+            require(key(plan) == k, "Wrong trial")
+            samples = {tuple(tx["position"]): (ex["org"], tx) for ex in examples[k] for tx in ex["transactions"]}
+            clients, bins = replay(trial, rows, latest, heights[name, trial["label"]], changes[k], samples)
+            spans = windows(plan, -1000 * plan["warmup"])
+            match_scores(clients, spans, trial)
+            for item in detail[k]:
+                if "startSec" in item:
+                    left = int(float(item["startSec"])*1000)
+                    right = left + int(float(item["seconds"])*1000)
+                    part = [(left, right, None)]
+                else:
+                    part = [s for s in spans if s[2] == int(item["rate"])]
+                match_scores(clients, part, item)
+            require(len(seconds[k]) == len(bins), "Missing second")
+            for j, row in enumerate(seconds[k]):
+                require(int(row["second"]) == j and all(int(row[v]) == bins[j][v] for v in
+                        ("sent", "valid", "mvcc", "missing", "ok500", "ok1000", "ok2000")), "Second differs")
+            total += len(clients)
+        print(name, "verified", len(group), "trials", flush=True)
+    print("Replayed", total, "requests")
+    return total
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, nargs="?", default=PUBLISHED)
+    parser.add_argument("--export", type=Path, metavar="RAW_ROOT", help="create compact records from audited runs")
+    parser.add_argument("--batch", help="select one batch, e.g. reserve-01-waves-r1")
+    args = parser.parse_args()
+    verify(args.directory, args.export, args.batch)
