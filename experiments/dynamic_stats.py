@@ -1,9 +1,35 @@
 """Paired reporting for W3 with online capacity decisions."""
-from audit import read, require
+from audit import read, records, require
 from feedback import FIXED, ONLINE
+from versions import boundaries, check_version
+
+
+def replay_batch(folder, rows):
+    """Gate both ledger cleanup and offline publication on the same checks."""
+    latest, prior, heights = {}, None, []
+    for row in rows:
+        out = folder / row["label"]
+        trial = read(out / "trial.json")
+        h = boundaries(out, trial, prior)
+        require(h["endHeight"] - h["startHeight"] == row["blocks"] + row["switches"], "Block count")
+        stale = reads = 0
+        for tx in records(out / "blocks.jsonl"):
+            if "org" in tx:
+                # No history before the first observed read is assumed available.
+                latest.setdefault(tx["org"], (tx["readBlock"], tx["readIndex"]))
+                stale += check_version(tx, latest)
+                reads += 1
+        require(stale == row["mvcc"] and reads == row["versionedReads"], "Version replay failed")
+        heights.append(dict(batch=folder.name, stale=stale, **h))
+        events = read(out / "switches.json")
+        prior = dict(h, count=events[-1]["count"] if events else trial["count"])
+    return heights
 
 
 def tables_for(folder, rows, partial=False):
+    trial = read(folder / rows[0]["label"] / "trial.json")
+    study = trial.get("study")
+    target = "Grace-30" if study else "V1"
     switches = []
     sets = {}
     for row in rows:
@@ -19,10 +45,16 @@ def tables_for(folder, rows, partial=False):
     pairs = []
     for (name, rep, seed), arms in sets.items():
         expected = set(ONLINE) if name == "probe" else set(ONLINE) | set(FIXED)
+        if study:
+            from study import POLICIES
+            expected = set(POLICIES)
         require(partial or set(arms) == expected, "Incomplete comparison")
         for policy, base in arms.items():
-            if "V1" in arms and policy != "V1":
-                pairs.append(dict(scenario=name, rep=rep, seed=seed, target="V1", base=policy,
-                                  validTPSDelta=arms["V1"]["validTPS"]-base["validTPS"],
-                                  validDelta=arms["V1"]["valid"]-base["valid"]))
-    return dict(trials=rows, pairs=pairs, changes=switches)
+            if target in arms and policy != target:
+                pairs.append(dict(scenario=name, rep=rep, seed=seed, target=target, base=policy,
+                                  validTPSDelta=arms[target]["validTPS"]-base["validTPS"],
+                                  validDelta=arms[target]["valid"]-base["valid"]))
+    result = dict(trials=rows, pairs=pairs, changes=switches)
+    if not partial:
+        result["heights"] = replay_batch(folder, rows)
+    return result

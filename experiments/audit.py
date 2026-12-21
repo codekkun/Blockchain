@@ -38,7 +38,7 @@ def check_schedule(clients, trial, origin):
     start = origin
     for seconds, rate in trial["stages"]:
         require(seconds > 0 and rate > 0 and seconds*rate % 10 == 0, "Bad stage")
-        offsets.extend(start + math.floor(i*10000/rate + .5) for i in range(seconds*rate//10))
+        offsets.extend((start, i, rate) for i in range(seconds*rate//10))
         start += seconds * 1000
     seen = set()
     for r in clients:
@@ -52,7 +52,10 @@ def check_schedule(clients, trial, origin):
             key = {"W1": j % 10, "W2": (w+j) % 10, "W3": 10*w+j%10}[trial["mode"]]
             org = f"org{key}"
         rid = hashlib.sha256(f"{trial['seed']}/{w}/{j}".encode()).hexdigest()[:24]
-        require((r["org"], r["planned"], r["hash"]) == (org, offsets[j-1], rid),
+        base, slot, rate = offsets[j-1]
+        shift = w if trial.get("stagger") else 0
+        expected = base + math.floor((slot*10+shift)*1000/rate + .5)
+        require((r["org"], r["planned"], r["hash"]) == (org, expected, rid),
                 f"Schedule mismatch at worker {w}, request {j}")
     require(len(seen) == len(offsets)*10, "Lost request records")
     if trial["mode"] == "W4":
@@ -71,6 +74,14 @@ def ledger(out, trial):
             ts = datetime.fromisoformat(stamp).replace(tzinfo=timezone.utc)
             times[h] = round(ts.timestamp()*1000), int(n)
     require(set(times) == set(range(start, end)), "Missing Peer timestamps")
+    if (out / "clock.json").exists() or (out / "observed.jsonl").exists():
+        clock = read(out / "clock.json")
+        require(clock["source"] == "org1-log-receipt", "Unknown commit clock")
+        stamps = list(records(out / "observed.jsonl"))
+        require([h for h, _ in stamps] == list(range(start, end)), "Incomplete commit observations")
+        require(all(isinstance(t, int) and t > 0 for _, t in stamps) and
+                all(x[1] <= y[1] for x, y in zip(stamps, stamps[1:])), "Invalid monotonic timestamps")
+        times = {h: (stamp, times[h][1]) for h, stamp in stamps}
     events = read(out / "events.json")
     active, event_index = trial["count"], 0
     seen, sizes, txs = set(), Counter(), {}
@@ -250,6 +261,9 @@ def audit(out):
             yield line
     with (out / "caliper.log").open(encoding="utf8", errors="replace") as log:
         counts = reconcile(clients, txs, capture(log))
+    if (out / "clock.json").exists():
+        require(all(r.get("commit", r["sent"]) >= r["sent"] for r in clients),
+                "Commit observation preceded client submission")
     successful = sum(r["status"] == "success" for r in clients)
     require(totals, "Missing Caliper totals")
     result = totals[0]

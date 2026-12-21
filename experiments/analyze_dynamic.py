@@ -13,7 +13,6 @@ from dynamic import plan_for
 from dynamic_stats import tables_for
 from report import verified
 from run import HERE, save, write_csv
-from versions import boundaries, check_version
 
 
 def windows(trial, origin):
@@ -155,7 +154,7 @@ STATS = ("sentTPS","blockTPS","validTPS","issuedValidTPS","good500TPS","good1000
          "highMaxTailMs")
 
 
-def summaries(trials):
+def summaries(trials, target="V1"):
     groups, pairs = [], []
     policies, sets = defaultdict(list), defaultdict(dict)
     for r in trials:
@@ -176,61 +175,61 @@ def summaries(trials):
             stats[k+"Total"] = sum(r[k] for r in data)
         groups.append(stats)
     for (name,rep,seed), arms in sorted(sets.items()):
-        if "V1" not in arms:
+        if target not in arms:
             continue
         for policy, base in arms.items():
-            if policy == "V1":
+            if policy == target:
                 continue
-            row = dict(scenario=name,rep=rep,seed=seed,target="V1",base=policy)
+            row = dict(scenario=name,rep=rep,seed=seed,target=target,base=policy)
             for k in STATS:
-                values = (arms["V1"][k],base[k])
+                values = (arms[target][k],base[k])
                 row[k+"Delta"] = values[0]-values[1] if None not in values else None
             pairs.append(row)
     return groups,pairs
 
 
-def combine(dest, folders, seed=20261218, partial=False):
+def combine(dest, folders, seed=20261218, partial=False, study=False):
+    from study import plan_for as study_plan
     trials, phases, segments, changes, heights, bins = [], [], [], [], [], []
     manifests, shared = {}, None
     for folder in folders:
         plan = read(folder/"plan.json")
         rep = plan[0]["rep"]
-        require(plan == plan_for(rep,seed), "Schedule differs")
+        expected = study_plan(plan[0]["scenario"], rep, seed) if study else plan_for(rep,seed)
+        require(plan == expected, "Schedule differs")
         rows = verified(folder,partial)
-        tables_for(folder,rows,partial)
+        tables = tables_for(folder,rows,partial)
+        heights.extend(tables.get("heights", []))
         info = read(folder/"manifest.json")
         hashes = {k:info["sha256"][k] for k in ("experiments/workload.js","experiments/pace.js",
                   ".deps/caliper/package-lock.json",".lab/builder/fedchain",".lab/builder/bin/run")}
         if rep:
             for f in ("feedback.py","dynamic.py","run.py"):
                 hashes["experiments/"+f] = info["sha256"]["experiments/"+f]
-            require(shared in (None,hashes), "Different P2 controller or workload")
+            if study:
+                require(info.get("dirty") is False, "Study source was modified")
+                hashes["git"] = info["git"]
+                for f in ("clock.js", "study.py", "network.sh", "native.py", "lab.py", "blocks.js"):
+                    hashes["experiments/"+f] = info["sha256"]["experiments/"+f]
+                for k in ("backend", "binaries", "node", "fabric", "clock"):
+                    hashes[k] = info.get(k)
+            require(shared in (None,hashes), "Different controller, workload or environment")
             shared = hashes
-        manifests[folder.name] = {k:info[k] for k in ("created","git","docker","host","python","node","fabric","sha256")}
+        require(folder.name not in manifests, "Duplicate batch name")
+        manifests[folder.name] = {k:info[k] for k in ("created","git","docker","host","python","node","fabric","sha256",
+                                     "dirty","backend","binaries","go","jq","clock","cpus") if k in info}
         manifests[folder.name]["plan"] = plan
         manifests[folder.name]["images"] = {r["Repository"]+":"+r["Tag"]:r["ID"]
                                             for r in json.loads(info["images"])}
-        prior, latest = None, {}
         for row in rows:
             out = folder/row["label"]
-            trial = read(out/"trial.json")
-            h = boundaries(out,trial,prior)
-            require(h["endHeight"]-h["startHeight"] == row["blocks"] + row["switches"], "Block count")
-            stale = 0
-            for tx in records(out/"blocks.jsonl"):
-                if "org" in tx:
-                    latest.setdefault(tx["org"], (tx["readBlock"],tx["readIndex"]))
-                    stale += check_version(tx,latest)
-            require(stale==row["mvcc"], "Version replay failed")
-            heights.append(dict(batch=folder.name,stale=stale,**h))
             detail, parts, windows_, events, high = describe(out,row,folder.name)
             trials.append(detail)
             phases.extend(parts)
             segments.extend(windows_)
             changes.extend(events)
             bins.extend(high)
-            prior = dict(h, count=events[-1]["count"] if events else trial["count"])
-    groups,pairs = summaries(trials)
+    groups,pairs = summaries(trials, "Grace-30" if study else "V1")
     dest.mkdir(exist_ok=True,parents=True)
     for key, rows in dict(trials=trials,groups=groups,pairs=pairs,phases=phases,segments=segments,
                           changes=changes,heights=heights,high_intervals=bins).items():
@@ -238,6 +237,8 @@ def combine(dest, folders, seed=20261218, partial=False):
             write_csv(dest/(key+".csv"), [{k:round(v,5) if isinstance(v,float) else v for k,v in r.items()}
                                           for r in rows])
     scripts = ("analyze_dynamic.py","audit.py","feedback.py","report.py","dynamic_stats.py","versions.py")
+    if study:
+        scripts += ("study.py",)
     save(dest/"environment.json", dict(seed=seed,batches=manifests,
          analysisSha256={f:hashlib.sha256((HERE/f).read_bytes()).hexdigest() for f in scripts}))
     print(len(trials),"trials",len(pairs),"pairs",len(changes),"switches",

@@ -4,15 +4,20 @@ from audit import records, require
 
 ONLINE = ("Feedback", "V1")
 FIXED = {"Fixed-10": 10, "Fixed-30": 30, "Fixed-50": 50}
+ALL_ONLINE = (*ONLINE, "Grace-30")
+FIXED_CONFIG = {name: (count, "4s") for name, count in FIXED.items()}
+FIXED_CONFIG["Fixed-50-200ms"] = (50, "200ms")
+GRACE_MS = 25_000
+MAX_GAP_MS = 1_500
 
 
 def target(policy, current, rate, queued):
-    if policy not in ONLINE:
+    if policy not in ALL_ONLINE:
         raise ValueError("Unknown feedback policy")
     if rate < 125:
         return 10
     if queued > max(20, .12 * rate):
-        return 50 if policy == "V1" else min(50, current + 10)
+        return min(50, current + 10) if policy == "Feedback" else 50
     if queued < max(5, .04 * rate):
         return max(10, current - 10)
     return current
@@ -59,9 +64,23 @@ class Controller:
         self.current = 10
         self.last = None
         self.hits = 0
+        self.last_tick = self.last_high = None
+
+    def missing(self):
+        self.hits = 0
+        self.last = None
 
     def observe(self, tick, rate, q, busy):
+        if self.last_tick is not None and tick - self.last_tick > MAX_GAP_MS:
+            self.missing()
+        self.last_tick = tick
         proposed = target(self.policy, self.current, rate, q)
+        if rate >= 125:
+            self.last_high = tick
+        elif (self.policy == "Grace-30" and self.current >= 30 and self.last_high is not None
+              and tick - self.last_high < GRACE_MS):
+            # Change only V1's low-rate downshift. Never grow while idle.
+            proposed = 30
         self.hits = 0 if busy else self.hits+1 if self.last == proposed else 1
         self.last = proposed
         change = (not busy and proposed != self.current and self.hits >= 2 and tick-self.since >= 5000)
@@ -86,32 +105,48 @@ class Live:
         self.next = tick + 500
         streams = [read_samples(f) for f in self.files]
         pairs = snapshot(streams, tick)
-        if not pairs:
-            return None
-        row = self.control.observe(tick, *metrics(streams, pairs, tick), busy)
+        if pairs:
+            row = self.control.observe(tick, *metrics(streams, pairs, tick), busy)
+        else:
+            self.control.missing()
+            row = dict(tick=tick, busy=busy, skipped="incomplete-worker-window")
         with self.log.open("a", encoding="utf8") as f:
             print(json.dumps(dict(row, samples=pairs)), file=f)
-        return row["target"] if row["change"] else None
+        return row["target"] if row.get("change") else None
 
 
 def verify(out, trial, origin, stop, events):
     policy = trial["policy"]
-    require(trial["timeout"] == "4s", "Unexpected block timeout")
-    if policy in FIXED:
-        require(not events and trial["count"] == FIXED[policy], "Unexpected fixed arm configuration")
+    if policy in FIXED_CONFIG:
+        require(not events and (trial["count"], trial["timeout"]) == FIXED_CONFIG[policy],
+                "Unexpected fixed arm configuration")
         return
-    require(policy in ONLINE and trial["count"] == 10, "Unexpected online arm")
+    require(trial["timeout"] == "4s", "Unexpected block timeout")
+    require(policy in ALL_ONLINE and trial["count"] == 10, "Unexpected online arm")
     streams = [read_samples(out / f"samples-{i}.csv") for i in range(10)]
     control = Controller(policy, origin)
     previous, index, pending = origin, 0, None
+    last_valid = None
     for row in records(out / "observations.jsonl"):
         tick = row["tick"]
         require(previous < tick < stop, "Invalid decision clock")
+        require(tick - previous >= 500, "Overlapping controller ticks")
+        previous = tick
         if pending and not row["busy"]:
             require(pending["returned"] <= tick, "Decision made before switch returned")
             control.current = pending["count"]
             pending = None
         require(bool(pending) == row["busy"], "Inconsistent pending state")
+        if "skipped" in row:
+            require(row == dict(tick=tick, busy=bool(pending), skipped="incomplete-worker-window",
+                                samples=None), "Unexpected skipped decision")
+            control.missing()
+            continue
+        # Allow 2 s for initial history and startup jitter. Reject both a
+        # truncated log and a tail of missing observations, even without switches.
+        require(tick <= (origin + 4500 if last_valid is None else last_valid + MAX_GAP_MS),
+                "Missing controller coverage")
+        last_valid = tick
         rate, q = metrics(streams, row.pop("samples"), tick)
         require(row == control.observe(tick, rate, q, bool(pending)), "Policy replay differs")
         if row["change"]:
@@ -123,5 +158,5 @@ def verify(out, trial, origin, stop, events):
                     "Switch timing or target mismatch")
             pending = event
             index += 1
-        previous = tick
-    require(index == len(events) and previous > origin, "Missing online observations or decisions")
+    require(index == len(events) and last_valid is not None, "Missing online observations or decisions")
+    require(stop - last_valid <= MAX_GAP_MS, "Missing controller tail")

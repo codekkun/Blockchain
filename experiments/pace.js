@@ -2,19 +2,21 @@
 const fs = require('fs');
 const path = require('path');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const {millis} = require('./clock');
 let planned;
 
 exports.planned = () => planned;
 exports.createRateController = (test, stats, worker) => {
     const dir = process.env.FC_DIR;
-    const {stages} = test.getRateControlSpec().opts;
+    const {stages, stagger} = test.getRateControlSpec().opts;
     const workers = test.getWorkersNumber();
     const offsets = [];
     let start = 0;
     for (const [seconds, rate] of stages) {
         const n = seconds * rate / workers;
         if (!Number.isInteger(n) || n <= 0) throw Error('Invalid per-worker quota');
-        for (let j = 0; j < n; ++j) offsets.push(start + Math.round(j * 1000 * workers / rate));
+        const phase = stagger ? Number(worker) : 0;
+        for (let j = 0; j < n; ++j) offsets.push(start + Math.round((j * workers + phase) * 1000 / rate));
         start += seconds * 1000;
     }
     const ready = path.join(dir, 'ready-' + worker);
@@ -22,7 +24,7 @@ exports.createRateController = (test, stats, worker) => {
     const samples = path.join(dir, 'samples-' + worker + '.csv');
     let origin, last = 0;
     function sample() {
-        const now = Date.now();
+        const now = millis();
         if (now - last >= 250) {
             fs.appendFileSync(samples, [now, stats.getTotalSubmittedTx(), stats.getTotalFinishedTx()].join(',') + '\n');
             last = now;
@@ -32,16 +34,16 @@ exports.createRateController = (test, stats, worker) => {
         async applyRateControl() {
             if (!origin) {
                 fs.writeFileSync(ready, '', {flag: 'wx'});
-                const deadline = Date.now() + 45000;
+                const deadline = millis() + 45000;
                 while (!fs.existsSync(clock)) {
-                    if (Date.now() > deadline) throw Error('Missing start signal');
+                    if (millis() > deadline) throw Error('Missing start signal');
                     await sleep(20);
                 }
                 origin = Number(fs.readFileSync(clock, 'utf8'));
             }
             planned = origin + offsets[stats.getTotalSubmittedTx()];
             if (!Number.isFinite(planned)) throw Error('Invalid schedule');
-            await sleep(Math.max(0, planned - Date.now()));
+            await sleep(Math.max(0, planned - millis()));
             sample();
         },
         async end() {

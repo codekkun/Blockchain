@@ -1,4 +1,4 @@
-"""Operate only the fedchain22 compose project; no global reset or pruning."""
+"""Operate a dedicated Compose project, or a local Linux network when opted in."""
 from contextlib import contextmanager
 import json
 import os
@@ -12,11 +12,27 @@ import urllib.request
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-LAB = ROOT / ".lab"
+NATIVE_CONFIG = os.environ.get("FEDCHAIN_NATIVE_CONFIG")
+# Linux Python and Node use CLOCK_MONOTONIC. Anchor once in the manager so
+# sampling, workload and the Org1 log reader share a timeline across NTP steps.
+OFFSET_MS = (time.time_ns() - time.monotonic_ns()) // 1_000_000 if NATIVE_CONFIG else None
+
+
+def millis():
+    if OFFSET_MS is not None:
+        return OFFSET_MS + time.monotonic_ns() // 1_000_000
+    return time.time_ns() // 1_000_000
+
+
+LAB = ROOT / (".native-lab" if NATIVE_CONFIG else ".lab")
 MODULES = ROOT / ".deps/caliper/node_modules"
 PROJECT = "fedchain22"
 COMPOSE = ["docker", "compose", "-p", PROJECT, "-f", str(HERE / "compose.yaml")]
 TOOLS = COMPOSE + ["exec", "-T", "tools", "bash", "/experiment/network.sh"]
+if NATIVE_CONFIG:
+    TOOLS = ["env", "FC_NATIVE=1", f"FC_LAB={LAB}", f"FC_EXPERIMENT={HERE}",
+             f"FC_SRC={ROOT / 'fabric22/fabric-samples'}", f"FABRIC_CFG_PATH={LAB / 'config'}",
+             "bash", str(HERE / "network.sh")]
 PEER = "peer0.org1.example.com"
 LEDGERS = {key: f"{PROJECT}_{key}" for key in ("orderer", "peer1", "peer2")}
 OWNER = LAB / "batch.json"
@@ -31,7 +47,9 @@ GENERATED = {
 @contextmanager
 def exclusive():
     """Serialize operations that can change the lab, including config restores."""
-    LAB.mkdir(exist_ok=True)
+    if LAB.is_symlink() or LAB.resolve() != LAB.absolute():
+        raise RuntimeError("Refusing a redirected experiment directory")
+    LAB.mkdir(exist_ok=True, mode=0o700)
     with (LAB / "operation.lock").open("a+b") as lock:
         try:
             if os.name == "nt":
@@ -100,6 +118,11 @@ def owner():
 @contextmanager
 def batch_network(folder, previous=None, keep=False):
     """Hold exclusive() in the caller. A failed run or report must remain resumable."""
+    if NATIVE_CONFIG:
+        from native import network
+        with network(folder, previous, keep):
+            yield
+        return
     volumes = check_scope()
     active = owner()
     state = {"folder": str(folder.resolve()), "previous": str(previous.resolve()) if previous else None}
@@ -132,7 +155,11 @@ def batch_network(folder, previous=None, keep=False):
 
 
 def node_env(**extra):
-    return dict(os.environ, NODE_PATH=str(MODULES), NODE_OPTIONS="--dns-result-order=ipv4first", **extra)
+    env = dict(os.environ, NODE_PATH=str(MODULES), NODE_OPTIONS="--dns-result-order=ipv4first", **extra)
+    env.pop("FC_MONOTONIC_OFFSET", None)
+    if OFFSET_MS is not None:
+        env["FC_MONOTONIC_OFFSET"] = str(OFFSET_MS)
+    return env
 
 
 def connection():
@@ -220,8 +247,13 @@ def up():
     if not (LAB / "initialized").exists():
         subprocess.run(TOOLS + ["deploy"], check=True)
     subprocess.run(TOOLS + ["anchors"], check=True)
+    check_discovery()
+
+
+def check_discovery():
     print(status())
-    for attempt in range(15):
+    # After restarting a native ledger, gossip can need a full reconnect interval.
+    for attempt in range(60 if NATIVE_CONFIG else 15):
         probe = subprocess.run(["node", str(HERE / "blocks.js"), "--ready"], env=node_env(),
                                capture_output=True, timeout=30)
         if probe.returncode == 0:
@@ -232,6 +264,13 @@ def up():
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if NATIVE_CONFIG and args == ["clean"]:
+        from native import clean
+        with exclusive():
+            clean()
+        sys.exit(0)
+    if NATIVE_CONFIG and args != ["status"]:
+        raise SystemExit("Native processes belong to a batch. Use run.py or dynamic.py.")
     if args == ["status"]:
         print(status())
     else:

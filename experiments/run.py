@@ -28,7 +28,7 @@ WORKERS = 10
 
 
 def now():
-    return time.time_ns() // 1_000_000
+    return lab.millis()
 
 
 @contextmanager
@@ -62,10 +62,11 @@ def spec(trial):
         raise ValueError("Every stage needs equal, positive integer worker quotas")
     if trial["mode"] == "W4" and sum(s*r for s, r in stages) > 4095*WORKERS:
         raise ValueError("W4 requires at most 4095 distinct keys per worker")
+    opts = {"stages": stages, "stagger": trial.get("stagger", False)}
     return {"test": {"name": "FedChain", "description": "Paired uploads",
                      "workers": {"type": "local", "number": WORKERS},
                      "rounds": [{"label": "upload", "txNumber": sum(s*r for s, r in stages),
-                                 "rateControl": {"type": "pace.js", "opts": {"stages": stages}},
+                                 "rateControl": {"type": "pace.js", "opts": opts},
                                  "workload": {"module": "workload.js", "arguments": {
                                      "mode": trial["mode"], "seed": trial["seed"]}}}]}}
 
@@ -147,7 +148,7 @@ def pressure(out, trial):
             if origin is None and len(list(out.glob("ready-*"))) == WORKERS:
                 origin = now() + 1000
                 save(out / "origin", origin)
-                if trial.get("policy") in feedback.ONLINE:
+                if trial.get("policy") in feedback.ALL_ONLINE:
                     live = feedback.Live(out, trial["policy"], origin)
             if pending is not None and pending.done():
                 events.append(pending.result())
@@ -176,6 +177,17 @@ def collect(out, first, wall):
     end = status()
     save(out / "end.json", end)
     since = str(wall // 1000 - 2)
+    if lab.NATIVE_CONFIG:
+        from native import commit_log
+        commit_log(out / "peer.log", first, end["height"])
+    else:
+        docker_log(out, since)
+    with (out / "blocks.jsonl").open("wb") as dest:
+        subprocess.run(["node", str(HERE / "blocks.js"), str(first), str(end["height"])],
+                       check=True, env=node_env(), stdout=dest, timeout=240)
+
+
+def docker_log(out, since):
     with (out / "peer.log").open("wb") as dest:
         with subprocess.Popen(COMPOSE + ["logs", "--no-color", "--no-log-prefix", "--since", since, PEER],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
@@ -184,9 +196,6 @@ def collect(out, first, wall):
                     dest.write(line)
         if proc.returncode:
             raise RuntimeError("Cannot read Peer commit times")
-    with (out / "blocks.jsonl").open("wb") as dest:
-        subprocess.run(["node", str(HERE / "blocks.js"), str(first), str(end["height"])],
-                       check=True, env=node_env(), stdout=dest, timeout=240)
 
 
 def check_space(folder, trials):
@@ -202,6 +211,8 @@ def run(out, trial):
     check_space(out.parent, [trial])
     out.mkdir(parents=True)
     save(out / "trial.json", trial)
+    if lab.NATIVE_CONFIG:
+        save(out / "clock.json", dict(source="org1-log-receipt", offsetMs=lab.OFFSET_MS))
     status()
     config = batch(trial["count"], trial["timeout"])
     start = status(config + 1)
@@ -308,15 +319,30 @@ def schedule(kind, seed, rates=None, reps=None, counts=None):
 
 def manifest():
     files = [p for p in HERE.iterdir() if p.suffix in (".py", ".js", ".sh", ".yaml")]
-    files.extend([LAB / "builder/fedchain", LAB / "builder/bin/run", ROOT / ".deps/caliper/package-lock.json"])
+    files.append(ROOT / ".deps/caliper/package-lock.json")
     files.extend((ROOT / "fabric22/fabric-samples/chaincode/fedchain/go").glob("*.go"))
     files.append(ROOT / "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml")
-    return dict(created=dt.datetime.now(dt.timezone.utc).isoformat(), git=output("git", "-C", str(ROOT), "rev-parse", "HEAD").strip(),
+    net = ROOT / "fabric22/fabric-samples/blockchain-network/builder"
+    files.extend(net / name for name in ("runner.go", "bin/build", "bin/detect", "core.yaml"))
+    files.extend(ROOT / "fabric22/fabric-samples/chaincode/fedchain/go" / ext
+                 for ext in ("go.mod", "go.sum"))
+    digests = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    # Use the same logical keys in published manifests regardless of the backend.
+    for path in ("builder/fedchain", "builder/bin/run"):
+        digests[".lab/" + path] = hashlib.sha256((LAB / path).read_bytes()).hexdigest()
+    if lab.NATIVE_CONFIG:
+        from native import versions
+        platform_info = versions()
+    else:
+        platform_info = dict(backend="compose", fabric=output(*COMPOSE, "exec", "-T", "tools", "peer", "version"),
+                             docker=output("docker", "info", "--format", "{{.ServerVersion}} {{.NCPU}} {{.MemTotal}}").strip(),
+                             images=output(*COMPOSE, "images", "--format", "json"))
+    git = ("git", "-C", str(ROOT))
+    return dict(created=dt.datetime.now(dt.timezone.utc).isoformat(),
+                git=output(*git, "rev-parse", "HEAD").strip(),
+                dirty=bool(output(*git, "status", "--porcelain", "--untracked-files=normal").strip()),
                 host=platform.platform(), cpus=os.cpu_count(), python=platform.python_version(),
-                node=output("node", "--version").strip(), fabric=output(*COMPOSE, "exec", "-T", "tools", "peer", "version"),
-                docker=output("docker", "info", "--format", "{{.ServerVersion}} {{.NCPU}} {{.MemTotal}}").strip(),
-                images=output(*COMPOSE, "images", "--format", "json"),
-                sha256={p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
+                node=output("node", "--version").strip(), sha256=digests, **platform_info)
 
 
 def trial_dir(folder, i, trial):
@@ -388,7 +414,7 @@ def execute_batch(folder, plan, setup, retry=False, previous=None, keep=False, r
     from report import report
 
     folder = folder.resolve()
-    if folder.is_relative_to(LAB.resolve()):
+    if any(folder.is_relative_to(p.resolve()) for p in (LAB, ROOT / ".lab", ROOT / ".native-lab")):
         raise ValueError("Results must be outside the disposable .lab directory")
     folder.mkdir(parents=True, exist_ok=True)
     if (folder / "plan.json").exists():
@@ -408,16 +434,24 @@ def execute_batch(folder, plan, setup, retry=False, previous=None, keep=False, r
 
 def measure(folder, plan, setup, retry, previous, reference):
     current = manifest()
+    if plan[0].get("study"):
+        require(current.get("dirty") is False, "Commit or set aside source edits before a study batch")
     shared = ("experiments/pace.js", "experiments/workload.js", ".deps/caliper/package-lock.json",
               ".lab/builder/fedchain", ".lab/builder/bin/run")
     if "policy" in plan[0]:
-        shared += ("experiments/feedback.py", "experiments/dynamic.py")
+        shared += ("experiments/feedback.py", "experiments/dynamic.py", "experiments/run.py",
+                   "experiments/clock.js", "experiments/network.sh", "experiments/native.py")
+        if plan[0].get("study"):
+            shared += ("experiments/study.py",)
     if reference:
         original = read(reference / "manifest.json")
         for key in shared:
             require(current["sha256"][key] == original["sha256"][key], f"{key} changed since reference")
     if (folder / "plan.json").exists():
         original = read(folder / "manifest.json")
+        require(current.get("backend") == original.get("backend"), "Different deployment backend")
+        if plan[0].get("study"):
+            require(current["git"] == original["git"], "Use the original study commit to resume")
         for key in shared:
             if current["sha256"][key] != original["sha256"][key]:
                 raise ValueError(f"{key} changed; use a new campaign name")

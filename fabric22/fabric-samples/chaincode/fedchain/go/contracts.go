@@ -90,6 +90,17 @@ type CollaborativeInfo struct{
 
 //#############################Init######################################
 
+func putJSON(ctx contractapi.TransactionContextInterface, key string, value interface{}) error {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return fmt.Errorf("encode %s: %w", key, err)
+	}
+	if err = ctx.GetStub().PutState(key, data); err != nil {
+		return fmt.Errorf("write %s: %w", key, err)
+	}
+	return nil
+}
+
 func (s *SmartContract) InitLedger(ctx contractapi.TransactionContextInterface) error {
 
 	var initCluster [][]int
@@ -100,8 +111,9 @@ func (s *SmartContract) InitLedger(ctx contractapi.TransactionContextInterface) 
 	initCluster = append(initCluster, clientIds)
 
 	var globalModelMetaInfo GlobalModelMetaInfo = GlobalModelMetaInfo{CurHashId:"0", Round:0, UploadCount:0, TriggerAvgNum: 1, LocalUpdates:make(map[string]ModelBlock), OrgIds:[]int{}, Clusters:initCluster, ClusterModelUrls:make(map[string]string)}
-	globalModelMetaInfoBytes, err := json.Marshal(globalModelMetaInfo)
-	err = ctx.GetStub().PutState("global",globalModelMetaInfoBytes)
+	if err := putJSON(ctx, "global", globalModelMetaInfo); err != nil {
+		return err
+	}
 
 	// Both endorsers must initialize the same state, even across a clock tick.
 	stamp, err := ctx.GetStub().GetTxTimestamp()
@@ -110,8 +122,9 @@ func (s *SmartContract) InitLedger(ctx contractapi.TransactionContextInterface) 
 	}
 	timeStr := time.Unix(stamp.Seconds, int64(stamp.Nanos)).UTC().Format("2006-01-02 15:04:05")
 	var modelBlock ModelBlock = ModelBlock{ModelType:"global", PrevHashId:"", ModelUrl:"./models/server/0.pth", Timestamp:timeStr, Organization:"Public"}
-	modelBlockBytes, err := json.Marshal(modelBlock)
-	err = ctx.GetStub().PutState("0", modelBlockBytes)
+	if err := putJSON(ctx, "0", modelBlock); err != nil {
+		return err
+	}
 
 	var globalSimilarityMatrix GlobalSimilarityMatrix = GlobalSimilarityMatrix{SimilarityMatrix: [][]float32{}}
 	
@@ -125,25 +138,29 @@ func (s *SmartContract) InitLedger(ctx contractapi.TransactionContextInterface) 
 		globalSimilarityMatrix.SimilarityMatrix = append(globalSimilarityMatrix.SimilarityMatrix, temp)
 
 		var localModelMetaInfo LocalModelMetaInfo = LocalModelMetaInfo{CurHashId:"0", Round:0, LocalModelBlock:modelBlock, SparseVector:[]float32{}}
-		localModelMetaInfoBytes, _ := json.Marshal(localModelMetaInfo)
-		err = ctx.GetStub().PutState("org"+strconv.Itoa(i), localModelMetaInfoBytes)
+		if err := putJSON(ctx, "org"+strconv.Itoa(i), localModelMetaInfo); err != nil {
+			return err
+		}
 	}
 
 	for i := 0; i < clusterNum; i++{
 		var clusterModelMetaInfo ClusterModelMetaInfo = ClusterModelMetaInfo{Cluster:"cluster"+strconv.Itoa(i), Round:0, ModelUrl:"./models/server/cluster"+strconv.Itoa(i)+".pth"}
-		clusterModelMetaInfoBytes, _ := json.Marshal(clusterModelMetaInfo)
-		err = ctx.GetStub().PutState("cluster"+strconv.Itoa(i), clusterModelMetaInfoBytes)
+		if err := putJSON(ctx, "cluster"+strconv.Itoa(i), clusterModelMetaInfo); err != nil {
+			return err
+		}
 	}
 
-	globalSimilarityMatrixBytes, _ := json.Marshal(globalSimilarityMatrix)
-	err = ctx.GetStub().PutState("similarityMatrix", globalSimilarityMatrixBytes)
+	if err := putJSON(ctx, "similarityMatrix", globalSimilarityMatrix); err != nil {
+		return err
+	}
 
 	var accessControlTable AccessControlTable = AccessControlTable{AccessTable:make(map[string]SubjectAttribute), ExpiredTime:30, Policy:""}
-	accessControlTableBytes, _ := json.Marshal(accessControlTable)
-	err = ctx.GetStub().PutState("000", accessControlTableBytes)
-	err = ctx.GetStub().PutState("001", accessControlTableBytes)
-	err = ctx.GetStub().PutState("002", accessControlTableBytes)
-	return err
+	for _, key := range []string{"000", "001", "002"} {
+		if err := putJSON(ctx, key, accessControlTable); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 //#########################################Read##################
@@ -165,12 +182,23 @@ func (s *SmartContract) GetClusterModelMetaInfo(ctx contractapi.TransactionConte
 	return &clusterModelMetaInfo, err
 }
 
-func (s *SmartContract) GetLocalModelMetaInfo(ctx contractapi.TransactionContextInterface,org string) (*LocalModelMetaInfo, error) {
-	localModelMetaInfoBytes, err := ctx.GetStub().GetState(org)
-
-	var localModelMetaInfo LocalModelMetaInfo
-	_ = json.Unmarshal(localModelMetaInfoBytes, &localModelMetaInfo)
-	return &localModelMetaInfo,err
+func (s *SmartContract) GetLocalModelMetaInfo(ctx contractapi.TransactionContextInterface, org string) (*LocalModelMetaInfo, error) {
+	data, err := ctx.GetStub().GetState(org)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", org, err)
+	}
+	if data == nil {
+		// W4 materializes independent keys during the preload phase.
+		return &LocalModelMetaInfo{SparseVector: []float32{}}, nil
+	}
+	var model LocalModelMetaInfo
+	if err := json.Unmarshal(data, &model); err != nil {
+		return nil, fmt.Errorf("decode %s: %w", org, err)
+	}
+	if model.CurHashId == "" || model.SparseVector == nil {
+		return nil, fmt.Errorf("invalid local model at %s", org)
+	}
+	return &model, nil
 }
 
 func (s *SmartContract) GetModelBlock(ctx contractapi.TransactionContextInterface,curHashId string) (*ModelBlock, error) {
@@ -220,7 +248,10 @@ func (s *SmartContract) GetCollaborativeClients(ctx contractapi.TransactionConte
 	for i := 0; i<clientNum; i++{
 		if indices[i] != org && threshold > 0 && len(collaborativeInfo.CollaborativeClients) < maxNum{
 			collaborativeInfo.CollaborativeClients = append(collaborativeInfo.CollaborativeClients, indices[i])
-			localModelMetaInfo, _ := s.GetLocalModelMetaInfo(ctx, "org"+strconv.Itoa(indices[i]))
+			localModelMetaInfo, readErr := s.GetLocalModelMetaInfo(ctx, "org"+strconv.Itoa(indices[i]))
+			if readErr != nil {
+				return nil, readErr
+			}
 			collaborativeInfo.ModelUrls = append(collaborativeInfo.ModelUrls, localModelMetaInfo.LocalModelBlock.ModelUrl)
 			threshold -= lossList[indices[i]]
 		}
@@ -232,7 +263,13 @@ func (s *SmartContract) GetCollaborativeClients(ctx contractapi.TransactionConte
 //#########################################Write##################
 
 func (s *SmartContract) UpdateLocalModel(ctx contractapi.TransactionContextInterface, org string, curHashId string, modelUrl string, round int, timestamp string, sparseVector []float32) error{
+	if org == "" || curHashId == "" || sparseVector == nil {
+		return fmt.Errorf("missing organization, model ID or vector")
+	}
 	localModelMetaInfo, err := s.GetLocalModelMetaInfo(ctx, org)
+	if err != nil {
+		return err
+	}
 
 	var modelBlock ModelBlock = ModelBlock{ModelType:"local", PrevHashId:localModelMetaInfo.CurHashId, ModelUrl:modelUrl, Timestamp:timestamp, Organization:org}
 
@@ -241,9 +278,7 @@ func (s *SmartContract) UpdateLocalModel(ctx contractapi.TransactionContextInter
 	localModelMetaInfo.LocalModelBlock = modelBlock
 	localModelMetaInfo.SparseVector = sparseVector
 
-	localModelMetaInfoBytes, err := json.Marshal(localModelMetaInfo)
-	err = ctx.GetStub().PutState(org, localModelMetaInfoBytes)
-	return err
+	return putJSON(ctx, org, localModelMetaInfo)
 }
 
 func (s *SmartContract) UpdateClusterModel(ctx contractapi.TransactionContextInterface, cluster string, modelUrl string, round int) error{
@@ -262,7 +297,10 @@ func (s *SmartContract) ScanLocalUpdates(ctx contractapi.TransactionContextInter
 	
 	for i := 0; i < clientNum; i++{
 		org := "org"+strconv.Itoa(i)
-		localModelMetaInfo, _ := s.GetLocalModelMetaInfo(ctx, org)
+		localModelMetaInfo, readErr := s.GetLocalModelMetaInfo(ctx, org)
+		if readErr != nil {
+			return nil, readErr
+		}
 		//if localModelMetaInfo.Round !=0 && localModelMetaInfo.Round >= globalModelMetaInfo.Round{//factchain
 		if localModelMetaInfo.Round !=0 && localModelMetaInfo.Round > globalModelMetaInfo.Round{//fedavg
 			localUpdates[org] = *localModelMetaInfo
@@ -339,7 +377,10 @@ func (s *SmartContract) UpdateGlobalSimilarityMatrix(ctx contractapi.Transaction
 	globalSimilarityMatrix, err := s.GetGlobalSimilarityMatrix(ctx)
 
 	for i := 0; i < clientNum; i++{
-		localModelMetaInfo, _ := s.GetLocalModelMetaInfo(ctx, "org"+strconv.Itoa(i))
+		localModelMetaInfo, readErr := s.GetLocalModelMetaInfo(ctx, "org"+strconv.Itoa(i))
+		if readErr != nil {
+			return nil, readErr
+		}
 		sparseMatrix = append(sparseMatrix, localModelMetaInfo.SparseVector)
 	}
 

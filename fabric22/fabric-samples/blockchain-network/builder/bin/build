@@ -1,4 +1,4 @@
 #!/bin/sh
 set -e
-cp /builder/fedchain "$3/fedchain"
+cp "$(dirname "$0")/../fedchain" "$3/fedchain"
 chmod 755 "$3/fedchain"

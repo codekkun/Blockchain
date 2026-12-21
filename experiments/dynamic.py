@@ -43,13 +43,16 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=20261218)
     parser.add_argument("--reps", nargs="+", type=int, choices=range(4), required=True)
     parser.add_argument("--retry-incomplete", action="store_true")
+    parser.add_argument("--keep-ledger", action="store_true", help="retain a single batch for inspection")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", args.label) or len(set(args.reps)) != len(args.reps):
         parser.error("Use a simple label and distinct batch indices")
+    if args.keep_ledger and len(args.reps) != 1:
+        parser.error("--keep-ledger requires a single repetition")
     with exclusive(), keep_awake():
         for rep in args.reps:
             folder = RUNS / f"{args.label}-r{rep}"
             if folder.resolve().parent != RUNS:
                 raise ValueError("Invalid campaign directory")
             print("Starting", folder, flush=True)
-            execute_batch(folder, plan_for(rep, args.seed), [], retry=args.retry_incomplete)
+            execute_batch(folder, plan_for(rep, args.seed), [], retry=args.retry_incomplete, keep=args.keep_ledger)

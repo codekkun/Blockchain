@@ -45,7 +45,8 @@ function decode(raw, height) {
 }
 
 async function main(start, end) {
-    const config = require('../.lab/network.json').organizations[0];
+    const lab = process.env.FEDCHAIN_NATIVE_CONFIG ? '.native-lab' : '.lab';
+    const config = require(path.resolve(__dirname, '..', lab, 'network.json')).organizations[0];
     const id = config.identities.certificates[0];
     const wallet = await Wallets.newInMemoryWallet();
     await wallet.put('reader', {type: 'X.509', mspId: config.mspid, credentials: {

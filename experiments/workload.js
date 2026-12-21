@@ -3,6 +3,7 @@ const {WorkloadModuleBase} = require('@hyperledger/caliper-core');
 const {createHash} = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const {millis, monotonic} = require('./clock');
 
 function request(mode, seed, worker, seq, planned) {
     const base = seq % 10;
@@ -38,12 +39,15 @@ class Upload extends WorkloadModuleBase {
         const planned = require('./pace').planned();
         const params = request(mode, seed, worker, seq, planned);
         const [org, hash] = params;
+        const before = millis();
         const status = await this.sutAdapter.sendRequests({
             contractId: 'fedchain', contractFunction: 'UpdateLocalModel',
             invokerIdentity: 'Admin@org1.example.com', contractArguments: params, readOnly: false
         });
+        const after = millis();
         const record = {worker, seq, planned, org, hash, txid: status.GetID(),
-            sent: status.GetTimeCreate(), final: status.GetTimeFinal(), status: status.GetStatus()};
+            sent: monotonic ? before : status.GetTimeCreate(),
+            final: monotonic ? after : status.GetTimeFinal(), status: status.GetStatus()};
         fs.appendFileSync(this.file, JSON.stringify(record) + '\n');
     }
 }
