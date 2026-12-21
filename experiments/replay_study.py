@@ -58,13 +58,16 @@ def export(path, raw, trials):
     tmp.replace(path)
 
 
-def rows_from(path, n):
+def rows_from(path, n, quotas=None):
+    if quotas is None:
+        quotas = [14500]*n
+    require(len(quotas) == n and all(q > 0 and q % 10 == 0 for q in quotas), "Wrong replay quotas")
     with gzip.open(path, "rt", encoding="ascii", newline="") as f:
         rows = csv.reader(f)
         require(tuple(next(rows)) == COLUMNS, "Wrong replay format")
         for i in range(1, n+1):
             batch = []
-            for _ in range(14500):
+            for _ in range(quotas[i-1]):
                 record = next(rows, [])
                 require(len(record) == len(COLUMNS) and record[0] == str(i), "Missing transaction or wrong trial")
                 batch.append(tuple(int(v) if v else None for v in record[1:]))
@@ -78,13 +81,13 @@ def match_scores(clients, spans, row):
         require(row[k] == "" if value is None else round(value, 5) == float(row[k]), f"{k} differs in {key(row)}")
 
 
-def replay(trial, records_, latest, heights, changes, samples):
+def replay(trial, records_, latest, heights, changes, samples, quota=14500, duration=90):
     """Rebuild send windows and replay writes in block order, carrying key state between trials."""
     clients, seen, indexed = [], set(), {}
     counts = Counter()
-    bins = [Counter() for _ in range(90)]
+    bins = [Counter() for _ in range(duration)]
     for worker, seq, sent, final, ok, timeout, mismatch, h, idx, rb, ri, commit, code in records_:
-        require(0 <= worker < 10 and 1 <= seq <= 1450 and (worker, seq) not in seen, "Worker quota")
+        require(0 <= worker < 10 and 1 <= seq <= quota//10 and (worker, seq) not in seen, "Worker quota")
         seen.add((worker, seq))
         require(ok in (0, 1) and timeout in (0, 1) and mismatch in (0, 1) and sent <= final, "Client record")
         result = RESULT[code]
@@ -97,14 +100,14 @@ def replay(trial, records_, latest, heights, changes, samples):
         else:
             require((h, idx) not in indexed and min(h, idx, rb, ri) >= 0 and commit >= sent, "Block record")
             indexed[h, idx] = (f"org{10*worker+seq%10}", rb, ri, code, sent, commit)
-        if 0 <= sent < 90000:
+        if 0 <= sent < duration*1000:
             b = bins[sent//1000]
             b["sent"] += 1
             b["missing" if code is None else result] += 1
             if code == 0:
                 for ms in (500, 1000, 2000):
                     b[f"ok{ms}"] += commit-sent <= ms
-    require(len(seen) == 14500, "Missing requests")
+    require(len(seen) == quota, "Missing requests")
     for k in ("valid", "mvcc", "timeouts", "endorsementMismatch", "notInBlock"):
         require(int(trial[k]) == counts["not_in_block" if k == "notInBlock" else k], f"{k} differs")
     config = {int(e["block"]) for e in changes}

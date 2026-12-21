@@ -61,7 +61,7 @@ def batches(label, scenarios, reps, seed):
             yield folder, plan_for(scenario, rep, seed)
 
 
-def archive_native(folder, plan):
+def archive_native(folder, plan, study=STUDY):
     """Under lab.exclusive(), preserve one interrupted batch and its native network.
 
     Results stay on their own filesystem. The deployment contains test identities
@@ -73,7 +73,7 @@ def archive_native(folder, plan):
             lab.LAB.resolve() == lab.LAB, "Only a project-local native deployment can be archived")
     require(folder == folder.resolve() and folder.parent == RUNS and folder.is_dir() and
             lab.owner() == dict(native=True, folder=str(folder)), "Not the owner of this native network")
-    require(read(folder / "plan.json") == plan and plan[0].get("study") == STUDY, "Different study plan")
+    require(read(folder / "plan.json") == plan and plan[0].get("study") == study, "Different study plan")
     require(not (folder / "heights.csv").exists(), "Refusing to archive a verified batch")
     require(not RUNS.is_relative_to(lab.LAB), "Results inside deployment")
     managed = lab.GENERATED | native.EXTRA | {"batch.json", "operation.lock"}

@@ -123,6 +123,9 @@ def report(folder, partial):
     if "policy" in rows[0]:
         from dynamic_stats import tables_for
         tables = tables_for(folder, rows, partial)
+    elif read(folder / "plan.json")[0].get("study") == "drain-01":
+        from drain import tables_for
+        tables = tables_for(folder, rows, partial)
     else:
         tables = {"trials": rows, "groups": group_stats(rows), "pairs": paired(rows),
                   "pool-replay": pool_replay(folder, rows)}
