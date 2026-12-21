@@ -67,6 +67,48 @@ class ReserveExperiment(unittest.TestCase):
         self.assertTrue(c.observe(30500, 100, 0, False)["change"])
         self.assertEqual(feedback.target("V1", 30, 100, 0), 10)
 
+    @unittest.skipUnless(sys.platform == "linux", "Native Linux only")
+    def test_partial_batch_archive_preserves_both_network_and_evidence(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            local = root / ".native-lab"
+            local.mkdir()
+            runs = root / "runs"
+            batch = runs / "demo-waves-r2"
+            batch.mkdir(parents=True)
+            plan = study.plan_for("waves", 2)
+            run.save(batch / "plan.json", plan)
+            (batch / "incomplete").write_text("raw")
+            owner = local / "batch.json"
+            run.save(owner, dict(native=True, folder=str(batch)))
+            (local / "organizations").mkdir()
+            (local / "organizations" / "placeholder").write_text("private")
+            with patch.multiple(lab, LAB=local, OWNER=owner, ROOT=root, NATIVE_CONFIG="config"), \
+                    patch.object(study, "RUNS", runs), patch.object(native, "preflight") as check:
+                with lab.exclusive():
+                    with self.assertRaisesRegex(ValueError, "Different study"):
+                        study.archive_native(batch, study.plan_for("waves", 3))
+                    with self.assertRaisesRegex(ValueError, "owner"):
+                        study.archive_native(runs, plan)
+                    (batch / "heights.csv").touch()
+                    with self.assertRaisesRegex(ValueError, "verified"):
+                        study.archive_native(batch, plan)
+                    (batch / "heights.csv").unlink()
+                    (local / "unexpected").touch()
+                    with self.assertRaisesRegex(ValueError, "Unmanaged"):
+                        study.archive_native(batch, plan)
+                    (local / "unexpected").unlink()
+                    check.side_effect = RuntimeError("busy port")
+                    with self.assertRaisesRegex(RuntimeError, "busy port"):
+                        study.archive_native(batch, plan)
+                    check.side_effect = None
+                    data, deployment = study.archive_native(batch, plan)
+                self.assertEqual((data / "incomplete").read_text(), "raw")
+                self.assertEqual((deployment / "deployment/organizations/placeholder").read_text(), "private")
+                self.assertFalse(local.exists() or batch.exists())
+                self.assertEqual(deployment.stat().st_mode & 0o077, 0)
+                self.assertFalse(deployment.is_relative_to(runs))
+
     def test_unobserved_time_cannot_confirm_a_proposal(self):
         c = feedback.Controller("V1", 0)
         self.assertFalse(c.observe(4900, 250, 60, False)["change"])

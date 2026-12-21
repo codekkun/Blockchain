@@ -1,6 +1,7 @@
 .deps/*
 /.lab/
 /.native-lab/
+/.study-archive/
 /runs/
 !.deps/caliper/
 .deps/caliper/*

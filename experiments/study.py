@@ -2,8 +2,10 @@
 
 import argparse
 import json
+import os
 import random
 import re
+import tempfile
 from pathlib import Path
 
 import lab
@@ -54,20 +56,54 @@ def batches(label, scenarios, reps, seed):
             if scenario not in scenarios:
                 continue
             folder = RUNS / f"{label}-{scenario}-r{rep}"
-            if folder.resolve().parent != RUNS:
+            if folder.is_symlink() or folder.resolve().parent != RUNS:
                 raise ValueError("Campaign outside the runs directory")
             yield folder, plan_for(scenario, rep, seed)
 
 
+def archive_native(folder, plan):
+    """Under lab.exclusive(), preserve one interrupted batch and its native network.
+
+    Results stay on their own filesystem. The deployment contains test identities
+    and is kept in a separate, private directory that must never be published.
+    """
+    import native
+    from audit import read, require
+    require(lab.NATIVE_CONFIG and lab.LAB == lab.ROOT / ".native-lab" and
+            lab.LAB.resolve() == lab.LAB, "Only a project-local native deployment can be archived")
+    require(folder == folder.resolve() and folder.parent == RUNS and folder.is_dir() and
+            lab.owner() == dict(native=True, folder=str(folder)), "Not the owner of this native network")
+    require(read(folder / "plan.json") == plan and plan[0].get("study") == STUDY, "Different study plan")
+    require(not (folder / "heights.csv").exists(), "Refusing to archive a verified batch")
+    require(not RUNS.is_relative_to(lab.LAB), "Results inside deployment")
+    managed = lab.GENERATED | native.EXTRA | {"batch.json", "operation.lock"}
+    require(all(p.name in managed and not p.is_symlink() for p in lab.LAB.iterdir()),
+            "Unmanaged entry in the deployment")
+    native.preflight()  # refuse a live peer, orderer, or busy listener
+    archive = lab.ROOT / ".study-archive"
+    require(not archive.is_symlink() and archive.resolve() == archive, "Refusing redirected archive")
+    archive.mkdir(exist_ok=True, mode=0o700)
+    require(archive.stat().st_uid == os.geteuid() and archive.stat().st_mode & 0o077 == 0, "Archive must be private")
+    network = Path(tempfile.mkdtemp(prefix=folder.name+"-", dir=archive))
+    results = RUNS / ("excluded-" + network.name)
+    require(not results.exists() and not results.is_symlink(), "Result archive already exists")
+    folder.rename(results)
+    try:
+        lab.LAB.rename(network / "deployment")
+    except OSError:
+        results.rename(folder)
+        raise
+    return results, network
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("plan", "run", "report"))
+    parser.add_argument("action", choices=("plan", "run", "report", "archive"))
     parser.add_argument("label")
     parser.add_argument("--scenarios", nargs="+", choices=tuple(TRACES), default=list(TRACES))
     parser.add_argument("--reps", type=int, nargs="+", choices=REPS, default=list(REPS))
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--dest", type=Path)
-    parser.add_argument("--retry-incomplete", action="store_true")
     parser.add_argument("--keep-ledger", action="store_true")
     args = parser.parse_args()
     jobs = list(batches(args.label, args.scenarios, args.reps, args.seed))
@@ -75,16 +111,25 @@ def main():
         parser.error("--keep-ledger requires exactly one batch of a run")
     if args.action == "plan":
         print(json.dumps({p.name: schedule for p, schedule in jobs}, indent=2))
+    elif args.action == "archive":
+        if len(jobs) != 1 or not lab.NATIVE_CONFIG:
+            parser.error("archive requires native mode, exactly one --scenarios and one --reps value")
+        with lab.exclusive():
+            results, network = archive_native(*jobs[0])
+        print("Excluded results:", results)
+        print("Private network archive (do not publish):", network)
+        print("Run the original study command to repeat the entire batch.")
     elif args.action == "run":
         with lab.exclusive(), keep_awake():
             for folder, plan in jobs:
                 print("Starting", folder.name, flush=True)
-                execute_batch(folder, plan, [], retry=args.retry_incomplete, keep=args.keep_ledger)
+                execute_batch(folder, plan, [], keep=args.keep_ledger)
     else:
         from analyze_dynamic import combine
         dest = args.dest or RUNS / f"{args.label}-report"
         if dest.resolve().is_relative_to(lab.LAB.resolve()) or any(
-                dest.resolve() == f.resolve() for f, _ in jobs):
+                dest.resolve().is_relative_to(f.resolve()) or f.resolve().is_relative_to(dest.resolve())
+                for f, _ in jobs):
             parser.error("Export to a separate directory outside the deployment and trial folders")
         combine(dest, [f for f, _ in jobs], args.seed, study=True)
 

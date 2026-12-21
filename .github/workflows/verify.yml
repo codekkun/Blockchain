@@ -30,6 +30,7 @@ jobs:
       - name: Audit experiments and published results
         run: |
           bash -n experiments/network.sh
+          bash -n experiments/linux.sh
           python -m unittest discover -s tests
       - name: Check the Caliper workload
         run: |

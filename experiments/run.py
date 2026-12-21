@@ -479,6 +479,9 @@ def measure(folder, plan, setup, retry, previous, reference):
             else:
                 if out.exists():
                     if not retry:
+                        if trial.get("study"):
+                            raise ValueError(f"Interrupted study at {out}. Inspect logs and restart the whole "
+                                             "paired batch as documented in experiments/RESERVE.md.")
                         raise ValueError(f"Inspect {out} first; use --retry-incomplete to archive and repeat")
                     archive_incomplete(out)
                 changed = True

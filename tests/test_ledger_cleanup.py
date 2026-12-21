@@ -1,4 +1,5 @@
 """Batch ownership and cleanup tests. No real containers or repository state."""
+from contextlib import ExitStack
 import json
 from pathlib import Path
 import sys
@@ -16,18 +17,21 @@ import saturation
 
 class Lifecycle(unittest.TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        self.root = Path(stack.enter_context(TemporaryDirectory())).resolve()
         self.lab = self.root / ".lab"
         self.lab.mkdir()
         self.folder = self.root / "runs" / "first"
-        self.enterContext(patch.multiple(lab, LAB=self.lab, OWNER=self.lab / "batch.json", ROOT=self.root))
-        self.enterContext(patch.multiple(run, LAB=self.lab, RUNS=self.folder.parent))
-        self.enterContext(patch.object(run, "check_space"))
-        self.scope = self.enterContext(patch.object(lab, "check_scope", return_value=set()))
-        self.up = self.enterContext(patch.object(lab, "up"))
-        self.docker = self.enterContext(patch.object(lab.subprocess, "run"))
-        self.measure = self.enterContext(patch.object(run, "measure"))
-        self.export = self.enterContext(patch.object(report, "report"))
+        stack.enter_context(patch.multiple(lab, LAB=self.lab, OWNER=self.lab / "batch.json",
+                                           ROOT=self.root, NATIVE_CONFIG=None))
+        stack.enter_context(patch.multiple(run, LAB=self.lab, RUNS=self.folder.parent))
+        stack.enter_context(patch.object(run, "check_space"))
+        self.scope = stack.enter_context(patch.object(lab, "check_scope", return_value=set()))
+        self.up = stack.enter_context(patch.object(lab, "up"))
+        self.docker = stack.enter_context(patch.object(lab.subprocess, "run"))
+        self.measure = stack.enter_context(patch.object(run, "measure"))
+        self.export = stack.enter_context(patch.object(report, "report"))
 
     def test_export_before_clean_and_only_generated_targets(self):
         def before_export(*args):
@@ -151,6 +155,7 @@ class Lifecycle(unittest.TestCase):
 
 
 class DockerScope(unittest.TestCase):
+    @patch.object(lab, "LAB", lab.ROOT / ".lab")
     def test_other_checkout_and_foreign_volume_are_rejected_before_down(self):
         config = json.dumps({"name": lab.PROJECT,
                              "volumes": {k: {"name": v} for k, v in lab.LEDGERS.items()}})
