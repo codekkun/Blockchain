@@ -409,7 +409,8 @@ def campaign(kind, label, seed, retry=False, rates=None, reps=None, counts=None,
     execute_batch(folder, plan, setup, retry, previous, keep)
 
 
-def execute_batch(folder, plan, setup, retry=False, previous=None, keep=False, reference=None):
+def execute_batch(folder, plan, setup, retry=False, previous=None, keep=False, reference=None, *,
+                  before_cleanup=None):
     """One network per batch, including preloads. Offline reports never manage Docker."""
     from report import report
 
@@ -430,6 +431,8 @@ def execute_batch(folder, plan, setup, retry=False, previous=None, keep=False, r
     with lab.batch_network(folder, previous, keep):
         measure(folder, plan, setup, retry, previous, reference)
         report(folder, False)
+        if before_cleanup:
+            before_cleanup()
 
 
 def measure(folder, plan, setup, retry, previous, reference):

@@ -12,6 +12,36 @@ import quick
 
 
 class QuickExport(unittest.TestCase):
+    def test_world_state_uses_ledger_order_and_ignores_rejected_updates(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "end.json").write_text('{"height":15}')
+            with (path / "joined.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(("org", "hash", "seq", "planned", "height", "index", "code"))
+                w.writerows([("org21", "b"*24, 171, 850, 13, 0, 0), ("org21","a"*24, 161, 740, 12, 2, 0),
+                             ("org21", "c"*24, 181, 965, 14, 1, 11), ("org22", "d"*24, 172, 880, 14, 3, 0)])
+            model = dict(round=171, curHashId="b"*24, sparseVector=[0]*100,
+                         localModelBlock=dict(modelType="local", organization="org21", timestamp="850",
+                                              prevHashId="a"*24, modelUrl="./org21/"+"b"*24))
+            with patch.object(quick.lab, "status", return_value={"height":15}), \
+                    patch.object(quick.lab, "output", return_value=json.dumps(model)) as query:
+                quick.query_model(path, "org21")
+                self.assertEqual([c.args[-2:] for c in query.call_args_list], [("1","org21"), ("2","org21")])
+            source = quick.read(path / "readback.json")
+            public = quick.check_model(path, source)
+            self.assertNotIn("sparseVector", json.dumps(public))
+            self.assertEqual([r["height"] for r in public["versions"]], [12, 13])
+            source["answers"][1]["round"] = 181
+            with self.assertRaisesRegex(ValueError, "disagree"):
+                quick.check_model(path, source)
+            source["answers"][0]["round"] = 181
+            with self.assertRaisesRegex(ValueError, "differs"):
+                quick.check_model(path, source)
+            for org in ("org100", "org01", "unknown"):
+                with self.assertRaisesRegex(ValueError, "organization"):
+                    quick.query_model(path, org)
+
     def test_rejects_non_switch_runs_before_reading_records(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)

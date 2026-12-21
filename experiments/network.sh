@@ -173,6 +173,11 @@ case "$1" in
         done ;;
     batch) batch "$2" "$3" ;;
     deploy) deploy ;;
+    model)
+        [[ $2 == 1 || $2 == 2 ]] && [[ $3 =~ ^org(0|[1-9][0-9]?)$ ]] || exit 2
+        org "$2"
+        peer chaincode query -C mychannel -n fedchain -c "$(jq -cn --arg key "$3" '{Args:["GetLocalModelMetaInfo",$key]}')"
+        ;;
     prepare) prepare ;;
     status) status ;;
     *) echo "Unknown action $1" >&2; exit 2 ;;
