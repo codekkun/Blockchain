@@ -67,8 +67,8 @@ case "${1:-}" in
         flock -n 9 || die "Another installation is in progress"
         install_binaries
         ;;
-    check|run.py|study.py|drain.py|dynamic.py|lab.py|report.py) ;;
-    *) die "usage: bash experiments/linux.sh setup|check|run.py|study.py|drain.py|dynamic.py|lab.py|report.py [arguments]" ;;
+    check|quick.py|run.py|study.py|drain.py|dynamic.py|lab.py|report.py) ;;
+    *) die "usage: bash experiments/linux.sh setup|check|quick.py|run.py|study.py|drain.py|dynamic.py|lab.py|report.py [arguments]" ;;
 esac
 for f in bin/peer bin/orderer bin/jq bin/configtxlator bin/configtxgen bin/cryptogen go/bin/go node/bin/node node/bin/npm; do
     [[ -x "$tools/$f" ]] || die "Missing $f. Run bash experiments/linux.sh setup first."

@@ -16,6 +16,28 @@ import study
 
 
 class PairedAnalysis(unittest.TestCase):
+    def test_boundary_and_latency_thresholds(self):
+        rows = [dict(scenario=s, rep=i, policy=p, valid500="4000", valid1000="5000",
+                     valid2000="6000", lowP95Ms=str(310+i) if i < 6 else "")
+                for s in study.TRACES for i in study.REPS for p in study.POLICIES]
+        boundaries = analysis.budget_sensitivity(rows)
+        self.assertEqual({r["fromBudgetMs"] for r in boundaries}, {0, 315})
+        self.assertEqual(len(boundaries), len(study.TRACES)*3*2)
+        for row in boundaries:
+            self.assertEqual(row["eligible"], row["selected"])
+            self.assertEqual(len(row["selected"].split()), 6 if row["fromBudgetMs"] == 315 else 0)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            with (path / "seconds.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(("scenario", "rep", "policy", "sent", "ok1000", "valid"))
+                for i in range(90):
+                    w.writerow(("waves", 1, "Fixed-30", 100, 100 if i < 89 else 90, 100))
+            result, = analysis.stop_sensitivity(path, [dict(scenario="waves", rep=1,
+                policy="Fixed-30", valid1000="8990", good1000TPS="99.88889")])
+            self.assertEqual((result["first89TPS"], result["lastSecLate"], result["all90OK"]),
+                             (100, 10, 8990))
+
     def test_exact_flip_keeps_zeroes_and_ties(self):
         self.assertEqual(analysis.sign_flip([0] * 6), 1)
         self.assertEqual(analysis.sign_flip([10] * 6), 2/64)

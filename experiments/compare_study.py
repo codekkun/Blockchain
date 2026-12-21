@@ -4,6 +4,7 @@ from collections import defaultdict
 import csv
 from itertools import product
 import json
+import re
 from pathlib import Path
 from statistics import mean, median
 import argparse
@@ -104,6 +105,29 @@ def indexed_series(directory, name):
     return rows
 
 
+def check_summaries(directory, trials):
+    """Rebuild all published group statistics and paired deltas from rounded trial rows."""
+    from analyze_dynamic import STATS, summaries
+    fields = {*STATS, "rep", "seed", "n", "mvcc", "other", "unknown", "timeouts", "valid1000"}
+    numeric = []
+    for r in trials:
+        row = dict(r)
+        for k in fields:
+            row[k] = (float(r[k]) if "." in r[k] or "e" in r[k].lower() else int(r[k])) if r[k] else None
+        numeric.append(row)
+    for name, expected in zip(("groups", "pairs"), summaries(numeric, "Grace-30")):
+        actual = table(directory, name)
+        require(len(actual) == len(expected), f"Incomplete {name}")
+        for a, b in zip(actual, expected):
+            require(a.keys() == b.keys(), f"Unexpected {name} columns")
+            for k, v in b.items():
+                if isinstance(v, float):
+                    # Each published operand and the result were independently rounded to 5 decimals.
+                    require(abs(float(a[k])-v) < 0.000016, f"Invalid {name} statistic {k}")
+                else:
+                    require(a[k] == ("" if v is None else str(v)), f"Invalid {name} field {k}")
+
+
 def check_spans(plan, trial, bins, segments, phases, peaks):
     """Reject duplicate windows and recalculate the deviation flag from actual sends."""
     expected_peaks = []
@@ -139,8 +163,14 @@ def verify(directory):
     trials = table(directory, "trials")
     root = json.loads((directory / "environment.json").read_text(encoding="utf8"))
     plans = {}
+    reference = None
     for batch, info in root["batches"].items():
         require(info["dirty"] is False, "Unversioned measurement code")
+        require(re.fullmatch(r"[A-Za-z0-9_-]+", batch) and re.fullmatch(r"[a-f0-9]{40}", info["git"]),
+                "Invalid batch or revision")
+        common = {k:info.get(k) for k in ("git", "node", "fabric", "backend", "binaries", "clock", "sha256")}
+        require(reference is None or reference == common, "Mixed measurement builds")
+        reference = common
         plan = info["plan"]
         require(plan == plan_for(plan[0]["scenario"], plan[0]["rep"], root["seed"]), "Invalid plan")
         for i, item in enumerate(plan, 1):
@@ -149,8 +179,10 @@ def verify(directory):
     indexed = {key(r): r for r in trials}
     require(len(indexed) == len(trials) and set(plans) == set(indexed) ==
             set(product(TRACES, REPS, POLICIES)), "Study incomplete")
-    heights = {(r["batch"], r["label"]): r for r in table(directory, "heights")}
-    require(len(heights) == len(trials), "Missing ledger boundaries")
+    check_summaries(directory, trials)
+    boundaries = table(directory, "heights")
+    heights = {(r["batch"], r["label"]): r for r in boundaries}
+    require(len(boundaries) == len(heights) == len(trials), "Missing ledger boundaries")
     obs, switches, ticks, phases, parts, peaks = (
         indexed_series(directory, n) for n in ("seconds", "changes", "controller", "phases", "segments", "high_intervals"))
     triggers = table(directory, "decisions")
@@ -166,6 +198,7 @@ def verify(directory):
         require(int(trial["n"]) == sum(int(trial[k]) for k in ("valid", "mvcc", "notInBlock")) == 14500
                 and int(trial["unknown"]) == int(trial["other"]) == 0, "Unresolved transactions")
         h = heights[batch, label]
+        require(h["count"] == trial["count"] and h["timeout"] == trial["timeout"], "Wrong block parameters")
         require(int(h["endHeight"])-int(h["startHeight"]) == int(trial["blocks"])+int(trial["switches"])
                 and h["stale"] == trial["mvcc"], "Read/write version count differs")
         if batch in previous:
@@ -201,12 +234,22 @@ def verify(directory):
                                ("missing", "issuedNotInBlock"), ("ok500", "valid500"), ("ok1000", "valid1000"),
                                ("ok2000", "valid2000")):
             require(sum(int(b[measure]) for b in bins) == int(trial[field]), "Issue totals differ")
+        for ms in (500, 1000, 2000):
+            require(round(int(trial[f"valid{ms}"])/90, 5) == float(trial[f"good{ms}TPS"]), "TPS differs")
+    sampled = set()
     require(not decisions, "Extra controller decisions")
     for case in json.loads((directory / "cases.json").read_text(encoding="utf8")):
         r = indexed[key(case)]
         require((r["batch"], r["label"]) == (case["batch"], case["label"]), "Wrong example")
+        identity = case["scenario"], case["policy"]
+        require(identity not in sampled and re.fullmatch(r"org[0-9]{1,2}", case["org"]) and
+                3 <= len(case["transactions"]) <= 6 and case["transactions"][2]["code"] == 11,
+                "Unexpected conflict example")
+        sampled.add(identity)
         prior = None
         for tx in case["transactions"]:
+            require(re.fullmatch(r"[0-9a-f]{64}", tx["txid"]) and tx["sentMs"] <= tx["commitMs"],
+                    "Invalid example metadata")
             require(prior is None or prior == tx["before"], "Example chain broken")
             valid = tx["before"] == tx["read"]
             require(tx["code"] == (0 if valid else 11) and tx["read"] <= tx["before"] < tx["position"]
@@ -249,7 +292,42 @@ def compute(directory):
                         continue
                     window = [(peak_counts[i, kind], peak_counts[j, kind]) for i, j in zip(a, b)]
                     onset.append(dict(identity, peaks=kind, **paired_differences(window, seconds)))
-    return dict(comparisons=comparisons, onset=onset, choices=choices)
+    return dict(comparisons=comparisons, onset=onset, choices=choices,
+                boundary=stop_sensitivity(directory, rows), budgets=budget_sensitivity(rows))
+
+
+def stop_sensitivity(directory, rows):
+    """Exploratory check prompted by the first replicate. Keep the primary window unchanged."""
+    bins = indexed_series(directory, "seconds")
+    output = []
+    for r in rows:
+        series = bins[key(r)]
+        before = sum(int(b["ok1000"]) for b in series[:-1])
+        last = series[-1]
+        output.append(dict(scenario=r["scenario"], rep=int(r["rep"]), policy=r["policy"],
+                           first89OK=before, first89TPS=round(before/89, 5), lastSecSent=int(last["sent"]),
+                           lastSecOK=int(last["ok1000"]), lastSecLate=int(last["valid"])-int(last["ok1000"]),
+                           all90OK=int(r["valid1000"]), all90TPS=float(r["good1000TPS"])))
+    return output
+
+
+def budget_sensitivity(rows):
+    """Exact breakpoints for 5-of-6 eligibility at any non-negative latency budget."""
+    output = []
+    for scenario in TRACES:
+        scene = [r for r in rows if r["scenario"] == scenario]
+        thresholds = {0}
+        for policy in POLICIES:
+            latencies = sorted(int(r["lowP95Ms"]) for r in scene if r["policy"] == policy and r["lowP95Ms"])
+            if len(latencies) >= 5:
+                thresholds.add(latencies[4])
+        for deadline in (500, 1000, 2000):
+            for budget in sorted(thresholds):
+                choices = recommend(scene, deadline, budget)
+                output.append(dict(scenario=scenario, deadlineMs=deadline, fromBudgetMs=budget,
+                                   eligible=" ".join(r["policy"] for r in choices if r["eligible"]),
+                                   selected=" ".join(r["policy"] for r in choices if r["selected"])))
+    return output
 
 
 def main():

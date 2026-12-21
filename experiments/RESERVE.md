@@ -30,15 +30,22 @@ git clone --branch codex/fedchain-lab https://github.com/codekkun/Blockchain.git
 cd Blockchain
 bash experiments/linux.sh setup
 bash experiments/linux.sh check
-bash experiments/linux.sh run.py switch demo-switch --seed 42
-python3 experiments/report.py runs/demo-switch
+bash experiments/linux.sh quick.py
 ~~~
 
 `setup` 只在当前仓库 `.deps/` 下准备程序和依赖。首次下载四个工具包，按脚本中固定的 SHA-256 核验文件，解包后执行 `npm ci --ignore-scripts` 和 Go 模块下载与验证。它会更新本仓库 `.deps/caliper/node_modules`，不要与其他部署同时执行。脚本不改全局 PATH，不用管理员权限。四个归档的链接、文件名与校验值见 [linux.sh](linux.sh)，已有原始归档可按同名放入 `.deps/native/files/`。依赖锁定用于重现实验，旧版工具仅用于隔离的课程环境。
 
 `check` 检查运行账户、二进制版本和本机回环端口。需空闲的 TCP 端口为 7050、7051、7052、9051、9052、19440、19441、19442。网络使用 TLS，两个 Peer 和一个排序节点在当前用户下运行，不用 Docker。每批独占端口，勿并发运行。请确认宿主机和虚拟磁盘都有足够空间。短测与正式轮次的脚本底线分别为 1 GiB 和 2 GiB，完整实验还要保存 18 批原始记录、临时账本和依赖缓存，应额外预留空间。WSL2 下须保持宿主机运行，避免休眠。
 
-短测按 100 TPS 发起 1,800 笔登记，期间切换配置两次。检查 `runs/demo-switch/trials.csv` 和 `runs/demo-switch/01-W3-10-100/switches.json`。出现失败时先检查控制台、该轮的 `caliper.log` 和 `.native-lab/` 节点日志。完成并核验以后自动清理该批的临时部署与账本。`--keep-ledger` 可以保留单批部署文件，原生模式的进程仍随命令退出。
+### 现场短测
+
+`quick.py` 新建独立网络，以 100 TPS 发出 1,800 笔请求。发压阶段持续 18 秒，此外还有部署、编译、同步和验收时间。第 4 秒开始把每块上限从 10 笔调到 50 笔，打包超时从 4 秒改为 200 毫秒。第 11 秒开始恢复原配置。实际生效时刻由配置块决定。
+
+1. 记下命令最后打印的 `runs/switch-…/short-replay.json` 文件路径。WSL2 下可在该目录用 `explorer.exe .` 打开文件管理器。
+2. 在浏览器的“实链短测”页选择该文件。页面在本机重新计算每块装载笔数、验证结果与回执延迟。文件不会上传。内置样例与现场输入都独立于 108 轮正式实验。
+3. 检查同目录 `trials.csv` 和 `01-W3-10-100/switches.json`。若保留了已完成的原生短测，例如 `runs/demo-switch`，可以执行 `python3 experiments/quick.py --from-run runs/demo-switch` 重新核验并导出，无需再次启动网络。
+
+出现失败时先检查控制台、该轮的 `caliper.log` 和 `.native-lab/` 节点日志。完成并核验以后自动清理该批的临时部署与账本。使用底层入口 `bash experiments/linux.sh run.py switch demo-switch --seed 42 --keep-ledger` 可以保留单批部署文件，原生模式的进程仍随命令退出。
 
 已有对应版本工具链时，也可把各二进制放进当前进程的 PATH、在 `.deps/caliper` 安装锁定的 npm 包并设置 `FEDCHAIN_NATIVE_CONFIG` 指向 Fabric 二进制发行包中包含 `orderer.yaml` 的 `config` 目录，然后直接使用 `python3 experiments/study.py` 等入口。未设置这个变量时走原有 Compose 部署，见[旧实验操作说明](README.md)。两个后端的时钟及日志观测点不同，结果分开报告。
 
