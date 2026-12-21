@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 import compare_study as analysis
 import evidence
 import feedback
+import plot_study
 import replay_study
 import study
 
@@ -85,6 +86,24 @@ class PairedAnalysis(unittest.TestCase):
 
 
 class PublicRecords(unittest.TestCase):
+    def test_reproduce_historical_question(self):
+        path = Path(__file__).resolve().parents[1] / "docs/results/dynamic-01"
+        self.assertEqual(plot_study.history(path), (9557, 8669))
+
+    def test_replay_checks_capacity_after_configuration_blocks(self):
+        trial = dict(count=10, switches=1, blocks=2)
+        heights = dict(startHeight=7, endHeight=10)
+        events = [dict(block=8, count=50, effectiveMs=120)]
+        sizes, times = {7:10, 9:48}, {7:95, 9:150}
+        replay_study.check_blocks(trial, heights, events, sizes, times)
+        for number, pattern in ((51, "capacity"), (0, "capacity")):
+            with self.assertRaisesRegex(ValueError, pattern):
+                replay_study.check_blocks(trial, heights, events, {**sizes, 9:number}, times)
+        with self.assertRaisesRegex(ValueError, "monotone"):
+            replay_study.check_blocks(trial, heights, events, sizes, {7:95, 9:110})
+        with self.assertRaisesRegex(ValueError, "range"):
+            replay_study.check_blocks(trial, heights, events, {7:10, 8:20}, times)
+
     def test_deadlines_by_send_time(self):
         with TemporaryDirectory() as tmp:
             out = Path(tmp)

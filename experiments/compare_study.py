@@ -293,7 +293,54 @@ def compute(directory):
                     window = [(peak_counts[i, kind], peak_counts[j, kind]) for i, j in zip(a, b)]
                     onset.append(dict(identity, peaks=kind, **paired_differences(window, seconds)))
     return dict(comparisons=comparisons, onset=onset, choices=choices,
-                boundary=stop_sensitivity(directory, rows), budgets=budget_sensitivity(rows))
+                boundary=stop_sensitivity(directory, rows), budgets=budget_sensitivity(rows),
+                accounting=accounting(directory, rows), starts=peak_starts(directory, rows))
+
+
+def accounting(directory, rows):
+    """Separate all attempts from the issue cohort. Include denominators for the P95 filter."""
+    changes = indexed_series(directory, "changes")
+    low = {key(r):r for r in table(directory, "phases") if int(r["rate"]) == 100}
+    output = []
+    for s, p in product(TRACES, POLICIES):
+        arm = [r for r in rows if (r["scenario"], r["policy"]) == (s, p)]
+        lags = [int(e["lagMs"]) for r in arm for e in changes[key(r)]]
+        delays = sorted(int(r["lowP95Ms"]) for r in arm if r["lowP95Ms"])
+        result = dict(scenario=s, policy=p, repetitions=len(arm))
+        for field in ("n", "valid", "mvcc", "notInBlock", "sent", "issuedValid", "issuedMVCC",
+                      "issuedNotInBlock", "valid500", "valid1000", "valid2000", "switches"):
+            result[field] = sum(int(r[field]) for r in arm)
+        result.update(late1000=result["issuedValid"]-result["valid1000"],
+                      lowSent=sum(int(low[key(r)]["sent"]) for r in arm),
+                      lowSuccess=sum(int(low[key(r)]["successful"]) for r in arm),
+                      minBudgetMs=delays[4] if len(delays) >= 5 else "",
+                      lagMedianMs=median(lags) if lags else "", lagMaxMs=max(lags, default=""))
+        require(result["switches"] == len(lags) and result["lowSuccess"] <= result["lowSent"] and
+                result["sent"] == sum(result[k] for k in
+                                      ("valid1000", "late1000", "issuedMVCC", "issuedNotInBlock")),
+                "Incomplete outcome accounting")
+        output.append(result)
+    return output
+
+
+def peak_starts(directory, rows):
+    """Capacity in effect exactly at the scheduled onset, not at first successful submission."""
+    changes = indexed_series(directory, "changes")
+    peaks = indexed_series(directory, "high_intervals")
+    output = []
+    for r in rows:
+        identity = key(r)
+        for order, b in enumerate((b for b in peaks[identity] if float(b["onsetSec"]) == 0), 1):
+            start = int(float(b["startSec"])*1000)
+            events = [e for e in changes[identity] if int(e["effectiveMs"]) <= start]
+            count = int(events[-1]["count"] if events else r["count"])
+            n, valid, timely, conflict, missing = (int(b[k]) for k in
+                ("sent", "issuedValid", "valid1000", "issuedMVCC", "issuedNotInBlock"))
+            require(n == valid + conflict + missing and valid >= timely, "Unexpected onset losses")
+            output.append(dict(scenario=identity[0], rep=identity[1], policy=identity[2], peak=order,
+                               startMs=start, capacity=count, sent=n, valid1000=timely, late=valid-timely,
+                               mvcc=conflict, missing=missing))
+    return output
 
 
 def stop_sensitivity(directory, rows):

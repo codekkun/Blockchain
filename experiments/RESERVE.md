@@ -10,12 +10,15 @@ Python 3.10 或更高版本即可，不依赖第三方 Python 包。在 Linux �
 python experiments/compare_study.py --check
 python experiments/replay_study.py --batch reserve-01-waves-r1
 python experiments/replay_study.py
+python experiments/drain.py check
+python experiments/plot_study.py --check
 python experiments/build_demo.py --check
 python experiments/build_demo.py --standalone runs/FedChain-Lab.html
 ~~~
 
 - 第一条检查研究计划、负载段、决策时刻、账本边界与样本，重新生成配对差、符号翻转结果和候选排名，逐行与发布表比较。
 - 第二、三条分别复核一个批次和全部交易。按工作进程和序号重建机构键，按区块及块内顺序重放有效写入，对每一秒、每一阶段和整轮重新计算延迟与吞吐量。解压在内存中完成。
+- 第四、五条检查补充实验全部 64 轮，重新计算旧数据中的峰首差距，核对报告中的四张图表。
 - 最后两条检查网页内置数据并生成单文件演示。单文件含脚本、图表和数据，可单独拷走，打开时不请求远端服务。只有生成演示文件需要 Python，观看时不需要。
 - 公开记录保留计算所需的数值。全部交易 ID、原始载荷、机器路径、证书和客户端连接配置不随压缩记录发布。示例交易 ID 见 `cases.json`。公开表可核对计算和版本关系，不能代替对原始 Fabric 区块签名和每条日志的独立取证。
 
@@ -41,9 +44,11 @@ bash experiments/linux.sh quick.py
 
 `quick.py` 新建独立网络，以 100 TPS 发出 1,800 笔请求。发压阶段持续 18 秒，此外还有部署、编译、同步和验收时间。第 4 秒开始把每块上限从 10 笔调到 50 笔，打包超时从 4 秒改为 200 毫秒。第 11 秒开始恢复原配置。实际生效时刻由配置块决定。
 
+发压和对账完成后，脚本会分别在两个 Peer 调用 `GetLocalModelMetaInfo`。默认查询模拟机构 `org21`，也可执行 `bash experiments/linux.sh quick.py --org org9`，可选范围为 `org0` 到 `org99`。这 100 个键属于业务数据。真实网络使用两个组织，每个组织一个 Peer。脚本检查两次读取的完整返回值、查询前后账本是否变化，并将当前和前驱模型标识与最后两笔有效登记核对。读回结果在验收后才导出。
+
 1. 记下命令最后打印的 `runs/switch-…/short-replay.json` 文件路径。WSL2 下可在该目录用 `explorer.exe .` 打开文件管理器。
 2. 在浏览器的“实链短测”页选择该文件。页面在本机重新计算每块装载笔数、验证结果与回执延迟。文件不会上传。内置样例与现场输入都独立于 108 轮正式实验。
-3. 检查同目录 `trials.csv` 和 `01-W3-10-100/switches.json`。若保留了已完成的原生短测，例如 `runs/demo-switch`，可以执行 `python3 experiments/quick.py --from-run runs/demo-switch` 重新核验并导出，无需再次启动网络。
+3. 检查同目录 `trials.csv` 和 `01-W3-10-100/` 中的 `switches.json`、`readback.json`。若保留了已完成的原生短测，例如 `runs/demo-switch`，可以执行 `python3 experiments/quick.py --from-run runs/demo-switch` 重新核验并导出，无需再次启动网络。旧样本没有保存查询结果时，页面只展示交易和配置。
 
 出现失败时先检查控制台、该轮的 `caliper.log` 和 `.native-lab/` 节点日志。完成并核验以后自动清理该批的临时部署与账本。使用底层入口 `bash experiments/linux.sh run.py switch demo-switch --seed 42 --keep-ledger` 可以保留单批部署文件，原生模式的进程仍随命令退出。
 
@@ -77,6 +82,25 @@ python3 experiments/build_demo.py --directory runs/local-report --standalone run
 - `study.py report` 在本地从原始日志重新生成逐笔表，并验证提交区块、版本和控制决策。每次重跑该命令后，都要依次重跑 `evidence.py`、`replay_study.py --export` 和 `compare_study.py`，以保持派生数据一致。短批也可以重放，但最后的候选排名与发布演示需要完整 108 轮。
 - 原生模式下，客户端发送、回执、控制器和 Org1 日志接收时间共用主机单调时钟。原始日志保留节点墙钟时间，以便定位问题。请勿把不同主机的单调时钟直接相减。比较以每笔实际发送时间为准，不用 Caliper 整轮 TPS 代替按时登记数。
 
+### 独立复跑停发对照
+
+参见[补充方案](../docs/plans/drain-01.md)。每次重复包含八轮。先结束其他实验网络，再从同一份干净检出运行。
+
+~~~bash
+bash experiments/linux.sh drain.py plan followup
+bash experiments/linux.sh drain.py run followup
+python3 experiments/drain.py report followup --dest runs/followup-report
+python3 experiments/drain.py check --dest runs/followup-report
+~~~
+
+需要把两项本地研究放进同一份演示时，可执行以下命令。只指定自采主实验目录时，页面隐藏尾块对照，避免混用发布版补充实验。实链短测始终独立，可在页面中导入新数据。
+
+~~~bash
+python3 experiments/build_demo.py --directory runs/local-report --supplement runs/followup-report --standalone runs/combined.html
+~~~
+
+补充实验的测量提交为 [5303680](https://github.com/codekkun/Blockchain/tree/5303680e69e5cf0b6a5de517460908e4b81b5134)。该实验使用稳定的 100 TPS 输入，按每个工作进程的序号 41 到 130 计分。不能把额外两秒的输入计作更多按时生效的登记。若只试跑一批，可给 `run followup` 加 `--reps 1` 并查看 `runs/followup-r1/cohorts.csv`。全量汇总要求八批完整通过。
+
 ## 处理中断
 
 程序在清理前检查整批结果。先保留现场，查看 `.native-lab/batch.json` 是否指向预期批次，检查节点日志和最后一轮的客户端记录。完整批次在下一次执行同名命令时自动复核。若某一轮发压中止，以整个批次为单位重新采集，避免把新旧账本拼在一起。
@@ -87,6 +111,8 @@ python3 experiments/build_demo.py --directory runs/local-report --standalone run
 bash experiments/linux.sh study.py archive local --scenarios waves --reps 2
 bash experiments/linux.sh study.py run local
 ~~~
+
+停发对照可以用 `bash experiments/linux.sh drain.py archive followup --reps 2` 归档中断的第二批，再运行同名研究。对 `quick.py` 短测，先保存并检查失败日志，在新的干净目录重新运行即可。
 
 `archive` 只处理与当前原生网络归属、计划相符且尚未完整验收的一批。已完成的其他批次保持不变。失败数据移动到 `runs/excluded-*`，原部署保存在 `.study-archive/` 私有目录。该目录含实验身份文件，不能发布。报告应列明排除原因和重跑范围。若有其他进程占用端口、存在未知部署文件或已经生成完整高度表，脚本会拒绝移动。首次建网在写出计划前失败时，应先排查安装环境和归属，不要用别的批次覆盖现场。
 

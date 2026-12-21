@@ -81,15 +81,38 @@ def match_scores(clients, spans, row):
         require(row[k] == "" if value is None else round(value, 5) == float(row[k]), f"{k} differs in {key(row)}")
 
 
+def check_blocks(trial, heights, changes, sizes, observed):
+    """Check config positions, data block capacity and monotonic Org1 observations."""
+    config = {int(e["block"]):e for e in changes}
+    require(len(config) == len(changes) == int(trial["switches"]) and
+            list(config) == sorted(config), "Out-of-order configuration")
+    begin, end = int(heights["startHeight"]), int(heights["endHeight"])
+    require(len(sizes) == int(trial["blocks"]) and len(sizes)+len(config) == end-begin and
+            not sizes.keys() & config.keys() and sizes.keys() | config.keys() == set(range(begin, end)),
+            "Ledger range differs")
+    capacity = int(trial["count"])
+    previous = None
+    for h in range(begin, end):
+        if h in config:
+            capacity = int(config[h]["count"])
+            stamp = int(config[h]["effectiveMs"])
+        else:
+            require(0 < sizes[h] <= capacity, f"Block {h} exceeds the configured capacity")
+            stamp = observed[h]
+        require(previous is None or stamp >= previous, "Non-monotone block observations")
+        previous = stamp
+
+
 def replay(trial, records_, latest, heights, changes, samples, quota=14500, duration=90):
     """Rebuild send windows and replay writes in block order, carrying key state between trials."""
     clients, seen, indexed = [], set(), {}
-    counts = Counter()
+    counts, observed = Counter(), {}
     bins = [Counter() for _ in range(duration)]
     for worker, seq, sent, final, ok, timeout, mismatch, h, idx, rb, ri, commit, code in records_:
         require(0 <= worker < 10 and 1 <= seq <= quota//10 and (worker, seq) not in seen, "Worker quota")
         seen.add((worker, seq))
         require(ok in (0, 1) and timeout in (0, 1) and mismatch in (0, 1) and sent <= final, "Client record")
+        require(code in RESULT and (not ok or code == 0), "Unconfirmed success or unexpected validation code")
         result = RESULT[code]
         counts[result] += 1
         counts["timeouts"] += timeout
@@ -99,6 +122,7 @@ def replay(trial, records_, latest, heights, changes, samples, quota=14500, dura
             require(h is idx is rb is ri is commit is None and not ok, "Unexpected block data")
         else:
             require((h, idx) not in indexed and min(h, idx, rb, ri) >= 0 and commit >= sent, "Block record")
+            require(observed.setdefault(h, commit) == commit, "Inconsistent commit time within a block")
             indexed[h, idx] = (f"org{10*worker+seq%10}", rb, ri, code, sent, commit)
         if 0 <= sent < duration*1000:
             b = bins[sent//1000]
@@ -110,15 +134,12 @@ def replay(trial, records_, latest, heights, changes, samples, quota=14500, dura
     require(len(seen) == quota, "Missing requests")
     for k in ("valid", "mvcc", "timeouts", "endorsementMismatch", "notInBlock"):
         require(int(trial[k]) == counts["not_in_block" if k == "notInBlock" else k], f"{k} differs")
-    config = {int(e["block"]) for e in changes}
-    begin, end = int(heights["startHeight"]), int(heights["endHeight"])
-    blocks = {h for h, _ in indexed}
-    require(not blocks & config and blocks | config == set(range(begin, end)), "Ledger range differs")
+    require(int(trial["clientFailed"]) == sum(not row[-1] for row in clients), "Client failures differ")
     sizes = Counter()
     for (h, idx), (org, rb, ri, code, sent, commit) in sorted(indexed.items()):
         require(sizes[h] == idx, "Block index gap")
         sizes[h] += 1
-        # Bootstrap each key from its first read, then retain it across all six trials.
+        # Bootstrap each key from its first read, then retain it throughout the batch.
         latest.setdefault(org, (rb, ri))
         before = latest[org]
         check_version(dict(height=h, index=idx, org=org, readBlock=rb, readIndex=ri, code=code), latest)
@@ -127,6 +148,7 @@ def replay(trial, records_, latest, heights, changes, samples, quota=14500, dura
             require(key_name == org and item["read"] == [rb, ri] and item["before"] == list(before)
                     and item["after"] == list(latest[org]) and item["code"] == code and
                     (item["sentMs"], item["commitMs"]) == (sent, commit), "Example differs")
+    check_blocks(trial, heights, changes, sizes, observed)
     require(not samples, "Example not found")
     return clients, bins
 
