@@ -29,3 +29,44 @@ class LocalRateTests(unittest.TestCase):
             replay_cuts(cuts, sizes, "rate")
         with self.assertRaises(ValueError):
             replay_cuts(cuts[:2], sizes, "rate")
+
+
+class PublishedLocalRate(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from local_results import verify
+        cls.data = verify()
+
+    def test_calibration_and_complete_cohorts(self):
+        scores = self.data["scores"]
+        self.assertEqual(len(scores),20)
+        for r in scores:
+            n = dict(align=1500, sync=4240, stagger=4240, burst=27000)[r["scenario"]]
+            self.assertEqual(r["lowN"]+(r["highN"] or 0),n)
+            self.assertEqual(n-r["ok"], r["lowN"]-r["lowOK"]+
+                             sum(r[k] or 0 for k in ("highMVCC","highMissing","highLate")))
+            if r["scenario"]=="align":
+                self.assertEqual(r["ok"],1500)
+
+    def test_threshold_replay_matches_transitions(self):
+        for row in self.data["sensitivity"]:
+            if (row["windowMs"],row["upTPS"],row["downTPS"]) != (200,120,80):
+                continue
+            end = 180000 if row["scenario"]=="burst" else 28000
+            count = sum(e["trial"]==row["trial"] and 0<=e["atMs"]<end for e in self.data["transitions"])
+            self.assertEqual(row["lowChanges"]+row["highChanges"], count)
+
+    def test_deadlines_and_cut_order(self):
+        for r in self.data["peaks"]:
+            if r["policy"] == "Local-Rate":
+                self.assertLess(r["detectMs"],200)
+                self.assertLess(r["cut50Ms"],500)
+                self.assertLess(r["cut50Ms"], r["commit50Ms"])
+                self.assertEqual(r["sent"],r["ok"])
+        self.assertEqual(len(self.data["peaks"]),28)
+        self.assertEqual(len(self.data["cuts"]),3073)
+
+    def test_charts(self):
+        from plot_local_rate import render, PUBLISHED
+        for name, svg in render(PUBLISHED).items():
+            self.assertEqual((PUBLISHED/name).read_text(encoding="utf8"), svg)

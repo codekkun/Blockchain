@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="724" viewBox="0 0 1120 724" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+<title>20 → 250 TPS 升峰实验   |   平峰回执与高峰限时登记</title>
+<rect x="0" y="0" width="1120.00" height="724" fill="white" rx="3"/>
+<text x="32" y="44" fill="#162e44" text-anchor="start" font-size="25" font-weight="700">20 → 250 TPS 升峰实验   |   平峰回执与高峰限时登记</text>
+<text x="32" y="75" fill="#496478" text-anchor="start" font-size="16" font-weight="400">每组一轮。平峰统计成功回执 P95，高峰统计 4,000 笔请求中 1 秒内有效提交的比例。</text>
+<text x="32" y="122" fill="#162e44" text-anchor="start" font-size="19" font-weight="700">同步发送</text>
+<text x="234" y="122" fill="#162e44" text-anchor="start" font-size="16" font-weight="600">平峰 P95（ms）· 越短越好</text>
+<text x="650" y="122" fill="#162e44" text-anchor="start" font-size="16" font-weight="600">高峰按时率 · 越长越好</text>
+<text x="32" y="162" fill="#326596" text-anchor="start" font-size="16" font-weight="500">固定 10 · 4 s</text>
+<rect x="234" y="150" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="150" width="52.20" height="14" fill="#326596" rx="3"/>
+<rect x="650" y="150" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="150" width="25.01" height="14" fill="#326596" rx="3"/>
+<text x="588" y="162" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">99</text>
+<text x="1088" y="162" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">8.62%  ·  345</text>
+<text x="32" y="198" fill="#326596" text-anchor="start" font-size="16" font-weight="500">固定 50 · 200 ms</text>
+<rect x="234" y="186" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="186" width="148.69" height="14" fill="#326596" rx="3"/>
+<rect x="650" y="186" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="186" width="290.00" height="14" fill="#326596" rx="3"/>
+<text x="588" y="198" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">282</text>
+<text x="1088" y="198" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">100.00%  ·  4000</text>
+<text x="32" y="234" fill="#326596" text-anchor="start" font-size="16" font-weight="500">固定 50 · 50 ms</text>
+<rect x="234" y="222" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="222" width="70.13" height="14" fill="#326596" rx="3"/>
+<rect x="650" y="222" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="222" width="290.00" height="14" fill="#326596" rx="3"/>
+<text x="588" y="234" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">133</text>
+<text x="1088" y="234" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">100.00%  ·  4000</text>
+<text x="32" y="270" fill="#b24b1c" text-anchor="start" font-size="16" font-weight="500">Dual</text>
+<rect x="234" y="258" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="258" width="62.22" height="14" fill="#b24b1c" rx="3"/>
+<rect x="650" y="258" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="258" width="134.71" height="14" fill="#b24b1c" rx="3"/>
+<text x="588" y="270" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">118</text>
+<text x="1088" y="270" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">46.45%  ·  1858</text>
+<text x="32" y="306" fill="#b24b1c" text-anchor="start" font-size="16" font-weight="500">Local-Idle</text>
+<rect x="234" y="294" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="294" width="71.18" height="14" fill="#b24b1c" rx="3"/>
+<rect x="650" y="294" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="294" width="94.47" height="14" fill="#b24b1c" rx="3"/>
+<text x="588" y="306" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">135</text>
+<text x="1088" y="306" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">32.58%  ·  1303</text>
+<text x="32" y="342" fill="#007669" text-anchor="start" font-size="16" font-weight="700">Local-Rate</text>
+<rect x="234" y="330" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="330" width="54.84" height="14" fill="#007669" rx="3"/>
+<rect x="650" y="330" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="330" width="290.00" height="14" fill="#007669" rx="3"/>
+<text x="588" y="342" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">104</text>
+<text x="1088" y="342" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">100.00%  ·  4000</text>
+<line x1="313.09" x2="313.09" y1="137" y2="357" stroke="#496478" stroke-dasharray="3 3"/>
+<text x="32" y="406" fill="#162e44" text-anchor="start" font-size="19" font-weight="700">错开发送</text>
+<text x="234" y="406" fill="#162e44" text-anchor="start" font-size="16" font-weight="600">平峰 P95（ms）· 越短越好</text>
+<text x="650" y="406" fill="#162e44" text-anchor="start" font-size="16" font-weight="600">高峰按时率 · 越长越好</text>
+<text x="32" y="446" fill="#326596" text-anchor="start" font-size="16" font-weight="500">固定 10 · 4 s</text>
+<rect x="234" y="434" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="434" width="272.60" height="14" fill="#326596" rx="3"/>
+<rect x="650" y="434" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="434" width="25.01" height="14" fill="#326596" rx="3"/>
+<text x="588" y="446" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">517</text>
+<text x="1088" y="446" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">8.62%  ·  345</text>
+<text x="32" y="482" fill="#326596" text-anchor="start" font-size="16" font-weight="500">固定 50 · 200 ms</text>
+<rect x="234" y="470" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="470" width="149.75" height="14" fill="#326596" rx="3"/>
+<rect x="650" y="470" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="470" width="290.00" height="14" fill="#326596" rx="3"/>
+<text x="588" y="482" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">284</text>
+<text x="1088" y="482" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">100.00%  ·  4000</text>
+<text x="32" y="518" fill="#326596" text-anchor="start" font-size="16" font-weight="500">固定 50 · 50 ms</text>
+<rect x="234" y="506" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="506" width="77.51" height="14" fill="#326596" rx="3"/>
+<rect x="650" y="506" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="506" width="290.00" height="14" fill="#326596" rx="3"/>
+<text x="588" y="518" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">147</text>
+<text x="1088" y="518" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">100.00%  ·  4000</text>
+<text x="32" y="554" fill="#b24b1c" text-anchor="start" font-size="16" font-weight="500">Dual</text>
+<rect x="234" y="542" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="542" width="97.02" height="14" fill="#b24b1c" rx="3"/>
+<rect x="650" y="542" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="542" width="258.90" height="14" fill="#b24b1c" rx="3"/>
+<text x="588" y="554" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">184</text>
+<text x="1088" y="554" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">89.28%  ·  3571</text>
+<text x="32" y="590" fill="#b24b1c" text-anchor="start" font-size="16" font-weight="500">Local-Idle</text>
+<rect x="234" y="578" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="578" width="69.07" height="14" fill="#b24b1c" rx="3"/>
+<rect x="650" y="578" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="578" width="30.59" height="14" fill="#b24b1c" rx="3"/>
+<text x="588" y="590" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">131</text>
+<text x="1088" y="590" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">10.55%  ·  422</text>
+<text x="32" y="626" fill="#007669" text-anchor="start" font-size="16" font-weight="700">Local-Rate</text>
+<rect x="234" y="614" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="234" y="614" width="62.22" height="14" fill="#007669" rx="3"/>
+<rect x="650" y="614" width="290.00" height="14" fill="#e7eef4" rx="3"/>
+<rect x="650" y="614" width="290.00" height="14" fill="#007669" rx="3"/>
+<text x="588" y="626" fill="#162e44" text-anchor="end" font-size="16" font-weight="400">118</text>
+<text x="1088" y="626" fill="#162e44" text-anchor="end" font-size="15" font-weight="400">100.00%  ·  4000</text>
+<line x1="313.09" x2="313.09" y1="421" y2="641" stroke="#496478" stroke-dasharray="3 3"/>
+<text x="32" y="698" fill="#496478" text-anchor="start" font-size="15" font-weight="400">左侧量程为 0–550 ms，虚线为 150 ms。右侧量程为 0–100%，末列列出按时笔数。</text>
+</svg>

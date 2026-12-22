@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+<title>Local-Rate   |   负载升高前后，每块实际装了多少笔？</title>
+<rect x="0" y="0" width="1120.00" height="620" fill="white" rx="3"/>
+<text x="32" y="44" fill="#162e44" text-anchor="start" font-size="25" font-weight="700">Local-Rate   |   负载升高前后，每块实际装了多少笔？</text>
+<text x="32" y="76" fill="#496478" text-anchor="start" font-size="16" font-weight="400">横轴为相对计划升峰时刻的秒数，圆点表示排序节点切出的业务区块。每行采用同一时间和容量刻度。</text>
+<text x="32" y="115" fill="#162e44" text-anchor="start" font-size="18" font-weight="700">同步发送</text>
+<rect x="492.0" y="142" width="558.00" height="130" fill="#edf5fb" rx="3"/>
+<text x="93" y="277.0" fill="#496478" text-anchor="end" font-size="14" font-weight="400">0</text>
+<line x1="120.00" x2="1050.00" y1="272.0" y2="272.0" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="93" y="251.0" fill="#496478" text-anchor="end" font-size="14" font-weight="400">10</text>
+<line x1="120.00" x2="1050.00" y1="246.0" y2="246.0" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="93" y="199.0" fill="#496478" text-anchor="end" font-size="14" font-weight="400">30</text>
+<line x1="120.00" x2="1050.00" y1="194.0" y2="194.0" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="93" y="147.0" fill="#496478" text-anchor="end" font-size="14" font-weight="400">50</text>
+<line x1="120.00" x2="1050.00" y1="142.0" y2="142.0" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="120.0" y="296" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">-2 s</text>
+<text x="306.0" y="296" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">-1 s</text>
+<text x="492.0" y="296" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">0 s</text>
+<text x="678.0" y="296" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">1 s</text>
+<text x="864.0" y="296" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">2 s</text>
+<text x="1050.0" y="296" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">3 s</text>
+<line x1="492.00" x2="492.00" y1="136" y2="272" stroke="#496478" stroke-dasharray="none"/>
+<line x1="526.39" x2="526.39" y1="136" y2="272" stroke="#b24b1c" stroke-dasharray="4 3"/>
+<circle cx="125.92" cy="246.0" r="4" fill="#326596"/>
+<circle cx="217.36" cy="246.0" r="4" fill="#326596"/>
+<circle cx="310.87" cy="246.0" r="4" fill="#326596"/>
+<circle cx="404.21" cy="246.0" r="4" fill="#326596"/>
+<circle cx="496.84" cy="264.2" r="4" fill="#326596"/>
+<circle cx="500.30" cy="253.8" r="4" fill="#326596"/>
+<circle cx="513.02" cy="246.0" r="4" fill="#326596"/>
+<circle cx="516.02" cy="269.4" r="4" fill="#326596"/>
+<circle cx="553.00" cy="142.0" r="4" fill="#007669"/>
+<circle cx="584.98" cy="142.0" r="4" fill="#007669"/>
+<circle cx="621.44" cy="142.0" r="4" fill="#007669"/>
+<circle cx="658.82" cy="144.6" r="4" fill="#007669"/>
+<circle cx="689.73" cy="142.0" r="4" fill="#007669"/>
+<circle cx="727.20" cy="142.0" r="4" fill="#007669"/>
+<circle cx="764.98" cy="142.0" r="4" fill="#007669"/>
+<circle cx="801.63" cy="142.0" r="4" fill="#007669"/>
+<circle cx="839.42" cy="142.0" r="4" fill="#007669"/>
+<circle cx="876.63" cy="142.0" r="4" fill="#007669"/>
+<circle cx="914.19" cy="142.0" r="4" fill="#007669"/>
+<circle cx="953.77" cy="142.0" r="4" fill="#007669"/>
+<circle cx="989.61" cy="142.0" r="4" fill="#007669"/>
+<circle cx="1024.94" cy="142.0" r="4" fill="#007669"/>
+<text x="32" y="345" fill="#162e44" text-anchor="start" font-size="18" font-weight="700">错开发送</text>
+<rect x="492.0" y="372" width="558.00" height="130" fill="#edf5fb" rx="3"/>
+<text x="93" y="507.0" fill="#496478" text-anchor="end" font-size="14" font-weight="400">0</text>
+<line x1="120.00" x2="1050.00" y1="502.0" y2="502.0" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="93" y="481.0" fill="#496478" text-anchor="end" font-size="14" font-weight="400">10</text>
+<line x1="120.00" x2="1050.00" y1="476.0" y2="476.0" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="93" y="429.0" fill="#496478" text-anchor="end" font-size="14" font-weight="400">30</text>
+<line x1="120.00" x2="1050.00" y1="424.0" y2="424.0" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="93" y="377.0" fill="#496478" text-anchor="end" font-size="14" font-weight="400">50</text>
+<line x1="120.00" x2="1050.00" y1="372.0" y2="372.0" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="120.0" y="526" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">-2 s</text>
+<text x="306.0" y="526" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">-1 s</text>
+<text x="492.0" y="526" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">0 s</text>
+<text x="678.0" y="526" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">1 s</text>
+<text x="864.0" y="526" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">2 s</text>
+<text x="1050.0" y="526" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">3 s</text>
+<line x1="492.00" x2="492.00" y1="366" y2="502" stroke="#496478" stroke-dasharray="none"/>
+<line x1="520.03" x2="520.03" y1="366" y2="502" stroke="#b24b1c" stroke-dasharray="4 3"/>
+<circle cx="128.22" cy="499.4" r="4" fill="#326596"/>
+<circle cx="135.52" cy="499.4" r="4" fill="#326596"/>
+<circle cx="147.93" cy="499.4" r="4" fill="#326596"/>
+<circle cx="153.78" cy="499.4" r="4" fill="#326596"/>
+<circle cx="166.00" cy="499.4" r="4" fill="#326596"/>
+<circle cx="172.34" cy="499.4" r="4" fill="#326596"/>
+<circle cx="183.18" cy="499.4" r="4" fill="#326596"/>
+<circle cx="194.71" cy="499.4" r="4" fill="#326596"/>
+<circle cx="199.84" cy="499.4" r="4" fill="#326596"/>
+<circle cx="213.60" cy="499.4" r="4" fill="#326596"/>
+<circle cx="218.62" cy="499.4" r="4" fill="#326596"/>
+<circle cx="228.01" cy="499.4" r="4" fill="#326596"/>
+<circle cx="237.05" cy="499.4" r="4" fill="#326596"/>
+<circle cx="249.05" cy="499.4" r="4" fill="#326596"/>
+<circle cx="265.64" cy="496.8" r="4" fill="#326596"/>
+<circle cx="277.59" cy="499.4" r="4" fill="#326596"/>
+<circle cx="283.72" cy="499.4" r="4" fill="#326596"/>
+<circle cx="302.27" cy="496.8" r="4" fill="#326596"/>
+<circle cx="317.38" cy="499.4" r="4" fill="#326596"/>
+<circle cx="320.72" cy="499.4" r="4" fill="#326596"/>
+<circle cx="331.52" cy="499.4" r="4" fill="#326596"/>
+<circle cx="338.57" cy="499.4" r="4" fill="#326596"/>
+<circle cx="351.42" cy="499.4" r="4" fill="#326596"/>
+<circle cx="358.36" cy="499.4" r="4" fill="#326596"/>
+<circle cx="372.91" cy="499.4" r="4" fill="#326596"/>
+<circle cx="378.40" cy="499.4" r="4" fill="#326596"/>
+<circle cx="385.38" cy="499.4" r="4" fill="#326596"/>
+<circle cx="397.76" cy="499.4" r="4" fill="#326596"/>
+<circle cx="404.36" cy="499.4" r="4" fill="#326596"/>
+<circle cx="417.38" cy="499.4" r="4" fill="#326596"/>
+<circle cx="423.23" cy="499.4" r="4" fill="#326596"/>
+<circle cx="434.67" cy="499.4" r="4" fill="#326596"/>
+<circle cx="445.90" cy="499.4" r="4" fill="#326596"/>
+<circle cx="451.95" cy="499.4" r="4" fill="#326596"/>
+<circle cx="464.50" cy="499.4" r="4" fill="#326596"/>
+<circle cx="470.21" cy="499.4" r="4" fill="#326596"/>
+<circle cx="482.49" cy="499.4" r="4" fill="#326596"/>
+<circle cx="489.29" cy="499.4" r="4" fill="#326596"/>
+<circle cx="502.65" cy="476.0" r="4" fill="#326596"/>
+<circle cx="510.96" cy="478.6" r="4" fill="#326596"/>
+<circle cx="546.67" cy="372.0" r="4" fill="#007669"/>
+<circle cx="584.01" cy="377.2" r="4" fill="#007669"/>
+<circle cx="619.37" cy="372.0" r="4" fill="#007669"/>
+<circle cx="656.85" cy="374.6" r="4" fill="#007669"/>
+<circle cx="692.48" cy="372.0" r="4" fill="#007669"/>
+<circle cx="729.13" cy="372.0" r="4" fill="#007669"/>
+<circle cx="767.67" cy="372.0" r="4" fill="#007669"/>
+<circle cx="804.26" cy="372.0" r="4" fill="#007669"/>
+<circle cx="841.23" cy="372.0" r="4" fill="#007669"/>
+<circle cx="878.67" cy="372.0" r="4" fill="#007669"/>
+<circle cx="915.97" cy="379.8" r="4" fill="#007669"/>
+<circle cx="950.48" cy="372.0" r="4" fill="#007669"/>
+<circle cx="987.85" cy="374.6" r="4" fill="#007669"/>
+<circle cx="1024.82" cy="372.0" r="4" fill="#007669"/>
+<rect x="32" y="575" width="14.00" height="14" fill="#326596" rx="3"/>
+<text x="55" y="588" fill="#162e44" text-anchor="start" font-size="15" font-weight="400">低档切块</text>
+<rect x="204" y="575" width="14.00" height="14" fill="#007669" rx="3"/>
+<text x="227" y="588" fill="#162e44" text-anchor="start" font-size="15" font-weight="400">高档切块</text>
+<rect x="383" y="575" width="14.00" height="14" fill="#b24b1c" rx="3"/>
+<text x="406" y="588" fill="#162e44" text-anchor="start" font-size="15" font-weight="400">虚线为本地模式切换</text>
+<text x="1084" y="588" fill="#496478" text-anchor="end" font-size="15" font-weight="400">浅色背景为 250 TPS，之前为 20 TPS</text>
+</svg>

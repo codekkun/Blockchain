@@ -1,5 +1,7 @@
 # FedChain · 模型版本登记的区块容量实验
 
+**本分支的 Local-Rate 实验**　[20 轮结果和后续计划](docs/FedChain实验结果与后续计划.md) · [审计数据与复现命令](docs/results/local-rate-01/README.md) · [实验前方案](docs/plans/local-rate-01.md)。本分支在排序节点内部调整切块时机。下文的课程报告和演示记录较早的外部控制器实验。
+
 设想 100 家机构各自训练模型，训练结束后把模型编号和存放地址登记到一条共享账本上。区块链会把多笔登记打包成块。高峰时每块装得太少容易积压，平峰时等太久又会拖慢确认。同一机构连续提交两个版本，两笔交易都进了区块，也可能只有一笔更新了状态。
 
 这个项目使用真实 Hyperledger Fabric 网络和合成的模型信息。我们从 [FedChain 组内同步训练](https://www.vldb.org/pvldb/vol17/p966-hu.pdf#page=5)和[图 7 的区块打包实验](https://www.vldb.org/pvldb/vol17/p966-hu.pdf#page=11)出发，研究训练节点集中登记时是否值得动态调整。
