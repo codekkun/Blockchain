@@ -32,6 +32,14 @@ jobs:
           bash -n experiments/network.sh
           bash -n experiments/linux.sh
           python -m unittest discover -s tests
+          python experiments/compare_study.py --check
+          python experiments/replay_study.py
+          python experiments/drain.py check
+          python experiments/clock_check.py
+          python experiments/clock_check.py docs/results/drain-01
+          python experiments/plot_study.py --check
+          python experiments/build_demo.py --check
+          node --check demo/app.js
       - name: Check the Caliper workload
         run: |
           npm --prefix .deps/caliper ci --ignore-scripts --no-fund --no-audit

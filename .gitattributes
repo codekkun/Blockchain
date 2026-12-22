@@ -1,2 +1,6 @@
 *.sh text eol=lf
 **/builder/bin/* text eol=lf
+demo/data.js text eol=lf -diff linguist-generated=true
+docs/results/**/*.csv text eol=lf
+docs/results/**/*.svg text eol=lf
+docs/results/**/*.json text eol=lf

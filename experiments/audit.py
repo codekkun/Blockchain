@@ -224,6 +224,17 @@ def resources(out, begin, stop):
     return result
 
 
+def check_totals(totals, successful, failed):
+    """Check the round and benchmark rows separately against the client log."""
+    require(totals, "Missing Caliper totals")
+    for i, row in enumerate(totals, 1):
+        require(len(row) >= 9, "Truncated Caliper totals")
+        pair = int(row[2]), int(row[3])
+        require(pair == (successful, failed),
+                f"Caliper totals disagree (row {i}, success/failed): "
+                f"Caliper {pair[0]}/{pair[1]}, clients {successful}/{failed}")
+
+
 def audit(out):
     trial = read(out / "trial.json")
     origin = read(out / "origin")
@@ -265,9 +276,8 @@ def audit(out):
         require(all(r.get("commit", r["sent"]) >= r["sent"] for r in clients),
                 "Commit observation preceded client submission")
     successful = sum(r["status"] == "success" for r in clients)
-    require(totals, "Missing Caliper totals")
+    check_totals(totals, successful, len(clients)-successful)
     result = totals[0]
-    require((successful, len(clients)-successful) == (int(result[2]), int(result[3])), "Caliper totals disagree")
     require(sum(counts.values()) == expected, "Conservation of requests failed")
     window = [r for r in clients if begin <= r["sent"] < stop]
     commits = [r for r in txs.values() if begin <= r["commit"] < stop]

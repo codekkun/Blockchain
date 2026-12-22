@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 510" width="1120" height="510" role="img" aria-labelledby="heading info">
+<title id="heading">同步短峰第 1 次重复的区块容量与未按时生效笔数</title><desc id="info">浅蓝底色为计划高峰。下图按发送秒统计逾期生效、版本冲突及未进块的合计笔数。</desc>
+<style>text{font-family:Segoe UI,Arial,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24.00" y="41.00" font-size="29" fill="#14294b" font-weight="700" text-anchor="start">同步短峰第 1 次重复的区块容量与未按时生效笔数</text>
+<text x="24.00" y="76.00" font-size="20" fill="#4e6581" font-weight="400" text-anchor="start">浅蓝底色为计划高峰。下图按发送秒统计逾期生效、版本冲突及未进块的合计笔数。</text>
+<rect x="198.00" y="137.00" width="110.00" height="120.00" fill="#eaf1fc"/>
+<rect x="198.00" y="334.00" width="110.00" height="120.00" fill="#eaf1fc"/>
+<rect x="473.00" y="137.00" width="110.00" height="120.00" fill="#eaf1fc"/>
+<rect x="473.00" y="334.00" width="110.00" height="120.00" fill="#eaf1fc"/>
+<rect x="803.00" y="137.00" width="110.00" height="120.00" fill="#eaf1fc"/>
+<rect x="803.00" y="334.00" width="110.00" height="120.00" fill="#eaf1fc"/>
+<text x="24.00" y="117.00" font-size="20" fill="#14294b" font-weight="700" text-anchor="start">每块笔数上限</text>
+<text x="73.00" y="240.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="end">10</text>
+<polyline points="88.00,233.00 1078.00,233.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="73.00" y="192.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="end">30</text>
+<polyline points="88.00,185.00 1078.00,185.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="73.00" y="144.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="end">50</text>
+<polyline points="88.00,137.00 1078.00,137.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="24.00" y="314.00" font-size="20" fill="#14294b" font-weight="700" text-anchor="start">未按时生效（笔）</text>
+<text x="73.00" y="461.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="end">0</text>
+<polyline points="88.00,454.00 1078.00,454.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="73.00" y="401.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="end">60</text>
+<polyline points="88.00,394.00 1078.00,394.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="73.00" y="341.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="end">120</text>
+<polyline points="88.00,334.00 1078.00,334.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<polyline points="740.00,110.00 791.00,110.00" stroke="#214fc3" stroke-width="4" fill="none"/>
+<text x="801.00" y="117.00" font-size="20" fill="#214fc3" font-weight="700" text-anchor="start">Grace-30</text>
+<polyline points="88.00,233.00 219.63,233.00 219.63,137.00 342.03,137.00 342.03,185.00 520.41,185.00 520.41,137.00 615.66,137.00 615.66,185.00 922.28,185.00 922.28,137.00 978.45,137.00 978.45,185.00 1078.00,185.00" stroke="#214fc3" stroke-width="4" fill="none"/>
+<rect x="209.00" y="344.00" width="5.00" height="110.00" fill="#214fc3"/>
+<rect x="220.00" y="444.00" width="5.00" height="10.00" fill="#214fc3"/>
+<rect x="1067.00" y="444.00" width="5.00" height="10.00" fill="#214fc3"/>
+<polyline points="950.00,110.00 1001.00,110.00" stroke="#ad451d" stroke-width="4" fill="none" stroke-dasharray="9 5"/>
+<text x="1011.00" y="117.00" font-size="20" fill="#ad451d" font-weight="700" text-anchor="start">V1</text>
+<polyline points="88.00,233.00 218.92,233.00 218.92,137.00 341.41,137.00 341.41,233.00 490.97,233.00 490.97,137.00 614.31,137.00 614.31,233.00 825.54,233.00 825.54,137.00 949.29,137.00 949.29,233.00 1078.00,233.00" stroke="#ad451d" stroke-width="4" fill="none" stroke-dasharray="9 5"/>
+<rect x="214.00" y="344.00" width="5.00" height="110.00" fill="#ad451d"/>
+<rect x="489.00" y="356.00" width="5.00" height="98.00" fill="#ad451d"/>
+<rect x="819.00" y="344.00" width="5.00" height="110.00" fill="#ad451d"/>
+<rect x="830.00" y="417.00" width="5.00" height="37.00" fill="#ad451d"/>
+<text x="88.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">0 s</text>
+<text x="198.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">10 s</text>
+<text x="308.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">20 s</text>
+<text x="418.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">30 s</text>
+<text x="528.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">40 s</text>
+<text x="638.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">50 s</text>
+<text x="748.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">60 s</text>
+<text x="858.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">70 s</text>
+<text x="968.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">80 s</text>
+<text x="1078.00" y="484.00" font-size="17" fill="#4e6581" font-weight="400" text-anchor="middle">90 s</text>
+</svg>

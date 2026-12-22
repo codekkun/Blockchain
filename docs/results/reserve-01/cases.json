@@ -1,0 +1,1706 @@
+[
+  {
+    "scenario": "plateau",
+    "policy": "V1",
+    "rep": "1",
+    "batch": "reserve-01-plateau-r1",
+    "label": "02-plateau-V1",
+    "org": "org6",
+    "transactions": [
+      {
+        "txid": "bfeb155e5c6bb1832d4008d66eea1b9aa2201b9f1a5742066a62af595e0de072",
+        "sentMs": 15200,
+        "commitMs": 15418,
+        "code": 0,
+        "read": [
+          544,
+          4
+        ],
+        "before": [
+          544,
+          4
+        ],
+        "position": [
+          554,
+          5
+        ],
+        "after": [
+          554,
+          5
+        ]
+      },
+      {
+        "txid": "3e11449f9ba9139bd0f8fcde1e18ec44243d30f097d0923d587c0faa05ec1931",
+        "sentMs": 15601,
+        "commitMs": 16097,
+        "code": 0,
+        "read": [
+          554,
+          5
+        ],
+        "before": [
+          554,
+          5
+        ],
+        "position": [
+          565,
+          8
+        ],
+        "after": [
+          565,
+          8
+        ]
+      },
+      {
+        "txid": "4aa0ca03a9b652a2404fa6c3c75f7e08bdcae0fda96b3058706ba883a5979a38",
+        "sentMs": 16001,
+        "commitMs": 16607,
+        "code": 11,
+        "read": [
+          554,
+          5
+        ],
+        "before": [
+          565,
+          8
+        ],
+        "position": [
+          574,
+          0
+        ],
+        "after": [
+          565,
+          8
+        ]
+      },
+      {
+        "txid": "8454d71bc7666ff3a78f7e4238a9042266488bc6e81ec5c9946276302604a245",
+        "sentMs": 16401,
+        "commitMs": 16973,
+        "code": 0,
+        "read": [
+          565,
+          8
+        ],
+        "before": [
+          565,
+          8
+        ],
+        "position": [
+          582,
+          24
+        ],
+        "after": [
+          582,
+          24
+        ]
+      },
+      {
+        "txid": "7c0d5e4706ee7763de75522ebf4ca6a7751e4e53e45065a57ca41f824c35778e",
+        "sentMs": 16801,
+        "commitMs": 17087,
+        "code": 11,
+        "read": [
+          565,
+          8
+        ],
+        "before": [
+          582,
+          24
+        ],
+        "position": [
+          584,
+          21
+        ],
+        "after": [
+          582,
+          24
+        ]
+      },
+      {
+        "txid": "bb5d6521524d099bb2966a8a1f1c848de3459a6814d2cdfedd6af8b6c8e9d1fa",
+        "sentMs": 17201,
+        "commitMs": 17418,
+        "code": 0,
+        "read": [
+          582,
+          24
+        ],
+        "before": [
+          582,
+          24
+        ],
+        "position": [
+          586,
+          20
+        ],
+        "after": [
+          586,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "plateau",
+    "policy": "Grace-30",
+    "rep": "1",
+    "batch": "reserve-01-plateau-r1",
+    "label": "05-plateau-Grace-30",
+    "org": "org72",
+    "transactions": [
+      {
+        "txid": "5c89da906d6080455a25ad827b223c2487a8ca41712c7eaf216b02325c41c372",
+        "sentMs": 15441,
+        "commitMs": 15763,
+        "code": 0,
+        "read": [
+          2316,
+          7
+        ],
+        "before": [
+          2316,
+          7
+        ],
+        "position": [
+          2326,
+          3
+        ],
+        "after": [
+          2326,
+          3
+        ]
+      },
+      {
+        "txid": "0d7db3fde80b1f8d86345ca590e963f879b8a3edd27bcb38380ec8be10bc7137",
+        "sentMs": 15841,
+        "commitMs": 16341,
+        "code": 0,
+        "read": [
+          2326,
+          3
+        ],
+        "before": [
+          2326,
+          3
+        ],
+        "position": [
+          2336,
+          8
+        ],
+        "after": [
+          2336,
+          8
+        ]
+      },
+      {
+        "txid": "fce659d0d9b397138f01f053730cb6b958a85d8dd4c1de2a27bf09caee5a0a27",
+        "sentMs": 16241,
+        "commitMs": 16737,
+        "code": 11,
+        "read": [
+          2326,
+          3
+        ],
+        "before": [
+          2336,
+          8
+        ],
+        "position": [
+          2343,
+          7
+        ],
+        "after": [
+          2336,
+          8
+        ]
+      },
+      {
+        "txid": "d2918e6d5e003f262942e1435bcacb417fc1c6a1b3e587c8773a5336ca4e1026",
+        "sentMs": 16640,
+        "commitMs": 17090,
+        "code": 0,
+        "read": [
+          2336,
+          8
+        ],
+        "before": [
+          2336,
+          8
+        ],
+        "position": [
+          2349,
+          21
+        ],
+        "after": [
+          2349,
+          21
+        ]
+      },
+      {
+        "txid": "6974ab2942fe328848871bf23491e892dce327ca41313aa72efc11a8d80f77f8",
+        "sentMs": 17041,
+        "commitMs": 17324,
+        "code": 0,
+        "read": [
+          2349,
+          21
+        ],
+        "before": [
+          2349,
+          21
+        ],
+        "position": [
+          2351,
+          11
+        ],
+        "after": [
+          2351,
+          11
+        ]
+      },
+      {
+        "txid": "874a091abb1572ea8ad8bdf8922baf6d4a24ed4fe095f632939bd04ceda14a32",
+        "sentMs": 17440,
+        "commitMs": 17715,
+        "code": 0,
+        "read": [
+          2351,
+          11
+        ],
+        "before": [
+          2351,
+          11
+        ],
+        "position": [
+          2353,
+          8
+        ],
+        "after": [
+          2353,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "plateau",
+    "policy": "Feedback",
+    "rep": "1",
+    "batch": "reserve-01-plateau-r1",
+    "label": "06-plateau-Feedback",
+    "org": "org85",
+    "transactions": [
+      {
+        "txid": "3082e8aa65299d5bd04d9642e6b88f9333c3b852da7664c78c2849fecfa3755d",
+        "sentMs": 15560,
+        "commitMs": 15888,
+        "code": 0,
+        "read": [
+          3009,
+          0
+        ],
+        "before": [
+          3009,
+          0
+        ],
+        "position": [
+          3020,
+          3
+        ],
+        "after": [
+          3020,
+          3
+        ]
+      },
+      {
+        "txid": "f35e7ff713ccb4c5268053e62c558e2a24fd6e7fcc3cace3db0774e34d1cd174",
+        "sentMs": 15961,
+        "commitMs": 16423,
+        "code": 0,
+        "read": [
+          3020,
+          3
+        ],
+        "before": [
+          3020,
+          3
+        ],
+        "position": [
+          3030,
+          8
+        ],
+        "after": [
+          3030,
+          8
+        ]
+      },
+      {
+        "txid": "3274b5ea2ddf7d9e4b5678ef674c1019fa626a87de08e828526c97fcf6d1023e",
+        "sentMs": 16360,
+        "commitMs": 16866,
+        "code": 11,
+        "read": [
+          3020,
+          3
+        ],
+        "before": [
+          3030,
+          8
+        ],
+        "position": [
+          3038,
+          10
+        ],
+        "after": [
+          3030,
+          8
+        ]
+      },
+      {
+        "txid": "834717e9a3a4339bf769e80e0db7b6897bd0479946586fc13788e261f4613df3",
+        "sentMs": 16760,
+        "commitMs": 17181,
+        "code": 0,
+        "read": [
+          3030,
+          8
+        ],
+        "before": [
+          3030,
+          8
+        ],
+        "position": [
+          3043,
+          16
+        ],
+        "after": [
+          3043,
+          16
+        ]
+      },
+      {
+        "txid": "e95ae14c50e5c7cbb22adb74f126dc2948caf10c3fcf98b1d48a19bbf09bdb86",
+        "sentMs": 17161,
+        "commitMs": 17476,
+        "code": 0,
+        "read": [
+          3043,
+          16
+        ],
+        "before": [
+          3043,
+          16
+        ],
+        "position": [
+          3048,
+          11
+        ],
+        "after": [
+          3048,
+          11
+        ]
+      },
+      {
+        "txid": "835e47dfacd5576cd0dfaa36de679e572765250cf2c1f33d95730718e478c425",
+        "sentMs": 17561,
+        "commitMs": 17767,
+        "code": 0,
+        "read": [
+          3048,
+          11
+        ],
+        "before": [
+          3048,
+          11
+        ],
+        "position": [
+          3053,
+          13
+        ],
+        "after": [
+          3053,
+          13
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "waves",
+    "policy": "Fixed-50",
+    "rep": "1",
+    "batch": "reserve-01-waves-r1",
+    "label": "01-waves-Fixed-50",
+    "org": "org61",
+    "transactions": [
+      {
+        "txid": "4ab43db08a7aac0fe62a993ef6dbe1e07474b2d36b029314434ced3d90236364",
+        "sentMs": 67400,
+        "commitMs": 67672,
+        "code": 0,
+        "read": [
+          228,
+          5
+        ],
+        "before": [
+          228,
+          5
+        ],
+        "position": [
+          230,
+          0
+        ],
+        "after": [
+          230,
+          0
+        ]
+      },
+      {
+        "txid": "7071899b5d1ac510acbd1ced457d147b45cf53918b7450a9d5eee14f3c078c81",
+        "sentMs": 67801,
+        "commitMs": 68264,
+        "code": 0,
+        "read": [
+          230,
+          0
+        ],
+        "before": [
+          230,
+          0
+        ],
+        "position": [
+          232,
+          3
+        ],
+        "after": [
+          232,
+          3
+        ]
+      },
+      {
+        "txid": "ae0e9facf1bc4e810c6455611a1d7b2236fe6beb492f424ea2f5f3b58e2f1dee",
+        "sentMs": 68201,
+        "commitMs": 68493,
+        "code": 11,
+        "read": [
+          230,
+          0
+        ],
+        "before": [
+          232,
+          3
+        ],
+        "position": [
+          234,
+          0
+        ],
+        "after": [
+          232,
+          3
+        ]
+      },
+      {
+        "txid": "e30e88bffaeb090c95f5103cd1e4a60229934c99cdfc1252ea1917be52c4353b",
+        "sentMs": 68601,
+        "commitMs": 68882,
+        "code": 0,
+        "read": [
+          232,
+          3
+        ],
+        "before": [
+          232,
+          3
+        ],
+        "position": [
+          236,
+          1
+        ],
+        "after": [
+          236,
+          1
+        ]
+      },
+      {
+        "txid": "5c97f1c056f30a5454f259cdc49147a71a13dd588565ffd8e129e99c2149aa05",
+        "sentMs": 69000,
+        "commitMs": 69292,
+        "code": 0,
+        "read": [
+          236,
+          1
+        ],
+        "before": [
+          236,
+          1
+        ],
+        "position": [
+          238,
+          3
+        ],
+        "after": [
+          238,
+          3
+        ]
+      },
+      {
+        "txid": "3dd8f5fe18660c559cf52acbc5b342cec4243c83525c22107930679ad4c121de",
+        "sentMs": 69402,
+        "commitMs": 69672,
+        "code": 0,
+        "read": [
+          238,
+          3
+        ],
+        "before": [
+          238,
+          3
+        ],
+        "position": [
+          240,
+          8
+        ],
+        "after": [
+          240,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "waves",
+    "policy": "V1",
+    "rep": "1",
+    "batch": "reserve-01-waves-r1",
+    "label": "02-waves-V1",
+    "org": "org21",
+    "transactions": [
+      {
+        "txid": "4de4c5051425c62c039315369ea85104d004fb24a8b2236fd512ab67278c8b19",
+        "sentMs": 10400,
+        "commitMs": 10706,
+        "code": 0,
+        "read": [
+          499,
+          3
+        ],
+        "before": [
+          499,
+          3
+        ],
+        "position": [
+          509,
+          5
+        ],
+        "after": [
+          509,
+          5
+        ]
+      },
+      {
+        "txid": "6558265b2711bb8158df0c668214c67bc1b1cafb25c9a930eac4897a14ff857c",
+        "sentMs": 10801,
+        "commitMs": 11278,
+        "code": 0,
+        "read": [
+          509,
+          5
+        ],
+        "before": [
+          509,
+          5
+        ],
+        "position": [
+          519,
+          4
+        ],
+        "after": [
+          519,
+          4
+        ]
+      },
+      {
+        "txid": "845552f4fa4a8e26d52c4f80bcb2caba40a49382cd9bb6fe4e5a6277b62c33dc",
+        "sentMs": 11200,
+        "commitMs": 11781,
+        "code": 11,
+        "read": [
+          509,
+          5
+        ],
+        "before": [
+          519,
+          4
+        ],
+        "position": [
+          528,
+          0
+        ],
+        "after": [
+          519,
+          4
+        ]
+      },
+      {
+        "txid": "add2503c1cd59654b615a6c6ffd789b95d57ab96bbf902b1f925f384a19ded17",
+        "sentMs": 11600,
+        "commitMs": 12029,
+        "code": 0,
+        "read": [
+          519,
+          4
+        ],
+        "before": [
+          519,
+          4
+        ],
+        "position": [
+          532,
+          34
+        ],
+        "after": [
+          532,
+          34
+        ]
+      },
+      {
+        "txid": "89107181844e322da543a6b8c881f722e1f0e08000b7503abf147ca2890ed7d2",
+        "sentMs": 12003,
+        "commitMs": 12193,
+        "code": 0,
+        "read": [
+          532,
+          34
+        ],
+        "before": [
+          532,
+          34
+        ],
+        "position": [
+          534,
+          28
+        ],
+        "after": [
+          534,
+          28
+        ]
+      },
+      {
+        "txid": "71fca449542a0f5c231d5dc8ed7a48c1a5ba02ee92c5c1d1d0ab30d6ef48d8a8",
+        "sentMs": 12405,
+        "commitMs": 12592,
+        "code": 0,
+        "read": [
+          534,
+          28
+        ],
+        "before": [
+          534,
+          28
+        ],
+        "position": [
+          536,
+          29
+        ],
+        "after": [
+          536,
+          29
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "waves",
+    "policy": "Grace-30",
+    "rep": "1",
+    "batch": "reserve-01-waves-r1",
+    "label": "05-waves-Grace-30",
+    "org": "org81",
+    "transactions": [
+      {
+        "txid": "62c548959604dd4cfaa49f8279576423e3515d7be14f7cd3fa421639ac93b744",
+        "sentMs": 10400,
+        "commitMs": 10718,
+        "code": 0,
+        "read": [
+          2265,
+          1
+        ],
+        "before": [
+          2265,
+          1
+        ],
+        "position": [
+          2275,
+          3
+        ],
+        "after": [
+          2275,
+          3
+        ]
+      },
+      {
+        "txid": "daebd104e9ca03a08af111b044aeb499b8ad985a08f98e9a185989650c7771ca",
+        "sentMs": 10801,
+        "commitMs": 11289,
+        "code": 0,
+        "read": [
+          2275,
+          3
+        ],
+        "before": [
+          2275,
+          3
+        ],
+        "position": [
+          2285,
+          9
+        ],
+        "after": [
+          2285,
+          9
+        ]
+      },
+      {
+        "txid": "47706691b88e825cfed794c6aaa43a8747aec23da20f32ceaeccbb0778a05226",
+        "sentMs": 11201,
+        "commitMs": 11798,
+        "code": 11,
+        "read": [
+          2275,
+          3
+        ],
+        "before": [
+          2285,
+          9
+        ],
+        "position": [
+          2294,
+          0
+        ],
+        "after": [
+          2285,
+          9
+        ]
+      },
+      {
+        "txid": "2e983ad2ada93cf3dc849bc52bb2373bd0ffe59f2446b254cb94ca2c08f5d36e",
+        "sentMs": 11601,
+        "commitMs": 12077,
+        "code": 0,
+        "read": [
+          2285,
+          9
+        ],
+        "before": [
+          2285,
+          9
+        ],
+        "position": [
+          2299,
+          26
+        ],
+        "after": [
+          2299,
+          26
+        ]
+      },
+      {
+        "txid": "c636925fd5cfef0509040d770e7daaae0af1d9f1f12ec18629aa557e75ab8d53",
+        "sentMs": 12400,
+        "commitMs": 12641,
+        "code": 0,
+        "read": [
+          2299,
+          26
+        ],
+        "before": [
+          2299,
+          26
+        ],
+        "position": [
+          2303,
+          17
+        ],
+        "after": [
+          2303,
+          17
+        ]
+      },
+      {
+        "txid": "b6b1c23c08a91935bab37c0e4b9e5e833356707a096345ade9abf630ca346d4c",
+        "sentMs": 12801,
+        "commitMs": 13039,
+        "code": 0,
+        "read": [
+          2303,
+          17
+        ],
+        "before": [
+          2303,
+          17
+        ],
+        "position": [
+          2305,
+          18
+        ],
+        "after": [
+          2305,
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "waves",
+    "policy": "Feedback",
+    "rep": "1",
+    "batch": "reserve-01-waves-r1",
+    "label": "06-waves-Feedback",
+    "org": "org12",
+    "transactions": [
+      {
+        "txid": "e1e9c5006bb5c91a1aab04748f6e52294cc19729960a2b3eea1969001e4f70be",
+        "sentMs": 10440,
+        "commitMs": 10716,
+        "code": 0,
+        "read": [
+          2850,
+          2
+        ],
+        "before": [
+          2850,
+          2
+        ],
+        "position": [
+          2860,
+          5
+        ],
+        "after": [
+          2860,
+          5
+        ]
+      },
+      {
+        "txid": "7bd21867bb93db0659d40ddc9791e814a239b880da3317faa3233c6e057cb2db",
+        "sentMs": 10843,
+        "commitMs": 11371,
+        "code": 0,
+        "read": [
+          2860,
+          5
+        ],
+        "before": [
+          2860,
+          5
+        ],
+        "position": [
+          2871,
+          2
+        ],
+        "after": [
+          2871,
+          2
+        ]
+      },
+      {
+        "txid": "655f330a4f569761074b8351ba1b396c207ea95a10b8bf8ad34ca9ec41e56d7d",
+        "sentMs": 11240,
+        "commitMs": 11765,
+        "code": 11,
+        "read": [
+          2860,
+          5
+        ],
+        "before": [
+          2871,
+          2
+        ],
+        "position": [
+          2878,
+          9
+        ],
+        "after": [
+          2871,
+          2
+        ]
+      },
+      {
+        "txid": "eae1c3ae8e7af6ca00f3e588dfa7c5223b19c9f6fd1246055a05b41f50fcf15d",
+        "sentMs": 11643,
+        "commitMs": 12317,
+        "code": 0,
+        "read": [
+          2871,
+          2
+        ],
+        "before": [
+          2871,
+          2
+        ],
+        "position": [
+          2887,
+          8
+        ],
+        "after": [
+          2887,
+          8
+        ]
+      },
+      {
+        "txid": "f00e52a534365a0c08d4836bea105dd92dd3ac98270737c9fe5de9c5131dc51e",
+        "sentMs": 12040,
+        "commitMs": 12603,
+        "code": 11,
+        "read": [
+          2871,
+          2
+        ],
+        "before": [
+          2887,
+          8
+        ],
+        "position": [
+          2892,
+          4
+        ],
+        "after": [
+          2887,
+          8
+        ]
+      },
+      {
+        "txid": "82824ba57e9b54719493d69ee75e050a711894b2bf40b579244e553aae904f75",
+        "sentMs": 12441,
+        "commitMs": 12873,
+        "code": 0,
+        "read": [
+          2887,
+          8
+        ],
+        "before": [
+          2887,
+          8
+        ],
+        "position": [
+          2897,
+          9
+        ],
+        "after": [
+          2897,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "stagger",
+    "policy": "V1",
+    "rep": "1",
+    "batch": "reserve-01-stagger-r1",
+    "label": "02-stagger-V1",
+    "org": "org65",
+    "transactions": [
+      {
+        "txid": "3be1e90447881cdbd663d26f8002b5ab6fd0f1eb15e47fa9300e2baba0322510",
+        "sentMs": 10585,
+        "commitMs": 10882,
+        "code": 0,
+        "read": [
+          503,
+          2
+        ],
+        "before": [
+          503,
+          2
+        ],
+        "position": [
+          513,
+          5
+        ],
+        "after": [
+          513,
+          5
+        ]
+      },
+      {
+        "txid": "ffe67f69143b2f98884fe752c01e07088fec19a7fdd584d34fd87c5c32f5fd93",
+        "sentMs": 10985,
+        "commitMs": 11445,
+        "code": 0,
+        "read": [
+          513,
+          5
+        ],
+        "before": [
+          513,
+          5
+        ],
+        "position": [
+          524,
+          7
+        ],
+        "after": [
+          524,
+          7
+        ]
+      },
+      {
+        "txid": "7c9cac81cb90bb99cd99487a6538ae34fb5c9ea256151f3e6c5c1b4c7cb826ca",
+        "sentMs": 11385,
+        "commitMs": 11811,
+        "code": 11,
+        "read": [
+          513,
+          5
+        ],
+        "before": [
+          524,
+          7
+        ],
+        "position": [
+          531,
+          27
+        ],
+        "after": [
+          524,
+          7
+        ]
+      },
+      {
+        "txid": "b4e45593d58ddb08947cbee8a868cee9fa29065656f61ba6830d1b2ef727e9a6",
+        "sentMs": 11785,
+        "commitMs": 11964,
+        "code": 0,
+        "read": [
+          524,
+          7
+        ],
+        "before": [
+          524,
+          7
+        ],
+        "position": [
+          533,
+          36
+        ],
+        "after": [
+          533,
+          36
+        ]
+      },
+      {
+        "txid": "1c4c58fe77bb9cbb8457b8f488c7590caa2953a43938fa2bfb23d348b2150179",
+        "sentMs": 12184,
+        "commitMs": 12333,
+        "code": 0,
+        "read": [
+          533,
+          36
+        ],
+        "before": [
+          533,
+          36
+        ],
+        "position": [
+          535,
+          32
+        ],
+        "after": [
+          535,
+          32
+        ]
+      },
+      {
+        "txid": "5059b1d44d5bafed102a0e94f08db0e88ebf6b8f59e3d102f30d364e87f76ddf",
+        "sentMs": 12584,
+        "commitMs": 12739,
+        "code": 0,
+        "read": [
+          535,
+          32
+        ],
+        "before": [
+          535,
+          32
+        ],
+        "position": [
+          537,
+          32
+        ],
+        "after": [
+          537,
+          32
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "stagger",
+    "policy": "Grace-30",
+    "rep": "1",
+    "batch": "reserve-01-stagger-r1",
+    "label": "05-stagger-Grace-30",
+    "org": "org6",
+    "transactions": [
+      {
+        "txid": "b516cf656da2083afce87f2d69947d2de8009421a1466ba213f1a7b98fbf6c9d",
+        "sentMs": 10600,
+        "commitMs": 10966,
+        "code": 0,
+        "read": [
+          2350,
+          8
+        ],
+        "before": [
+          2350,
+          8
+        ],
+        "position": [
+          2361,
+          2
+        ],
+        "after": [
+          2361,
+          2
+        ]
+      },
+      {
+        "txid": "a8bf10e906e23495f40a1b82d361f89d1ffc00a531cf0e3187615d2a28ff484d",
+        "sentMs": 11000,
+        "commitMs": 11484,
+        "code": 0,
+        "read": [
+          2361,
+          2
+        ],
+        "before": [
+          2361,
+          2
+        ],
+        "position": [
+          2371,
+          0
+        ],
+        "after": [
+          2371,
+          0
+        ]
+      },
+      {
+        "txid": "e582fea3ec9243e06087fba0e155c8330002703d95aa2fb4efebf70cce8f0d83",
+        "sentMs": 11400,
+        "commitMs": 11813,
+        "code": 11,
+        "read": [
+          2361,
+          2
+        ],
+        "before": [
+          2371,
+          0
+        ],
+        "position": [
+          2377,
+          46
+        ],
+        "after": [
+          2371,
+          0
+        ]
+      },
+      {
+        "txid": "4dc2a57088aac125a930e3a1c9e3b2f92ef657c4291f1a9c5f2189c8b284de72",
+        "sentMs": 11800,
+        "commitMs": 11961,
+        "code": 0,
+        "read": [
+          2371,
+          0
+        ],
+        "before": [
+          2371,
+          0
+        ],
+        "position": [
+          2379,
+          32
+        ],
+        "after": [
+          2379,
+          32
+        ]
+      },
+      {
+        "txid": "67fac45b6fd088c3dc64ab18254dcec615d862551b329b9d250bcc6e6539a940",
+        "sentMs": 12200,
+        "commitMs": 12325,
+        "code": 0,
+        "read": [
+          2379,
+          32
+        ],
+        "before": [
+          2379,
+          32
+        ],
+        "position": [
+          2381,
+          38
+        ],
+        "after": [
+          2381,
+          38
+        ]
+      },
+      {
+        "txid": "99d834d1c4c894cdc7aad8f08f1f37ef5a6b9cb3dda81dd5894913a9a2c77515",
+        "sentMs": 12600,
+        "commitMs": 12724,
+        "code": 0,
+        "read": [
+          2381,
+          38
+        ],
+        "before": [
+          2381,
+          38
+        ],
+        "position": [
+          2383,
+          38
+        ],
+        "after": [
+          2383,
+          38
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "stagger",
+    "policy": "Feedback",
+    "rep": "1",
+    "batch": "reserve-01-stagger-r1",
+    "label": "06-stagger-Feedback",
+    "org": "org7",
+    "transactions": [
+      {
+        "txid": "b4fb4ff5dc0409717b116001221413f76bfa9081393cb3d75c0f6af0fea65fcc",
+        "sentMs": 10240,
+        "commitMs": 10474,
+        "code": 0,
+        "read": [
+          2920,
+          0
+        ],
+        "before": [
+          2920,
+          0
+        ],
+        "position": [
+          2930,
+          0
+        ],
+        "after": [
+          2930,
+          0
+        ]
+      },
+      {
+        "txid": "f47107382d9384368c874f271b9a5a38c98bd26af60a7b7414ad9fb5b591c201",
+        "sentMs": 10640,
+        "commitMs": 11117,
+        "code": 0,
+        "read": [
+          2930,
+          0
+        ],
+        "before": [
+          2930,
+          0
+        ],
+        "position": [
+          2941,
+          0
+        ],
+        "after": [
+          2941,
+          0
+        ]
+      },
+      {
+        "txid": "ed3bbd3d3f6072c31fc7752d392fa19a17ee74edcdf153fa1914e935c77d4384",
+        "sentMs": 11040,
+        "commitMs": 11621,
+        "code": 11,
+        "read": [
+          2930,
+          0
+        ],
+        "before": [
+          2941,
+          0
+        ],
+        "position": [
+          2950,
+          0
+        ],
+        "after": [
+          2941,
+          0
+        ]
+      },
+      {
+        "txid": "6f020194c99e1ae7179f3bed7b4e8971d311c8e21e640ffcab4dc6ac6043bb0e",
+        "sentMs": 11441,
+        "commitMs": 11999,
+        "code": 0,
+        "read": [
+          2941,
+          0
+        ],
+        "before": [
+          2941,
+          0
+        ],
+        "position": [
+          2957,
+          1
+        ],
+        "after": [
+          2957,
+          1
+        ]
+      },
+      {
+        "txid": "485b3355fa2b9b7948334c7c407a473739b3f114336399cafd9f74247e49126e",
+        "sentMs": 11841,
+        "commitMs": 12214,
+        "code": 11,
+        "read": [
+          2941,
+          0
+        ],
+        "before": [
+          2957,
+          1
+        ],
+        "position": [
+          2961,
+          18
+        ],
+        "after": [
+          2957,
+          1
+        ]
+      },
+      {
+        "txid": "2697ea9b4ea9713f98a14df0b70014907c3c152a53688e094d6b8bc81d05bd3d",
+        "sentMs": 12243,
+        "commitMs": 12511,
+        "code": 0,
+        "read": [
+          2957,
+          1
+        ],
+        "before": [
+          2957,
+          1
+        ],
+        "position": [
+          2966,
+          8
+        ],
+        "after": [
+          2966,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "waves",
+    "policy": "Fixed-50-200ms",
+    "rep": "5",
+    "batch": "reserve-01-waves-r5",
+    "label": "05-waves-Fixed-50-200ms",
+    "org": "org49",
+    "transactions": [
+      {
+        "txid": "8998d9519e5c04b2ac8b74999ee7b1436e15ebdc7dde2d51cccd2dbfb89de6a5",
+        "sentMs": 12321,
+        "commitMs": 12587,
+        "code": 0,
+        "read": [
+          2458,
+          4
+        ],
+        "before": [
+          2458,
+          4
+        ],
+        "position": [
+          2460,
+          3
+        ],
+        "after": [
+          2460,
+          3
+        ]
+      },
+      {
+        "txid": "a7304d5f7b4833e19010f9ad9f5deaf9beab39a98218d90b69e9422d0d801c33",
+        "sentMs": 12720,
+        "commitMs": 13319,
+        "code": 0,
+        "read": [
+          2460,
+          3
+        ],
+        "before": [
+          2460,
+          3
+        ],
+        "position": [
+          2462,
+          1
+        ],
+        "after": [
+          2462,
+          1
+        ]
+      },
+      {
+        "txid": "3570c3b846090791bddd2d91dca776cda039ace055e63fb1c133188994b8a80e",
+        "sentMs": 13123,
+        "commitMs": 13380,
+        "code": 11,
+        "read": [
+          2460,
+          3
+        ],
+        "before": [
+          2462,
+          1
+        ],
+        "position": [
+          2463,
+          4
+        ],
+        "after": [
+          2462,
+          1
+        ]
+      },
+      {
+        "txid": "34246558f736c850f144fae091f775ade141e49c80f6a62dbbc58561ca9a7a7d",
+        "sentMs": 13521,
+        "commitMs": 13684,
+        "code": 0,
+        "read": [
+          2462,
+          1
+        ],
+        "before": [
+          2462,
+          1
+        ],
+        "position": [
+          2466,
+          29
+        ],
+        "after": [
+          2466,
+          29
+        ]
+      },
+      {
+        "txid": "6d4a32fb7a962d5206076050ea1912f20f71567827253a775695714413b054ee",
+        "sentMs": 13921,
+        "commitMs": 14105,
+        "code": 0,
+        "read": [
+          2466,
+          29
+        ],
+        "before": [
+          2466,
+          29
+        ],
+        "position": [
+          2468,
+          25
+        ],
+        "after": [
+          2468,
+          25
+        ]
+      },
+      {
+        "txid": "d239104087a1f482932872708f8e3dd5f3496bf74d7364643289032a82c1fed5",
+        "sentMs": 14322,
+        "commitMs": 14497,
+        "code": 0,
+        "read": [
+          2468,
+          25
+        ],
+        "before": [
+          2468,
+          25
+        ],
+        "position": [
+          2470,
+          20
+        ],
+        "after": [
+          2470,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": "stagger",
+    "policy": "Fixed-50-200ms",
+    "rep": "6",
+    "batch": "reserve-01-stagger-r6",
+    "label": "06-stagger-Fixed-50-200ms",
+    "org": "org48",
+    "transactions": [
+      {
+        "txid": "702d4b24e53f7b070dc8436dd6aeeb0d50da98d19b96f648fdf350a4c27bb22b",
+        "sentMs": 10696,
+        "commitMs": 10984,
+        "code": 0,
+        "read": [
+          3356,
+          0
+        ],
+        "before": [
+          3356,
+          0
+        ],
+        "position": [
+          3358,
+          0
+        ],
+        "after": [
+          3358,
+          0
+        ]
+      },
+      {
+        "txid": "d60176fc97aa77026dd4e311449e3c9a6a3035e85f61311aeee4d47243d5a953",
+        "sentMs": 11097,
+        "commitMs": 11657,
+        "code": 0,
+        "read": [
+          3358,
+          0
+        ],
+        "before": [
+          3358,
+          0
+        ],
+        "position": [
+          3360,
+          0
+        ],
+        "after": [
+          3360,
+          0
+        ]
+      },
+      {
+        "txid": "cbfe5695de334715921ac90591d96a9d5a653f08a77f936b2ccda2e56226041e",
+        "sentMs": 11497,
+        "commitMs": 11794,
+        "code": 11,
+        "read": [
+          3358,
+          0
+        ],
+        "before": [
+          3360,
+          0
+        ],
+        "position": [
+          3362,
+          0
+        ],
+        "after": [
+          3360,
+          0
+        ]
+      },
+      {
+        "txid": "f394e42c7d2d1a34f6c5316850c5f86f839649bed130e77caa75d47d152a6681",
+        "sentMs": 11896,
+        "commitMs": 12150,
+        "code": 0,
+        "read": [
+          3360,
+          0
+        ],
+        "before": [
+          3360,
+          0
+        ],
+        "position": [
+          3364,
+          6
+        ],
+        "after": [
+          3364,
+          6
+        ]
+      },
+      {
+        "txid": "b964f98e4d857be2a2fdd77a2c003c1429149988c957a18ac5608bed4dcf08fe",
+        "sentMs": 12296,
+        "commitMs": 12555,
+        "code": 0,
+        "read": [
+          3364,
+          6
+        ],
+        "before": [
+          3364,
+          6
+        ],
+        "position": [
+          3366,
+          6
+        ],
+        "after": [
+          3366,
+          6
+        ]
+      },
+      {
+        "txid": "42806e2059d2c4ecbfa35d95aeb156c3925cb7c16dc77daaba39eb8119eb04cb",
+        "sentMs": 12696,
+        "commitMs": 12944,
+        "code": 0,
+        "read": [
+          3366,
+          6
+        ],
+        "before": [
+          3366,
+          6
+        ],
+        "position": [
+          3368,
+          6
+        ],
+        "after": [
+          3368,
+          6
+        ]
+      }
+    ]
+  }
+]

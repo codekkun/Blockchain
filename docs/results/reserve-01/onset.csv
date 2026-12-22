@@ -1,0 +1,26 @@
+scenario,target,base,subset,flaggedReps,peaks,reps,meanDeltaTPS,medianDeltaTPS,minDeltaTPS,maxDeltaTPS,wins,draws,losses,countDifferences,signFlipP
+plateau,Grace-30,Fixed-30,all,,first,6,-52.23333,-43.3,-98.4,-24.6,0,0,6,-123 -319 -200 -223 -210 -492,0.03125
+plateau,Grace-30,Fixed-50,all,,first,6,-52.23333,-43.3,-98.4,-24.6,0,0,6,-123 -319 -200 -223 -210 -492,0.03125
+plateau,Grace-30,Fixed-50-200ms,all,,first,6,-52.23333,-43.3,-98.4,-24.6,0,0,6,-123 -319 -200 -223 -210 -492,0.03125
+plateau,Grace-30,Feedback,all,,first,6,19.1,18.1,-18.0,66.2,4,0,2,-23 81 100 174 331 -90,0.21875
+plateau,Grace-30,V1,all,,first,6,-5.4,-6.2,-22.4,20.0,2,0,4,12 -112 -100 -13 100 -49,0.40625
+waves,Grace-30,Fixed-30,all,,first,6,-38.53333,-38.4,-58.6,-24.0,0,0,6,-120 -122 -237 -162 -222 -293,0.03125
+waves,Grace-30,Fixed-30,all,,later,6,0.0,0.0,0.0,0.0,0,6,0,0 0 0 0 0 0,1.0
+waves,Grace-30,Fixed-50,all,,first,6,-38.53333,-38.4,-58.6,-24.0,0,0,6,-120 -122 -237 -162 -222 -293,0.03125
+waves,Grace-30,Fixed-50,all,,later,6,0.25,0.0,0.0,1.5,1,5,0,15 0 0 0 0 0,1.0
+waves,Grace-30,Fixed-50-200ms,all,,first,6,-36.36667,-31.9,-58.6,-24.0,0,0,6,-120 -122 -237 -162 -157 -293,0.03125
+waves,Grace-30,Fixed-50-200ms,all,,later,6,0.0,0.0,0.0,0.0,0,6,0,0 0 0 0 0 0,1.0
+waves,Grace-30,Feedback,all,,first,6,21.26667,12.6,-4.4,82.8,5,0,1,82 58 68 38 -22 414,0.0625
+waves,Grace-30,Feedback,all,,later,6,64.08333,51.55,8.3,145.1,6,0,0,366 110 1170 665 83 1451,0.03125
+waves,Grace-30,V1,all,,first,6,4.9,1.0,-8.2,32.0,3,0,3,-10 20 160 48 -41 -30,0.59375
+waves,Grace-30,V1,all,,later,6,43.5,38.3,24.5,71.3,6,0,0,245 300 598 713 288 466,0.03125
+stagger,Grace-30,Fixed-30,all,,first,6,-19.5,-20.0,-20.2,-17.4,0,0,6,-87 -100 -100 -100 -97 -101,0.03125
+stagger,Grace-30,Fixed-30,all,,later,6,0.01667,0.0,0.0,0.1,1,5,0,1 0 0 0 0 0,1.0
+stagger,Grace-30,Fixed-50,all,,first,6,-19.5,-20.0,-20.2,-17.4,0,0,6,-87 -100 -100 -100 -97 -101,0.03125
+stagger,Grace-30,Fixed-50,all,,later,6,0.0,0.0,0.0,0.0,0,6,0,0 0 0 0 0 0,1.0
+stagger,Grace-30,Fixed-50-200ms,all,,first,6,-18.53333,-19.7,-20.0,-14.4,0,0,6,-87 -100 -100 -100 -97 -72,0.03125
+stagger,Grace-30,Fixed-50-200ms,all,,later,6,0.0,0.0,0.0,0.0,0,6,0,0 0 0 0 0 0,1.0
+stagger,Grace-30,Feedback,all,,first,6,6.06667,2.1,0.0,24.6,4,2,0,38 0 18 0 3 123,0.125
+stagger,Grace-30,Feedback,all,,later,6,36.2,31.5,21.0,62.3,6,0,0,320 222 210 310 623 487,0.03125
+stagger,Grace-30,V1,all,,first,6,1.16667,0.0,-4.0,13.6,2,2,2,-20 0 -19 0 68 6,0.875
+stagger,Grace-30,V1,all,,later,6,23.46667,18.4,10.7,40.1,6,0,0,197 168 107 171 401 364,0.03125

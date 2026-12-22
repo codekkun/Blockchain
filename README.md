@@ -1,30 +1,91 @@
-# FedChain 自适应区块容量实验
+# FedChain · 模型版本登记的区块容量实验
 
-课程组 Cui 分支。先看 [实验图表](fabric22/adaptive/实验图表.pdf) 和 [修订版报告](fabric22/adaptive/FedChain%20自适应区块容量实验报告（修订版）.docx)。
+设想 100 家机构各自训练模型，训练结束后把模型编号和存放地址登记到一条共享账本上。区块链会把多笔登记打包成块。高峰时每块装得太少容易积压，平峰时等太久又会拖慢确认。同一机构连续提交两个版本，两笔交易都进了区块，也可能只有一笔更新了状态。
 
-## 如何读数据
+这个项目用合成数据模拟登记，在真实的 Hyperledger Fabric 网络上研究两个问题。
 
-- [固定容量对照](fabric22/repeat-trials.csv) 参考论文 Figure 7 的五档输入速率与五档容量。采用 fixed-rate 控制输入，原仓库默认使用 fixed-load。结果为本机测量，未完整重现原论文的饱和点。
-- [自适应方法](fabric22/adaptive/方法说明.md) 与 [控制器](fabric22/adaptive2.py)。每轮 75 秒，每 15 秒切换负载，五种策略各跑三种顺序。
-- adaptive 目录的 trials.csv 和 stages.csv 为探索阶段。汇报优先使用 [验证轮次](fabric22/adaptive/validation-trials.csv) 和 [分负载数据](fabric22/adaptive/validation-stages.csv)。总吞吐量包含失败交易，有效吞吐量只统计通过验证的交易。实验模拟模型上传，未运行模型训练。
+1. **高峰结束后，要不要立即缩小区块？** 我们在原有直接扩容策略 V1 上增加了一个规则，负载短暂回落时先保留每块 30 笔的上限，再观察下一个高峰。
+2. **给定确认时限和回执预算，实际选哪种配置？** 在三类负载下将新策略与五个对照配对运行，逐笔统计真正按时生效的登记，并单独验证停止发压对最后一个区块的影响。
 
-![实验对比](fabric22/adaptive/01-overview.png)
+**结论**　短峰反复出现时，暂时保留容量能改善旧策略。若只选实验中按时登记最多且回执达标的方案，三个场景都选出固定配置。最后几笔是否有人接着提交，也会影响排名。
 
-## 复跑新实验
+[课程报告 PDF](docs/FedChain-Report.pdf)　·　[可编辑报告](docs/课程研究报告.md)　·　[三页答辩提词 PDF](docs/FedChain-Defense.pdf)　·　[答辩与演示指南](docs/答辩指南.md)　·　[建网和复现说明](experiments/RESERVE.md)　·　[自动测试](https://github.com/codekkun/Blockchain/actions/workflows/verify.yml?query=branch%3Acodex%2Ffedchain-lab)
 
-参见[实验结果与后续计划](docs/FedChain实验结果与后续计划.md)和[实验操作说明](experiments/README.md)。从仓库根目录执行以下命令即可在独立的本机 Fabric 网络上完成固定容量短测。
+## 直接看演示
 
-~~~powershell
-npm --prefix .deps/caliper ci --no-audit --no-fund
-python experiments/run.py fixed check-fixed --seed 42
+[下载本分支 ZIP](https://github.com/codekkun/Blockchain/archive/refs/heads/codex/fedchain-lab.zip)，解压后用现代浏览器打开 **`demo/index.html`**。保留整个 `demo` 文件夹即可离线使用，也可用下面的命令生成单文件。GitHub 代码页只展示源文件。
+
+| 在页面里操作 | 可以核对什么 |
+|:---|:---|
+| 策略对比 | 改变高峰形态、生效期限和低负载成功回执 P95 上限，查看逐轮数据与入选策略，导出当前场景 CSV |
+| 负载回放 | 选择同步短峰第 1 次重复，第 35 秒比较 Grace-30 与 V1 的容量。点击配置生效时刻查看实测切换过程 |
+| 交易核验 | 找到 V1 组模拟机构 org21 在第 11.200 秒发出的交易，查看读版本过期后为什么账本状态没有改变 |
+| 尾块对照 | 切换 30 或 50 笔上限、4 秒或 200 毫秒超时，对比停发和续发两秒的结果 |
+| 实链短测 | 检查每一个数据块实际装了多少笔，并比对两个组织的 Peer 查询到的当前与前驱模型标识。可导入本地短测 |
+| 研究方法 | 查看系统流程、指标定义、试验边界与复核命令 |
+
+## 实验结果
+
+![三种负载下的一秒内有效吞吐量和延迟约束](docs/results/reserve-01/choices.svg)
+
+### 固定主要比较，再看其他条件
+
+主实验 `reserve-01` 从[实验前提交的版本](https://github.com/codekkun/Blockchain/tree/5680e5a99587fbefb5a802283d7b885628d4eb33)采集。每批新建一条链，六种策略按平衡次序执行。三类负载各重复六次，共 108 轮，含预热 **1,566,000 笔请求**。按实际发送时刻确定每轮 90 秒观测样本。每笔从调用开始到 Org1 观察到有效提交不超过一秒才计入分子。
+
+同步短峰中，Grace-30 和 V1 各发出 81,000 笔，分别有 79,824 和 77,087 笔按时生效。六次配对差全为正，平均每秒多 **5.07 笔**（相对增加 3.55%）。其中 2,610 笔净增量出现在第二、第三个高峰各自的前五秒。错峰短峰中每秒多 2.61 笔，连续长峰中每秒少 0.23 笔。短峰的优势没有延伸到所有负载。
+
+**策略选择**　六次重复内，低负载时成功回执耗时的第 95 百分位数至少五次不超过 400 毫秒，再按未舍入的按时登记数排序。400 毫秒为课程演示预算。同步短峰由固定 30 笔入选，平均每秒 149.89 笔。错峰短峰和连续长峰由固定 50 笔、200 毫秒超时入选，分别为 149.94 和 150.00 笔。同步短峰中两种固定配置六轮仅相差 5 笔。
+
+[主实验预案](docs/plans/reserve-01.md)　·　[逐笔及汇总数据](docs/results/reserve-01/README.md)　·　[配对差图](docs/results/reserve-01/paired.svg)　·　[第 1 次同步短峰回放图](docs/results/reserve-01/timeline.svg)
+
+### 停发条件能改变结论吗
+
+补充实验 `drain-01` 是对早期结果的独立跟进。每轮只比较同样的 900 笔登记，续发组随后多发的 200 笔全部排除在评分之外。八种组合各重复八次，共 89,600 笔请求、57,600 笔计分。每块 30 笔、超时 4 秒时，停发组各轮最后 10 笔均逾期，续发组全部按时。前 890 笔不受影响。将超时改为 200 毫秒后，两组最后 10 笔均按时生效。
+
+[补充方案](docs/plans/drain-01.md)　·　[配对记录及图表](docs/results/drain-01/README.md)　·　[独立短测样本](docs/results/switch-demo/README.md)
+
+## 怎样验证
+
+### 无需运行区块链
+
+在项目根目录使用 Python 3.10 或更新版本。Linux 下可将 `python` 换为 `python3`。不需要第三方 Python 包。
+
+~~~bash
+python experiments/compare_study.py --check
+python experiments/replay_study.py --batch reserve-01-waves-r1
+python experiments/replay_study.py
+python experiments/drain.py check
+python experiments/clock_check.py
+python experiments/clock_check.py docs/results/drain-01
+python experiments/plot_study.py --check
+python experiments/build_demo.py --check --standalone runs/FedChain-Lab.html
 ~~~
 
-新批次自动部署独立网络，按交易 ID 对账。完整报告写入 `runs/` 后自动清理本批次账本和部署文件。中断或验收失败时保留现场，恢复和离线复核方式见[实验操作说明](experiments/README.md)。下方流程保留给需要复原历史部署的读者。
+第一条重算策略排名和配对结果。随后可以只重放一个批次，或逐笔重放全部主实验与补充实验。两次时钟诊断检查日志时间倒退记录和采集时钟。最后核对四张图表和演示数据，生成独立 HTML。
 
-## 历史代码范围与环境
+### 在本地 Fabric 网络里运行
 
-历史目录保存核心代码、配置及汇总结果。阅读结果无需启动链。完整复原旧实验需另外准备环境。
+使用 x86_64 Linux 或 WSL2 普通用户，在 Linux 文件系统中检出代码。首次准备要下载固定版本的工具和依赖，建议先阅读[环境要求和端口说明](experiments/RESERVE.md)。
 
-1. 参考 [环境记录](fabric22/README.md)，准备 Docker 和 [Fabric Samples release-2.2](https://github.com/hyperledger/fabric-samples/tree/release-2.2)，合入 [FedChain 源码](https://github.com/nju-websoft/FedChain/tree/eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126) 的 on-chain 内容，最后覆盖本分支 fabric22/fabric-samples 中的实验文件。保留上游许可。排除重复定义的 similarity_calculation.go。
-2. 在 .deps/caliper 下运行 npm ci。需另备 Fabric 2.2.15、CA 1.5.7、Go、Python 和 PowerShell，重新编译链码和 builder，生成本机组织证书，更新 local.yaml 中的私钥文件路径。
-3. bench.ps1、repeat.ps1 对应固定容量测试，prep-adaptive.ps1 和 adaptive2.py 对应动态负载。运行前检查路径、容器名与端口。逐笔日志及账本未上传，重新汇总需要重新采集。绘图脚本使用 Windows 微软雅黑字体。
+~~~bash
+git clone --branch codex/fedchain-lab https://github.com/codekkun/Blockchain.git
+cd Blockchain
+bash experiments/linux.sh setup
+bash experiments/linux.sh check
+bash experiments/linux.sh quick.py --org org21
+~~~
+
+短测独立部署两个组织的 Peer 和一个排序节点。18 秒内计划发送 1,800 笔请求，执行两次配置切换，结束后逐笔对账，再查询两个节点中的模型记录。部署、编译和验收另需时间。将终端打印的 `short-replay.json` 导入“实链短测”即可。正式实验耗时较长，详见[日程、恢复和导出](experiments/RESERVE.md)。
+
+## 项目实现与范围
+
+| 部分 | 实现 |
+|:---|:---|
+| 合约 | [登记接口](fabric22/fabric-samples/chaincode/fedchain/go/contracts.go)沿用 FedChain 模型元数据结构，补充初始化、读写和序列化错误处理，[测试](fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go)核对前驱与失败行为 |
+| 负载与控制 | [请求生成](experiments/workload.js)、[发送相位](experiments/pace.js)、[在线控制](experiments/feedback.py)、[主实验](experiments/study.py)、[停发对照](experiments/drain.py) |
+| 采集与复核 | [原生网络](experiments/native.py)、[实链短测](experiments/quick.py)、[请求对账](experiments/audit.py)、[逐笔重放](experiments/replay_study.py)、[统计检查](experiments/compare_study.py) |
+| 结果展示 | [离线演示](demo/)、[图表生成](experiments/plot_study.py)、[页面数据生成](experiments/build_demo.py) |
+
+这项课程研究复用 [FedChain](https://github.com/nju-websoft/FedChain) 的链上登记场景和 [dev 分支](https://github.com/codekkun/Blockchain/tree/551b321c23a36bdf933011f8eb592c114131a496) 的对账及反馈实验。100 个模拟机构对应业务键，网络中实际有两个组织。模型标识和向量是合成数据，未训练模型。所有新实验在单机 WSL2 运行，不能据此推断跨地域生产吞吐量、容灾能力或联邦学习精度。
+
+历史资料保留在[前期实验记录](docs/FedChain实验结果与后续计划.md)、[原有 Docker 操作说明](experiments/README.md)、[Cui 阶段图表](fabric22/adaptive/实验图表.pdf)、[原版报告](fabric22/adaptive/FedChain%20自适应区块容量实验报告（修订版）.docx)及[旧部署指南](https://github.com/codekkun/Blockchain/blob/551b321c23a36bdf933011f8eb592c114131a496/README.md)。不同网络的数值分开解读。封面说明与生成提示词见[插图来源](docs/artwork/README.md)。

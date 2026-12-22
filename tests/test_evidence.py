@@ -9,6 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 import compare_study as analysis
+import clock_check
 import evidence
 import feedback
 import plot_study
@@ -86,6 +87,21 @@ class PairedAnalysis(unittest.TestCase):
 
 
 class PublicRecords(unittest.TestCase):
+    def test_wall_time_jump_kept_separate_from_elapsed_time(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "peer.log").write_text(
+                "2026-12-21 12:00:04.300 UTC [mychannel] Committed block [10]\n"
+                "2026-12-21 12:00:02.800 UTC [mychannel] Committed block [11]\n"
+                "2026-12-21 12:00:03.000 UTC [mychannel] Committed block [12]\n")
+            stamps = out / "observed.jsonl"
+            stamps.write_text("[10,100]\n[11,205]\n[12,255]\n")
+            self.assertEqual(clock_check.compare(out,10,13), dict(intervals=2, utcReversals=1,
+                minUtcStepMs=-1500, block=11, sameReceiptStepMs=105, minReceiptStepMs=50))
+            stamps.write_text("[10,100]\n[11,90]\n[12,255]\n")
+            with self.assertRaisesRegex(ValueError, "Non-monotone"):
+                clock_check.compare(out,10,13)
+
     def test_all_declared_batches_must_have_matching_ledger_boundaries(self):
         t = dict(batch="r1", label="01-W3-30-100", count="30", timeout="4s")
         batches = {"r1": {}}

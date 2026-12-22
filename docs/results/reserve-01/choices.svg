@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 526" width="1120" height="526" role="img" aria-labelledby="heading info">
+<title id="heading">每秒有多少笔登记在一秒内生效？</title><desc id="info">每格显示六轮均值和低负载回执 P95 不超过 400 毫秒的轮数。至少五轮达标才能入选。</desc>
+<style>text{font-family:Segoe UI,Arial,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24.00" y="41.00" font-size="29" fill="#14294b" font-weight="700" text-anchor="start">每秒有多少笔登记在一秒内生效？</text>
+<text x="24.00" y="76.00" font-size="20" fill="#4e6581" font-weight="400" text-anchor="start">每格显示六轮均值和低负载回执 P95 不超过 400 毫秒的轮数。至少五轮达标才能入选。</text>
+<rect x="24.00" y="102.00" width="1072.00" height="50.00" fill="#14294b"/>
+<text x="44.00" y="135.00" font-size="21" fill="white" font-weight="700" text-anchor="start">策略</text>
+<text x="401.00" y="135.00" font-size="21" fill="white" font-weight="700" text-anchor="middle">同步短峰</text>
+<text x="679.00" y="135.00" font-size="21" fill="white" font-weight="700" text-anchor="middle">错峰短峰</text>
+<text x="957.00" y="135.00" font-size="21" fill="white" font-weight="700" text-anchor="middle">连续长峰</text>
+<text x="44.00" y="186.00" font-size="22" fill="#14294b" font-weight="700" text-anchor="start">Fixed-30</text>
+<rect x="262.00" y="152.00" width="278.00" height="52.00" fill="#dff5ef"/>
+<text x="378.00" y="186.00" font-size="23" fill="#007565" font-weight="700" text-anchor="end">149.89</text>
+<text x="439.00" y="185.00" font-size="20" fill="#007565" font-weight="400" text-anchor="end">6/6</text>
+<text x="461.00" y="185.00" font-size="19" fill="#007565" font-weight="700" text-anchor="start">入选</text>
+<polyline points="262.00,152.00 262.00,204.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="656.00" y="186.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">149.89</text>
+<text x="717.00" y="185.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="540.00,152.00 540.00,204.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="934.00" y="186.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">149.89</text>
+<text x="995.00" y="185.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="818.00,152.00 818.00,204.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<polyline points="24.00,204.00 1096.00,204.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="44.00" y="238.00" font-size="22" fill="#14294b" font-weight="700" text-anchor="start">Fixed-50</text>
+<text x="378.00" y="238.00" font-size="23" fill="#4e6581" font-weight="700" text-anchor="end">149.97</text>
+<text x="439.00" y="237.00" font-size="20" fill="#4e6581" font-weight="400" text-anchor="end">0/6</text>
+<polyline points="262.00,204.00 262.00,256.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="656.00" y="238.00" font-size="23" fill="#4e6581" font-weight="700" text-anchor="end">150.00</text>
+<text x="717.00" y="237.00" font-size="20" fill="#4e6581" font-weight="400" text-anchor="end">0/6</text>
+<polyline points="540.00,204.00 540.00,256.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="934.00" y="238.00" font-size="23" fill="#4e6581" font-weight="700" text-anchor="end">150.00</text>
+<text x="995.00" y="237.00" font-size="20" fill="#4e6581" font-weight="400" text-anchor="end">0/6</text>
+<polyline points="818.00,204.00 818.00,256.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<polyline points="24.00,256.00 1096.00,256.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="44.00" y="290.00" font-size="22" fill="#14294b" font-weight="700" text-anchor="start">Fixed-50-200ms</text>
+<text x="378.00" y="290.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">149.88</text>
+<text x="439.00" y="289.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="262.00,256.00 262.00,308.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<rect x="540.00" y="256.00" width="278.00" height="52.00" fill="#dff5ef"/>
+<text x="656.00" y="290.00" font-size="23" fill="#007565" font-weight="700" text-anchor="end">149.94</text>
+<text x="717.00" y="289.00" font-size="20" fill="#007565" font-weight="400" text-anchor="end">6/6</text>
+<text x="739.00" y="289.00" font-size="19" fill="#007565" font-weight="700" text-anchor="start">入选</text>
+<polyline points="540.00,256.00 540.00,308.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<rect x="818.00" y="256.00" width="278.00" height="52.00" fill="#dff5ef"/>
+<text x="934.00" y="290.00" font-size="23" fill="#007565" font-weight="700" text-anchor="end">150.00</text>
+<text x="995.00" y="289.00" font-size="20" fill="#007565" font-weight="400" text-anchor="end">6/6</text>
+<text x="1017.00" y="289.00" font-size="19" fill="#007565" font-weight="700" text-anchor="start">入选</text>
+<polyline points="818.00,256.00 818.00,308.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<polyline points="24.00,308.00 1096.00,308.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="44.00" y="342.00" font-size="22" fill="#14294b" font-weight="700" text-anchor="start">Feedback</text>
+<text x="378.00" y="342.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">138.59</text>
+<text x="439.00" y="341.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="262.00,308.00 262.00,360.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="656.00" y="342.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">144.48</text>
+<text x="717.00" y="341.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="540.00,308.00 540.00,360.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="934.00" y="342.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">146.04</text>
+<text x="995.00" y="341.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="818.00,308.00 818.00,360.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<polyline points="24.00,360.00 1096.00,360.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="44.00" y="394.00" font-size="22" fill="#14294b" font-weight="700" text-anchor="start">V1</text>
+<text x="378.00" y="394.00" font-size="23" fill="#4e6581" font-weight="700" text-anchor="end">142.75</text>
+<text x="439.00" y="393.00" font-size="20" fill="#4e6581" font-weight="400" text-anchor="end">2/6</text>
+<polyline points="262.00,360.00 262.00,412.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="656.00" y="394.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">146.18</text>
+<text x="717.00" y="393.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="540.00,360.00 540.00,412.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="934.00" y="394.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">147.33</text>
+<text x="995.00" y="393.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="818.00,360.00 818.00,412.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<polyline points="24.00,412.00 1096.00,412.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="44.00" y="446.00" font-size="22" fill="#14294b" font-weight="700" text-anchor="start">Grace-30</text>
+<text x="378.00" y="446.00" font-size="23" fill="#4e6581" font-weight="700" text-anchor="end">147.82</text>
+<text x="439.00" y="445.00" font-size="20" fill="#4e6581" font-weight="400" text-anchor="end">3/6</text>
+<polyline points="262.00,412.00 262.00,464.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="656.00" y="446.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">148.80</text>
+<text x="717.00" y="445.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="540.00,412.00 540.00,464.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="934.00" y="446.00" font-size="23" fill="#14294b" font-weight="700" text-anchor="end">147.10</text>
+<text x="995.00" y="445.00" font-size="20" fill="#14294b" font-weight="400" text-anchor="end">6/6</text>
+<polyline points="818.00,412.00 818.00,464.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<polyline points="24.00,464.00 1096.00,464.00" stroke="#d4dfef" stroke-width="1" fill="none"/>
+<text x="24.00" y="502.00" font-size="19" fill="#4e6581" font-weight="400" text-anchor="start">单位为笔/秒。按未舍入的总笔数比较。入选只代表当前场景和预算下的实测结果。</text>
+</svg>

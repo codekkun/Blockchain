@@ -71,6 +71,7 @@ git status --short
 bash experiments/linux.sh study.py run local
 python3 experiments/study.py report local --dest runs/local-report
 python3 experiments/evidence.py runs/local-report runs
+python3 experiments/clock_check.py runs/local-report --export runs
 python3 experiments/replay_study.py runs/local-report --export runs
 python3 experiments/compare_study.py runs/local-report
 python3 experiments/compare_study.py runs/local-report --check
@@ -91,6 +92,7 @@ bash experiments/linux.sh drain.py plan followup
 bash experiments/linux.sh drain.py run followup
 python3 experiments/drain.py report followup --dest runs/followup-report
 python3 experiments/drain.py check --dest runs/followup-report
+python3 experiments/clock_check.py runs/followup-report --export runs
 ~~~
 
 需要把两项本地研究放进同一份演示时，可执行以下命令。只指定自采主实验目录时，页面隐藏尾块对照，避免混用发布版补充实验。实链短测始终独立，可在页面中导入新数据。
@@ -100,6 +102,10 @@ python3 experiments/build_demo.py --directory runs/local-report --supplement run
 ~~~
 
 补充实验的测量提交为 [5303680](https://github.com/codekkun/Blockchain/tree/5303680e69e5cf0b6a5de517460908e4b81b5134)。该实验使用稳定的 100 TPS 输入，按每个工作进程的序号 41 到 130 计分。不能把额外两秒的输入计作更多按时生效的登记。若只试跑一批，可给 `run followup` 加 `--reps 1` 并查看 `runs/followup-r1/cohorts.csv`。全量汇总要求八批完整通过。
+
+### 计时诊断
+
+`clock_check.py` 使用原生模式下保留的 Peer UTC 日志与单调接收时间，按轮次汇总每对相邻区块的时间变化。它检查两种计时是否出现负间隔。UTC 倒退仅记录，接收时钟倒退会使核验失败。已发布数据可用 `python experiments/clock_check.py` 和 `python experiments/clock_check.py docs/results/drain-01` 检查表格范围与一致性。若要重算原始 UTC 间隔，需要保留本地原始日志并传入 `--export`。
 
 ## 处理中断
 

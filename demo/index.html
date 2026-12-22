@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self' file:; style-src 'unsafe-inline' 'self' file:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>FedChain · 区块容量实验</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="screen.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到实验内容</a>
+  <header>
+    <div class="frame bar">
+      <a href="#compare" class="brand" aria-label="FedChain 区块容量实验首页">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M3 10 20 1l17 9-17 9z" fill="#234fd0"/>
+          <path d="m3 15 17 9 17-9v6l-17 9-17-9z" fill="#08776b"/>
+          <path d="m3 26 17 9 17-9v5l-17 9-17-9z" fill="#162344"/>
+        </svg>
+        FedChain
+      </a>
+      <nav aria-label="实验导航">
+        <a href="#compare">策略对比</a><a href="#replay">负载回放</a>
+        <a href="#ledger">交易核验</a><a href="#tail" hidden>尾块对照</a>
+        <a href="#smoke">实链短测</a><a href="#method">研究方法</a>
+      </nav>
+      <span class="mode" id="mode">离线实测数据</span>
+    </div>
+  </header>
+  <main id="main" class="frame" tabindex="-1">
+    <noscript>启用 JavaScript 即可离线查看。也可以在 docs/results/reserve-01 直接阅读 CSV 表格。</noscript>
+    <div id="intro"></div>
+    <div id="filters"></div>
+    <div id="view"></div>
+  </main>
+  <footer class="frame">
+    <span>FedChain · 模型版本登记实验</span>
+    <span id="source"></span>
+  </footer>
+  <script src="data.js"></script>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

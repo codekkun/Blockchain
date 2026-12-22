@@ -33,6 +33,20 @@ def message(r, error):
 
 
 class Campaign(unittest.TestCase):
+    def test_round_and_final_totals_must_agree_with_client_counts(self):
+        ok = "| upload | 1300 | 0 | 101 | 0.41 | 0.06 | 0.24 | 99 |".split("|")
+        short = list(ok)
+        short[2] = "1230"
+        audit.check_totals([ok, ok], 1300, 0)
+        with self.assertRaisesRegex(ValueError, "row 2.*Caliper 1230/0, clients 1300/0"):
+            audit.check_totals([ok, short], 1300, 0)
+        with self.assertRaisesRegex(ValueError, "row 1"):
+            audit.check_totals([ok], 1299, 1)
+        with self.assertRaisesRegex(ValueError, "Truncated"):
+            audit.check_totals([ok[:4]], 1300, 0)
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            audit.check_totals([], 1300, 0)
+
     def test_saturation_campaign(self):
         plan = run.schedule("saturation", 150200)
         self.assertEqual(len(plan), 12)

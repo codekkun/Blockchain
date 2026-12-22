@@ -117,7 +117,7 @@ def main():
         print(f"配置块 #{block}，上限 {count} 笔，超时 {timeout} ms，下发至观察到生效 {effective-cmd} ms")
     if "model" in data:
         model = data["model"]
-        print(model["org"], "双节点查回的模型与账本一致，前一版和当前版的登记序号为",
+        print(model["org"], "双节点查回的模型与账本一致，前一版和当前版在工作进程中的请求序号为",
               *(r["seq"] for r in model["versions"]))
     print("在演示页的“实链短测”中导入", dest)
 

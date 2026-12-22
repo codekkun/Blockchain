@@ -1,0 +1,64 @@
+scenario,deadlineMs,fromBudgetMs,eligible,selected
+plateau,500,0,,
+plateau,500,179,Feedback,Feedback
+plateau,500,187,V1 Feedback,V1
+plateau,500,332,V1 Grace-30 Feedback,V1
+plateau,500,339,Fixed-30 V1 Grace-30 Feedback,Fixed-30
+plateau,500,370,Fixed-50-200ms Fixed-30 V1 Grace-30 Feedback,Fixed-50-200ms
+plateau,500,545,Fixed-50-200ms Fixed-30 V1 Grace-30 Feedback Fixed-50,Fixed-50-200ms
+plateau,1000,0,,
+plateau,1000,179,Feedback,Feedback
+plateau,1000,187,V1 Feedback,V1
+plateau,1000,332,V1 Grace-30 Feedback,V1
+plateau,1000,339,Fixed-30 V1 Grace-30 Feedback,Fixed-30
+plateau,1000,370,Fixed-50-200ms Fixed-30 V1 Grace-30 Feedback,Fixed-50-200ms
+plateau,1000,545,Fixed-50 Fixed-50-200ms Fixed-30 V1 Grace-30 Feedback,Fixed-50 Fixed-50-200ms
+plateau,2000,0,,
+plateau,2000,179,Feedback,Feedback
+plateau,2000,187,V1 Feedback,V1
+plateau,2000,332,V1 Grace-30 Feedback,V1
+plateau,2000,339,Fixed-30 V1 Grace-30 Feedback,Fixed-30
+plateau,2000,370,Fixed-50-200ms Fixed-30 V1 Grace-30 Feedback,Fixed-50-200ms
+plateau,2000,545,Fixed-50 Fixed-50-200ms Fixed-30 V1 Grace-30 Feedback,Fixed-50 Fixed-50-200ms
+waves,500,0,,
+waves,500,312,Feedback,Feedback
+waves,500,338,Fixed-30 Feedback,Fixed-30
+waves,500,376,Fixed-30 Fixed-50-200ms Feedback,Fixed-30
+waves,500,422,Fixed-30 Fixed-50-200ms Grace-30 Feedback,Fixed-30
+waves,500,428,Fixed-30 Fixed-50-200ms Grace-30 V1 Feedback,Fixed-30
+waves,500,549,Fixed-30 Fixed-50-200ms Grace-30 Fixed-50 V1 Feedback,Fixed-30
+waves,1000,0,,
+waves,1000,312,Feedback,Feedback
+waves,1000,338,Fixed-30 Feedback,Fixed-30
+waves,1000,376,Fixed-30 Fixed-50-200ms Feedback,Fixed-30
+waves,1000,422,Fixed-30 Fixed-50-200ms Grace-30 Feedback,Fixed-30
+waves,1000,428,Fixed-30 Fixed-50-200ms Grace-30 V1 Feedback,Fixed-30
+waves,1000,549,Fixed-50 Fixed-30 Fixed-50-200ms Grace-30 V1 Feedback,Fixed-50
+waves,2000,0,,
+waves,2000,312,Feedback,Feedback
+waves,2000,338,Fixed-30 Feedback,Fixed-30
+waves,2000,376,Fixed-30 Fixed-50-200ms Feedback,Fixed-30
+waves,2000,422,Fixed-30 Fixed-50-200ms Grace-30 Feedback,Fixed-30
+waves,2000,428,Fixed-30 Fixed-50-200ms Grace-30 V1 Feedback,Fixed-30
+waves,2000,549,Fixed-50 Fixed-30 Fixed-50-200ms Grace-30 V1 Feedback,Fixed-50
+stagger,500,0,,
+stagger,500,276,Feedback,Feedback
+stagger,500,279,Fixed-50-200ms Feedback,Fixed-50-200ms
+stagger,500,365,Fixed-50-200ms Fixed-30 Feedback,Fixed-50-200ms
+stagger,500,392,Fixed-50-200ms Fixed-30 V1 Feedback,Fixed-50-200ms
+stagger,500,394,Fixed-50-200ms Fixed-30 Grace-30 V1 Feedback,Fixed-50-200ms
+stagger,500,562,Fixed-50-200ms Fixed-30 Grace-30 V1 Feedback Fixed-50,Fixed-50-200ms
+stagger,1000,0,,
+stagger,1000,276,Feedback,Feedback
+stagger,1000,279,Fixed-50-200ms Feedback,Fixed-50-200ms
+stagger,1000,365,Fixed-50-200ms Fixed-30 Feedback,Fixed-50-200ms
+stagger,1000,392,Fixed-50-200ms Fixed-30 V1 Feedback,Fixed-50-200ms
+stagger,1000,394,Fixed-50-200ms Fixed-30 Grace-30 V1 Feedback,Fixed-50-200ms
+stagger,1000,562,Fixed-50 Fixed-50-200ms Fixed-30 Grace-30 V1 Feedback,Fixed-50
+stagger,2000,0,,
+stagger,2000,276,Feedback,Feedback
+stagger,2000,279,Fixed-50-200ms Feedback,Fixed-50-200ms
+stagger,2000,365,Fixed-50-200ms Fixed-30 Feedback,Fixed-50-200ms
+stagger,2000,392,Fixed-50-200ms Fixed-30 V1 Feedback,Fixed-50-200ms
+stagger,2000,394,Fixed-50-200ms Fixed-30 Grace-30 V1 Feedback,Fixed-50-200ms
+stagger,2000,562,Fixed-50 Fixed-50-200ms Fixed-30 Grace-30 V1 Feedback,Fixed-50
