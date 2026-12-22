@@ -38,7 +38,7 @@
 +				if config, _ := c.isConfig(s.req.Payload); config {
 +					local.clear()
 +				} else {
-+					batches, pending = local.received(c, bc.number+1, batches, pending)
++					batches, pending = local.received(c, bc.number+1, batches, pending, c.blockInflight)
 +				}
  			}
  			if pending {

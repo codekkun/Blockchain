@@ -1,6 +1,13 @@
 services:
   orderer.example.com:
     environment:
-      ADAPTIVE_MODE: ${FEDCHAIN_CUTTER:?select off, idle or rate}
+      ADAPTIVE_MODE: ${FEDCHAIN_CUTTER:?select off, idle, rate or rate2}
+      ADAPTIVE_WINDOW_MS: "${ADAPTIVE_WINDOW_MS:-}"
+      ADAPTIVE_UP_TPS: "${ADAPTIVE_UP_TPS:-}"
+      ADAPTIVE_DOWN_TPS: "${ADAPTIVE_DOWN_TPS:-}"
+      ADAPTIVE_TARGET_FILL_MS: "${ADAPTIVE_TARGET_FILL_MS:-}"
+      ADAPTIVE_IDLE_MS: "${ADAPTIVE_IDLE_MS:-}"
+      ADAPTIVE_SPARSE_IDLE_MS: "${ADAPTIVE_SPARSE_IDLE_MS:-}"
+      ADAPTIVE_DOWN_WINDOWS: "${ADAPTIVE_DOWN_WINDOWS:-}"
     volumes:
       - ../.deps/local-rate/orderer-adaptive:/usr/local/bin/orderer:ro

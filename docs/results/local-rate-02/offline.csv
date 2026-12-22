@@ -1,0 +1,16 @@
+scenario,policy,lowChanges,highChanges,lowBlocks,singleLow,highBlocks,meanHigh
+sync,Rate-V1,0,1,25,0,83,47.831
+sync,Single-200,0,3,25,0,159,25.145
+sync,Single-250,0,1,25,0,155,25.619
+sync,Rate-V2,0,1,25,0,159,25.145
+sync,Sparse-3,0,1,25,0,159,25.145
+stagger,Rate-V1,0,1,223,205,82,48.561
+stagger,Single-200,0,3,223,205,156,25.442
+stagger,Single-250,0,1,223,205,155,25.613
+stagger,Rate-V2,0,1,223,205,156,25.532
+stagger,Sparse-3,0,1,239,238,156,25.532
+burst,Rate-V1,434,7,881,8,305,48.81
+burst,Single-200,4,28,1212,3,598,24.982
+burst,Single-250,30,4,1209,3,567,26.317
+burst,Rate-V2,4,4,1208,3,593,25.187
+burst,Sparse-3,4,4,1208,3,593,25.187

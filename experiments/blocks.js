@@ -69,7 +69,9 @@ async function main(start, end) {
         for (let i = start; i < end; i += 6) {
             const reads = Array.from({length: Math.min(6, end - i)}, async (_, j) => {
                 const raw = await qscc.evaluateTransaction('GetBlockByNumber', 'mychannel', String(i+j));
-                return decode(raw, i+j);
+                const decoded = decode(raw, i+j);
+                if (process.argv[4] === '--size') decoded[0].blockBytes = raw.length;
+                return decoded;
             });
             for (const group of await Promise.all(reads)) {
                 for (const row of group) process.stdout.write(JSON.stringify(row) + '\n');

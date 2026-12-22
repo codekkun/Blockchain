@@ -184,7 +184,8 @@ def collect(out, first, wall):
     else:
         docker_log(out, since)
     with (out / "blocks.jsonl").open("wb") as dest:
-        subprocess.run(["node", str(HERE / "blocks.js"), str(first), str(end["height"])],
+        opts = ["--size"] if read(out / "trial.json").get("study") == "local-rate-02" else []
+        subprocess.run(["node", str(HERE / "blocks.js"), str(first), str(end["height"]), *opts],
                        check=True, env=node_env(), stdout=dest, timeout=240)
 
 
@@ -229,7 +230,7 @@ def run(out, trial):
             done.set()
         resources.result()
     collect(out, start["height"], wall)
-    if trial.get("study") == "local-rate-01":
+    if trial.get("study") in ("local-rate-01", "local-rate-02"):
         from local_rate import collect_cuts
         collect_cuts(out, trial)
     result = audit(out)
@@ -323,6 +324,7 @@ def schedule(kind, seed, rates=None, reps=None, counts=None):
 
 def manifest():
     files = [p for p in HERE.iterdir() if p.suffix in (".py", ".js", ".sh", ".yaml")]
+    files.extend(p for p in (HERE / "localrate").iterdir() if p.suffix in (".go", ".patch", ".py", ".sh"))
     files.append(ROOT / ".deps/caliper/package-lock.json")
     files.extend((ROOT / "fabric22/fabric-samples/chaincode/fedchain/go").glob("*.go"))
     files.append(ROOT / "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml")

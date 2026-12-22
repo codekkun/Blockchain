@@ -130,6 +130,11 @@ class Live:
 
 def verify(out, trial, origin, stop, events):
     policy = trial["policy"]
+    if trial.get("study") == "local-rate-02":
+        from local_v2 import configuration
+        require(not events and configuration(policy) == (trial["count"], trial["timeout"],
+                trial["cutter"], trial["parameters"]), "Wrong V2 arm or configuration transaction")
+        return
     if trial.get("study") == "local-rate-01" and trial["cutter"] != "official":
         from local_rate import CUSTOM
         require(not events and CUSTOM[policy] == (trial["count"], trial["timeout"], trial["cutter"]),
