@@ -86,6 +86,18 @@ class PairedAnalysis(unittest.TestCase):
 
 
 class PublicRecords(unittest.TestCase):
+    def test_all_declared_batches_must_have_matching_ledger_boundaries(self):
+        t = dict(batch="r1", label="01-W3-30-100", count="30", timeout="4s")
+        batches = {"r1": {}}
+        self.assertEqual(replay_study.index_heights([t], [t], batches)[("r1", t["label"])], t)
+        for trials, heights, manifest in [
+            ([], [], batches), ([t], [t], {**batches, "r2": {}}),
+            ([t], [t, t], batches), ([t], [dict(t, timeout="200ms")], batches),
+            ([t], [dict(t, count="50")], batches), ([t], [dict(t, label="02")], batches),
+        ]:
+            with self.assertRaises(ValueError):
+                replay_study.index_heights(trials, heights, manifest)
+
     def test_reproduce_historical_question(self):
         path = Path(__file__).resolve().parents[1] / "docs/results/dynamic-01"
         self.assertEqual(plot_study.history(path), (9557, 8669))

@@ -151,7 +151,7 @@ def compute(directory):
     trials = table(directory, "trials")
     heights = table(directory, "heights")
     require(len(trials) == len(heights) == 64, "Unexpected trial count")
-    labels = {(h["batch"], h["label"]):h for h in heights}
+    labels = compact.index_heights(trials, heights, batches)
     fingerprint, scores = None, []
     for rep in REPS:
         group = [t for t in trials if int(t["rep"]) == rep]

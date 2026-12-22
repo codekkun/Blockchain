@@ -153,11 +153,25 @@ def replay(trial, records_, latest, heights, changes, samples, quota=14500, dura
     return clients, bins
 
 
+def index_heights(trials, heights, batches):
+    """Match every trial to exactly one boundary record in the declared batches."""
+    labels = {(r["batch"], r["label"]): r for r in heights}
+    expected = {(r["batch"], r["label"]) for r in trials}
+    require(trials and {r["batch"] for r in trials} == set(batches), "Missing or extra batch")
+    require(len(expected) == len(trials) == len(labels) == len(heights) and set(labels) == expected,
+            "Missing or duplicate ledger boundary")
+    for r in trials:
+        h = labels[r["batch"], r["label"]]
+        require(h["count"] == r["count"] and h["timeout"] == r["timeout"], "Wrong block parameters")
+    return labels
+
+
 def verify(directory, raw=None, batch=None):
     env = read(directory / "environment.json")
     trials, detail, changes, seconds, examples = (defaultdict(list) for _ in range(5))
-    heights = {(r["batch"], r["label"]): r for r in table(directory, "heights")}
-    for t in table(directory, "trials"):
+    rows = table(directory, "trials")
+    heights = index_heights(rows, table(directory, "heights"), env["batches"])
+    for t in rows:
         trials[t["batch"]].append(t)
     for name in ("phases", "segments", "high_intervals"):
         for r in table(directory, name):
