@@ -1,0 +1,6 @@
+services:
+  orderer.example.com:
+    environment:
+      ADAPTIVE_MODE: ${FEDCHAIN_CUTTER:?select off, idle or rate}
+    volumes:
+      - ../.deps/local-rate/orderer-adaptive:/usr/local/bin/orderer:ro

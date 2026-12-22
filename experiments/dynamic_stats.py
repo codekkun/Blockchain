@@ -30,6 +30,11 @@ def replay_batch(folder, rows):
 def tables_for(folder, rows, partial=False):
     trial = read(folder / rows[0]["label"] / "trial.json")
     study = trial.get("study")
+    if study == "local-rate-01":
+        from local_rate import validate
+        require(len(rows) == 1, "Local-rate requires one deployment per trial")
+        validate(folder / rows[0]["label"], trial)
+        return dict(trials=rows, pairs=[], heights=replay_batch(folder, rows))
     target = "Dual" if study in ("rush-01", "short-01") else "Grace-30" if study else "V1"
     switches = []
     sets = {}

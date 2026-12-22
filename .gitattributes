@@ -1,4 +1,6 @@
 *.sh text eol=lf
+experiments/localrate/*.patch text eol=lf -whitespace
+experiments/localrate/*.go text eol=lf
 **/builder/bin/* text eol=lf
 demo/data.js text eol=lf -diff linguist-generated=true
 docs/results/**/*.csv text eol=lf

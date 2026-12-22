@@ -229,6 +229,9 @@ def run(out, trial):
             done.set()
         resources.result()
     collect(out, start["height"], wall)
+    if trial.get("study") == "local-rate-01":
+        from local_rate import collect_cuts
+        collect_cuts(out, trial)
     result = audit(out)
     print(out.name, "audited", result["valid"], "/", result["n"],
           "validTPS", round(result["validTPS"], 2), "p95", result["p95Ms"], flush=True)

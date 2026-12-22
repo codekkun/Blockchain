@@ -130,6 +130,11 @@ class Live:
 
 def verify(out, trial, origin, stop, events):
     policy = trial["policy"]
+    if trial.get("study") == "local-rate-01" and trial["cutter"] != "official":
+        from local_rate import CUSTOM
+        require(not events and CUSTOM[policy] == (trial["count"], trial["timeout"], trial["cutter"]),
+                "Wrong local configuration or unexpected online update")
+        return
     if policy in FIXED_CONFIG:
         require(not events and (trial["count"], trial["timeout"]) == FIXED_CONFIG[policy],
                 "Unexpected fixed arm configuration")

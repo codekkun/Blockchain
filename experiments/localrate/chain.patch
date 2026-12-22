@@ -1,0 +1,77 @@
+--- a/orderer/consensus/etcdraft/chain.go
++++ b/orderer/consensus/etcdraft/chain.go
+@@ -564,6 +564,8 @@
+ }
+ 
+ func (c *Chain) run() {
++	local := c.newLocalCutter()
++	defer local.clear()
+ 	ticking := false
+ 	timer := c.clock.NewTimer(time.Second)
+ 	// we need a stopped timer rather than nil,
+@@ -644,6 +646,7 @@
+ 	}
+ 
+ 	becomeFollower := func() {
++		local.clear()
+ 		cancelProp()
+ 		c.blockInflight = 0
+ 		_ = c.support.BlockCutter().Cut()
+@@ -654,6 +657,10 @@
+ 	}
+ 
+ 	for {
++		var idleC <-chan time.Time
++		if submitC != nil && bc != nil {
++			idleC = local.alarm
++		}
+ 		select {
+ 		case s := <-submitC:
+ 			if s == nil {
+@@ -675,6 +682,14 @@
+ 			if err != nil {
+ 				c.logger.Errorf("Failed to order message: %s", err)
+ 				continue
++			}
++			if local.mode != "" {
++				// ordered has already validated and classified this message.
++				if config, _ := c.isConfig(s.req.Payload); config {
++					local.clear()
++				} else {
++					batches, pending = local.received(c, bc.number+1, batches, pending)
++				}
+ 			}
+ 			if pending {
+ 				startTimer() // no-op if timer is already started
+@@ -774,8 +789,21 @@
+ 				submitC = c.submitC
+ 			}
+ 
++		case <-idleC:
++			local.alarm = nil
++			stopTimer()
++			batch := c.support.BlockCutter().Cut()
++			if len(batch) > 0 {
++				local.emit(c, bc.number+1, len(batch), "idle")
++				c.propose(propC, bc, batch)
++				if c.blockInflight >= c.opts.MaxInflightBlocks {
++					submitC = nil
++				}
++			}
++
+ 		case <-timer.C():
+ 			ticking = false
++			local.disarm()
+ 
+ 			batch := c.support.BlockCutter().Cut()
+ 			if len(batch) == 0 {
+@@ -783,6 +811,9 @@
+ 				continue
+ 			}
+ 
++			if local.mode != "" {
++				local.emit(c, bc.number+1, len(batch), "timeout")
++			}
+ 			c.logger.Debugf("Batch timer expired, creating block")
+ 			c.propose(propC, bc, batch) // we are certain this is normal block, no need to block
+ 
