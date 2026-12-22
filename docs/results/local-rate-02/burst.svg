@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="480" viewBox="0 0 1120 480" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+<title>四次短峰  |  低载与高载的回执延迟</title>
+<rect x="0" y="0" width="1120.00" height="480" fill="white" rx="3"/>
+<text x="32" y="44" fill="#162e44" text-anchor="start" font-size="25" font-weight="700">四次短峰  |  低载与高载的回执延迟</text>
+<text x="32" y="77" fill="#496478" text-anchor="start" font-size="16" font-weight="400">回执 P95（ms），越低越好。浅色点是 5 次独立重复，竖线和数字为中位数。</text>
+<text x="218" y="124" fill="#162e44" text-anchor="start" font-size="18" font-weight="700">100 TPS</text>
+<line x1="218.00" x2="218.00" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="218.0" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">0</text>
+<line x1="292.44" x2="292.44" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="292.44444444444446" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">100</text>
+<line x1="366.89" x2="366.89" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="366.8888888888889" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">200</text>
+<line x1="441.33" x2="441.33" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="441.33333333333337" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">300</text>
+<line x1="515.78" x2="515.78" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="515.7777777777778" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">400</text>
+<text x="32" y="174" fill="#326596" text-anchor="start" font-size="17" font-weight="500">固定 30 · 4 s</text>
+<line x1="218.00" x2="553.00" y1="168" y2="168" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="441.33" cy="154" r="4.5" fill="#326596" opacity="0.53"><title>r1 · 300 ms</title></circle>
+<circle cx="447.29" cy="161" r="4.5" fill="#326596" opacity="0.53"><title>r2 · 308 ms</title></circle>
+<circle cx="448.78" cy="168" r="4.5" fill="#326596" opacity="0.53"><title>r3 · 310 ms</title></circle>
+<circle cx="448.03" cy="175" r="4.5" fill="#326596" opacity="0.53"><title>r4 · 309 ms</title></circle>
+<circle cx="519.50" cy="182" r="4.5" fill="#326596" opacity="0.53"><title>r5 · 405 ms</title></circle>
+<rect x="446.5333333333333" y="150" width="3.00" height="36" fill="#326596" rx="3"/>
+<text x="619" y="174" fill="#326596" text-anchor="end" font-size="18" font-weight="700">309</text>
+<text x="32" y="228" fill="#326596" text-anchor="start" font-size="17" font-weight="500">固定 50 · 50 ms</text>
+<line x1="218.00" x2="553.00" y1="222" y2="222" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="357.21" cy="208" r="4.5" fill="#326596" opacity="0.53"><title>r1 · 187 ms</title></circle>
+<circle cx="353.49" cy="215" r="4.5" fill="#326596" opacity="0.53"><title>r2 · 182 ms</title></circle>
+<circle cx="357.21" cy="222" r="4.5" fill="#326596" opacity="0.53"><title>r3 · 187 ms</title></circle>
+<circle cx="425.70" cy="229" r="4.5" fill="#326596" opacity="0.53"><title>r4 · 279 ms</title></circle>
+<circle cx="355.72" cy="236" r="4.5" fill="#326596" opacity="0.53"><title>r5 · 185 ms</title></circle>
+<rect x="355.7111111111111" y="204" width="3.00" height="36" fill="#326596" rx="3"/>
+<text x="619" y="228" fill="#326596" text-anchor="end" font-size="18" font-weight="700">187</text>
+<text x="32" y="282" fill="#326596" text-anchor="start" font-size="17" font-weight="500">固定 50 · 200 ms</text>
+<line x1="218.00" x2="553.00" y1="276" y2="276" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="437.61" cy="262" r="4.5" fill="#326596" opacity="0.53"><title>r1 · 295 ms</title></circle>
+<circle cx="436.12" cy="269" r="4.5" fill="#326596" opacity="0.53"><title>r2 · 293 ms</title></circle>
+<circle cx="439.84" cy="276" r="4.5" fill="#326596" opacity="0.53"><title>r3 · 298 ms</title></circle>
+<circle cx="442.82" cy="283" r="4.5" fill="#326596" opacity="0.53"><title>r4 · 302 ms</title></circle>
+<circle cx="442.82" cy="290" r="4.5" fill="#326596" opacity="0.53"><title>r5 · 302 ms</title></circle>
+<rect x="438.34444444444443" y="258" width="3.00" height="36" fill="#326596" rx="3"/>
+<text x="619" y="282" fill="#326596" text-anchor="end" font-size="18" font-weight="700">298</text>
+<text x="32" y="336" fill="#b24b1c" text-anchor="start" font-size="17" font-weight="500">Local-Rate V1</text>
+<line x1="218.00" x2="553.00" y1="330" y2="330" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="442.82" cy="316" r="4.5" fill="#b24b1c" opacity="0.53"><title>r1 · 302 ms</title></circle>
+<circle cx="437.61" cy="323" r="4.5" fill="#b24b1c" opacity="0.53"><title>r2 · 295 ms</title></circle>
+<circle cx="439.84" cy="330" r="4.5" fill="#b24b1c" opacity="0.53"><title>r3 · 298 ms</title></circle>
+<circle cx="441.33" cy="337" r="4.5" fill="#b24b1c" opacity="0.53"><title>r4 · 300 ms</title></circle>
+<circle cx="441.33" cy="344" r="4.5" fill="#b24b1c" opacity="0.53"><title>r5 · 300 ms</title></circle>
+<rect x="439.83333333333337" y="312" width="3.00" height="36" fill="#b24b1c" rx="3"/>
+<text x="619" y="336" fill="#b24b1c" text-anchor="end" font-size="18" font-weight="700">300</text>
+<text x="32" y="390" fill="#007669" text-anchor="start" font-size="17" font-weight="700">Local-Rate V2</text>
+<line x1="218.00" x2="553.00" y1="384" y2="384" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="287.23" cy="370" r="4.5" fill="#007669" opacity="0.53"><title>r1 · 93 ms</title></circle>
+<circle cx="292.44" cy="377" r="4.5" fill="#007669" opacity="0.53"><title>r2 · 100 ms</title></circle>
+<circle cx="300.63" cy="384" r="4.5" fill="#007669" opacity="0.53"><title>r3 · 111 ms</title></circle>
+<circle cx="301.38" cy="391" r="4.5" fill="#007669" opacity="0.53"><title>r4 · 112 ms</title></circle>
+<circle cx="500.89" cy="398" r="4.5" fill="#007669" opacity="0.53"><title>r5 · 380 ms</title></circle>
+<rect x="299.1333333333333" y="366" width="3.00" height="36" fill="#007669" rx="3"/>
+<text x="619" y="390" fill="#007669" text-anchor="end" font-size="18" font-weight="700">111</text>
+<text x="663" y="124" fill="#162e44" text-anchor="start" font-size="18" font-weight="700">250 TPS</text>
+<line x1="663.00" x2="663.00" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="663.0" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">0</text>
+<line x1="737.44" x2="737.44" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="737.4444444444445" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">100</text>
+<line x1="811.89" x2="811.89" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="811.8888888888889" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">200</text>
+<line x1="886.33" x2="886.33" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="886.3333333333334" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">300</text>
+<line x1="960.78" x2="960.78" y1="146" y2="405" stroke="#e7eef4" stroke-dasharray="none"/>
+<text x="960.7777777777778" y="426" fill="#496478" text-anchor="middle" font-size="14" font-weight="400">400</text>
+<line x1="663.00" x2="998.00" y1="168" y2="168" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="801.47" cy="154" r="4.5" fill="#326596" opacity="0.53"><title>r1 · 186 ms</title></circle>
+<circle cx="808.17" cy="161" r="4.5" fill="#326596" opacity="0.53"><title>r2 · 195 ms</title></circle>
+<circle cx="809.66" cy="168" r="4.5" fill="#326596" opacity="0.53"><title>r3 · 197 ms</title></circle>
+<circle cx="802.21" cy="175" r="4.5" fill="#326596" opacity="0.53"><title>r4 · 187 ms</title></circle>
+<circle cx="855.81" cy="182" r="4.5" fill="#326596" opacity="0.53"><title>r5 · 259 ms</title></circle>
+<rect x="806.6666666666666" y="150" width="3.00" height="36" fill="#326596" rx="3"/>
+<text x="1064" y="174" fill="#326596" text-anchor="end" font-size="18" font-weight="700">195</text>
+<line x1="663.00" x2="998.00" y1="222" y2="222" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="861.02" cy="208" r="4.5" fill="#326596" opacity="0.53"><title>r1 · 266 ms</title></circle>
+<circle cx="843.16" cy="215" r="4.5" fill="#326596" opacity="0.53"><title>r2 · 242 ms</title></circle>
+<circle cx="863.26" cy="222" r="4.5" fill="#326596" opacity="0.53"><title>r3 · 269 ms</title></circle>
+<circle cx="862.51" cy="229" r="4.5" fill="#326596" opacity="0.53"><title>r4 · 268 ms</title></circle>
+<circle cx="833.48" cy="236" r="4.5" fill="#326596" opacity="0.53"><title>r5 · 229 ms</title></circle>
+<rect x="859.5222222222222" y="204" width="3.00" height="36" fill="#326596" rx="3"/>
+<text x="1064" y="228" fill="#326596" text-anchor="end" font-size="18" font-weight="700">266</text>
+<line x1="663.00" x2="998.00" y1="276" y2="276" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="869.96" cy="262" r="4.5" fill="#326596" opacity="0.53"><title>r1 · 278 ms</title></circle>
+<circle cx="865.49" cy="269" r="4.5" fill="#326596" opacity="0.53"><title>r2 · 272 ms</title></circle>
+<circle cx="872.93" cy="276" r="4.5" fill="#326596" opacity="0.53"><title>r3 · 282 ms</title></circle>
+<circle cx="870.70" cy="283" r="4.5" fill="#326596" opacity="0.53"><title>r4 · 279 ms</title></circle>
+<circle cx="870.70" cy="290" r="4.5" fill="#326596" opacity="0.53"><title>r5 · 279 ms</title></circle>
+<rect x="869.2" y="258" width="3.00" height="36" fill="#326596" rx="3"/>
+<text x="1064" y="282" fill="#326596" text-anchor="end" font-size="18" font-weight="700">279</text>
+<line x1="663.00" x2="998.00" y1="330" y2="330" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="874.42" cy="316" r="4.5" fill="#b24b1c" opacity="0.53"><title>r1 · 284 ms</title></circle>
+<circle cx="874.42" cy="323" r="4.5" fill="#b24b1c" opacity="0.53"><title>r2 · 284 ms</title></circle>
+<circle cx="869.21" cy="330" r="4.5" fill="#b24b1c" opacity="0.53"><title>r3 · 277 ms</title></circle>
+<circle cx="870.70" cy="337" r="4.5" fill="#b24b1c" opacity="0.53"><title>r4 · 279 ms</title></circle>
+<circle cx="877.40" cy="344" r="4.5" fill="#b24b1c" opacity="0.53"><title>r5 · 288 ms</title></circle>
+<rect x="872.9222222222222" y="312" width="3.00" height="36" fill="#b24b1c" rx="3"/>
+<text x="1064" y="336" fill="#b24b1c" text-anchor="end" font-size="18" font-weight="700">284</text>
+<line x1="663.00" x2="998.00" y1="384" y2="384" stroke="#e7eef4" stroke-dasharray="none"/>
+<circle cx="826.03" cy="370" r="4.5" fill="#007669" opacity="0.53"><title>r1 · 219 ms</title></circle>
+<circle cx="849.86" cy="377" r="4.5" fill="#007669" opacity="0.53"><title>r2 · 251 ms</title></circle>
+<circle cx="841.67" cy="384" r="4.5" fill="#007669" opacity="0.53"><title>r3 · 240 ms</title></circle>
+<circle cx="852.83" cy="391" r="4.5" fill="#007669" opacity="0.53"><title>r4 · 255 ms</title></circle>
+<circle cx="983.86" cy="398" r="4.5" fill="#007669" opacity="0.53"><title>r5 · 431 ms</title></circle>
+<rect x="848.3555555555556" y="366" width="3.00" height="36" fill="#007669" rx="3"/>
+<text x="1064" y="390" fill="#007669" text-anchor="end" font-size="18" font-weight="700">251</text>
+<text x="32" y="461" fill="#496478" text-anchor="start" font-size="15" font-weight="400">每轮按计划请求序号合并同速率时段，仅统计成功回执。按时率和未成功请求另见分组表。</text>
+</svg>
