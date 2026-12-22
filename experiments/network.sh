@@ -115,7 +115,7 @@ fetch() {
 }
 batch() {
     local count=$1 timeout=$2
-    [[ $count =~ ^(10|20|30|40|50)$ && $timeout =~ ^(4s|100ms|200ms|500ms)$ ]] || return 2
+    [[ $count =~ ^(10|20|30|40|50)$ && $timeout =~ ^(4s|20ms|50ms|100ms|200ms|500ms)$ ]] || return 2
     org 1
     local tmp
     tmp=$(mktemp -d)

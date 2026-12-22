@@ -30,7 +30,7 @@ def replay_batch(folder, rows):
 def tables_for(folder, rows, partial=False):
     trial = read(folder / rows[0]["label"] / "trial.json")
     study = trial.get("study")
-    target = "Dual" if study == "rush-01" else "Grace-30" if study else "V1"
+    target = "Dual" if study in ("rush-01", "short-01") else "Grace-30" if study else "V1"
     switches = []
     sets = {}
     for row in rows:
@@ -46,9 +46,9 @@ def tables_for(folder, rows, partial=False):
     pairs = []
     for (name, rep, seed), arms in sets.items():
         expected = set(ONLINE) if name == "probe" else set(ONLINE) | set(FIXED)
-        if study == "rush-01":
-            from rush import POLICIES
-            expected = set(POLICIES)
+        if study in ("rush-01", "short-01"):
+            from rush import CHALLENGE, POLICIES, SHORT
+            expected = set(SHORT if study == CHALLENGE else POLICIES)
         elif study:
             from study import POLICIES
             expected = set(POLICIES)

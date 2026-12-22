@@ -8,7 +8,8 @@ ALL_ONLINE = (*ONLINE, "Grace-30", "Dual")
 FIXED_CONFIG = {name: (count, "4s") for name, count in FIXED.items()}
 FIXED_CONFIG["Fixed-50-200ms"] = (50, "200ms")
 FIXED_CONFIG["Fixed-20"] = (20, "4s")
-FIXED_CONFIG["Fixed-50-100ms"] = (50, "100ms")
+for ms in (20, 50, 100):
+    FIXED_CONFIG[f"Fixed-50-{ms}ms"] = (50, f"{ms}ms")
 GRACE_MS = 25_000
 MAX_GAP_MS = 1_500
 
