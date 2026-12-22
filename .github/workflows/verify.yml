@@ -40,7 +40,8 @@ jobs:
           python experiments/clock_check.py
           python experiments/clock_check.py docs/results/drain-01
           python experiments/plot_study.py --check
-          python experiments/build_demo.py --check
+          python experiments/build_demo.py --check --standalone runs/FedChain-Lab.html
+          cmp docs/FedChain-Lab.html runs/FedChain-Lab.html
           node --check demo/app.js
       - name: Check the Caliper workload
         run: |

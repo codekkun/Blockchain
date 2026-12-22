@@ -4,6 +4,10 @@
 
 这个项目使用真实 Hyperledger Fabric 网络和合成的模型信息。我们从 [FedChain 组内同步训练](https://www.vldb.org/pvldb/vol17/p966-hu.pdf#page=5)和[图 7 的区块打包实验](https://www.vldb.org/pvldb/vol17/p966-hu.pdf#page=11)出发，研究训练节点集中登记时是否值得动态调整。
 
+[单文件离线演示](docs/FedChain-Lab.html)　·　[研究报告](docs/FedChain-Report.pdf)　·　[答辩指南](docs/FedChain-Defense.pdf)　·　[原 dev 版本评审](docs/FedChain-dev-review.md)
+
+在 GitHub 打开单文件演示后，点击下载原文件，再用浏览器打开。更新演示源码后可执行 `python experiments/build_demo.py --check --standalone docs/FedChain-Lab.html` 重新生成。
+
 ## 课堂演示 · 平时要快，高峰要跟得上
 
 **平峰更快，高峰有代价。** 24 轮实验中，按 200 毫秒回执要求筛选，双档策略 Dual 在八组中领先。把固定 50 笔的打包超时再缩短后，独立复测 9 轮，结果改变了。固定超时 50 毫秒的平峰回执 P95 中位数为 **160 毫秒**，高峰 12,000 笔全部按时。Dual 的 P95 为 **126 毫秒**，缩短 21.25%，高峰 **10,921 笔按时（91.0%）**。按复测结果，200 毫秒要求下选固定，150 毫秒要求下只有 Dual 入围。两个时间要求均在实验前写入方案，来自课堂设定。
