@@ -22,14 +22,15 @@ def replay_batch(folder, rows):
         require(stale == row["mvcc"] and reads == row["versionedReads"], "Version replay failed")
         heights.append(dict(batch=folder.name, stale=stale, **h))
         events = read(out / "switches.json")
-        prior = dict(h, count=events[-1]["count"] if events else trial["count"])
+        final = events[-1] if events else trial
+        prior = dict(h, count=final["count"], timeout=final["timeout"])
     return heights
 
 
 def tables_for(folder, rows, partial=False):
     trial = read(folder / rows[0]["label"] / "trial.json")
     study = trial.get("study")
-    target = "Grace-30" if study else "V1"
+    target = "Dual" if study == "rush-01" else "Grace-30" if study else "V1"
     switches = []
     sets = {}
     for row in rows:
@@ -45,7 +46,10 @@ def tables_for(folder, rows, partial=False):
     pairs = []
     for (name, rep, seed), arms in sets.items():
         expected = set(ONLINE) if name == "probe" else set(ONLINE) | set(FIXED)
-        if study:
+        if study == "rush-01":
+            from rush import POLICIES
+            expected = set(POLICIES)
+        elif study:
             from study import POLICIES
             expected = set(POLICIES)
         require(partial or set(arms) == expected, "Incomplete comparison")

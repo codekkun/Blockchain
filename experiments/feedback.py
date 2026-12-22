@@ -4,16 +4,27 @@ from audit import records, require
 
 ONLINE = ("Feedback", "V1")
 FIXED = {"Fixed-10": 10, "Fixed-30": 30, "Fixed-50": 50}
-ALL_ONLINE = (*ONLINE, "Grace-30")
+ALL_ONLINE = (*ONLINE, "Grace-30", "Dual")
 FIXED_CONFIG = {name: (count, "4s") for name, count in FIXED.items()}
 FIXED_CONFIG["Fixed-50-200ms"] = (50, "200ms")
+FIXED_CONFIG["Fixed-20"] = (20, "4s")
+FIXED_CONFIG["Fixed-50-100ms"] = (50, "100ms")
 GRACE_MS = 25_000
 MAX_GAP_MS = 1_500
+
+
+def online_timeout(policy, count):
+    if policy == "Dual":
+        return {10: "100ms", 50: "200ms"}[count]
+    return "4s"
 
 
 def target(policy, current, rate, queued):
     if policy not in ALL_ONLINE:
         raise ValueError("Unknown feedback policy")
+    if policy == "Dual":
+        # Hysteresis keeps a noisy estimate near the threshold from flapping.
+        return 50 if rate >= 125 else 10 if rate < 80 else current
     if rate < 125:
         return 10
     if queued > max(20, .12 * rate):
@@ -83,7 +94,8 @@ class Controller:
             proposed = 30
         self.hits = 0 if busy else self.hits+1 if self.last == proposed else 1
         self.last = proposed
-        change = (not busy and proposed != self.current and self.hits >= 2 and tick-self.since >= 5000)
+        confirmations = 1 if self.policy == "Dual" and proposed == 50 else 2
+        change = (not busy and proposed != self.current and self.hits >= confirmations and tick-self.since >= 5000)
         result = dict(tick=tick, rate=rate, queued=q, busy=busy, current=self.current,
                       target=proposed, change=change)
         if change:
@@ -121,7 +133,7 @@ def verify(out, trial, origin, stop, events):
         require(not events and (trial["count"], trial["timeout"]) == FIXED_CONFIG[policy],
                 "Unexpected fixed arm configuration")
         return
-    require(trial["timeout"] == "4s", "Unexpected block timeout")
+    require(trial["timeout"] == online_timeout(policy, 10), "Unexpected block timeout")
     require(policy in ALL_ONLINE and trial["count"] == 10, "Unexpected online arm")
     streams = [read_samples(out / f"samples-{i}.csv") for i in range(10)]
     control = Controller(policy, origin)
@@ -152,7 +164,8 @@ def verify(out, trial, origin, stop, events):
         if row["change"]:
             require(index < len(events), "Decision without configuration")
             event = events[index]
-            require((event["decision"], event["count"], event["timeout"]) == (tick, row["target"], "4s")
+            require((event["decision"], event["count"], event["timeout"]) ==
+                    (tick, row["target"], online_timeout(policy, row["target"]))
                     and tick <= event["command"] <= event["returned"]
                     and event["command"] <= event["effective"] <= event["returned"]+1000,
                     "Switch timing or target mismatch")

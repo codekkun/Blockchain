@@ -160,7 +160,8 @@ def pressure(out, trial):
             if live and tick < origin + duration*1000:
                 count = live.poll(tick, pending is not None)
                 if count is not None:
-                    pending = pool.submit(submit_config, dict(count=count, timeout="4s",
+                    timeout = feedback.online_timeout(trial["policy"], count)
+                    pending = pool.submit(submit_config, dict(count=count, timeout=timeout,
                                                               online=True, decision=tick))
             if origin and switches and not pending and now() - origin >= switches[0][0]*1000:
                 _, count, timeout = switches.pop(0)
