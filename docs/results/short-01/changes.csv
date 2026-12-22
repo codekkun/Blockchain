@@ -1,0 +1,4 @@
+batch,label,count,timeout,block,decisionMs,effectiveMs
+short-01-r1,01-rush-Dual,50,200ms,76,13359,14333
+short-01-r2,03-rush-Dual,50,200ms,753,13443,14617
+short-01-r3,02-rush-Dual,50,200ms,534,13582,14805

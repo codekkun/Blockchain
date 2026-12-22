@@ -35,6 +35,8 @@ jobs:
           python experiments/compare_study.py --check
           python experiments/replay_study.py
           python experiments/drain.py check
+          python experiments/rush_results.py
+          python experiments/rush_results.py --challenge
           python experiments/clock_check.py
           python experiments/clock_check.py docs/results/drain-01
           python experiments/plot_study.py --check

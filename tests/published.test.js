@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Lab = require('../demo/core');
+const {rankLesson} = require('../demo/lesson');
 
 function read(name) {
     return fs.readFileSync(path.join(__dirname, '..', name), 'utf8').trim();
@@ -27,6 +28,39 @@ function table(name, study = 'reserve-01') {
 const source = read('demo/data.js').split('\n').at(-1);
 assert.ok(source.startsWith('window.FEDCHAIN=') && source.endsWith(';'));
 const data = JSON.parse(source.slice('window.FEDCHAIN='.length, -1));
+
+for (const [sample, study, size] of [[data.lesson,'rush-01',24],[data.short,'short-01',9]]) {
+test(study + ' agrees at every budget boundary and at the common cutoff', () => {
+    const {rows,ranges} = sample;
+    assert.equal(rows.length,size);
+    assert.equal(ranges[0].fromMs,0);
+    assert.equal(ranges.at(-1).toMs,null);
+    for (const row of rows) {
+        assert.equal(row.times.length,100);
+        assert.equal(row.times.filter(n=>n!==null && n<=1000).length,row.ready);
+        assert.equal(row.lowOK + row.highOK,row.ok);
+        assert.equal(row.highOK + row.highConflicts + row.highLate + row.highMissing,4000);
+    }
+    for (const r of table('choices',study)) {
+        const ranked = rankLesson(rows,r.budgetMs ? +r.budgetMs : null);
+        const item = ranked.find(t=>t.policy === r.policy);
+        assert.equal(item.passes,+r.passes);
+        assert.equal(item.ok,+r.ok);
+        assert.equal(item.selected,r.selected === 'True');
+    }
+    for (const r of ranges) {
+        for (const value of [r.fromMs, r.toMs]) {
+            const ranked = rankLesson(rows,value);
+            for (const [kind, dynamic] of [['dynamic',true],['fixed',false]]) {
+                const best = ranked.filter(t=>t.eligible && t.dynamic === dynamic);
+                const winners = best.filter(t=>t.ok === best[0].ok).map(t=>t.policy);
+                assert.deepEqual(winners.sort(),r[kind].split(' ').filter(Boolean).sort());
+            }
+        }
+    }
+});
+
+}
 
 test('each scenario, deadline and budget breakpoint reproduces Python selections', () => {
     assert.equal(data.requests, 1566000);

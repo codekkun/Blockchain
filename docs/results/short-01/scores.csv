@@ -1,0 +1,10 @@
+batch,label,policy,rep,ready,lowP95,lowSuccess,lowOK,highOK,ok,highConflicts,highMissing,highLate,outside,firstSwitchMs
+short-01-r1,01-rush-Dual,Dual,1,100,122,240,240,3737,3977,234,29,0,0,2333
+short-01-r1,02-rush-Fixed-50-50ms,Fixed-50-50ms,1,100,165,240,240,4000,4240,0,0,0,0,
+short-01-r1,03-rush-Fixed-50-20ms,Fixed-50-20ms,1,0,155,240,240,1052,1292,2319,65,564,0,
+short-01-r2,01-rush-Fixed-50-50ms,Fixed-50-50ms,2,100,160,240,240,4000,4240,0,0,0,0,
+short-01-r2,02-rush-Fixed-50-20ms,Fixed-50-20ms,2,0,526,240,240,560,800,2939,24,477,0,
+short-01-r2,03-rush-Dual,Dual,2,100,126,240,240,3611,3851,295,13,81,0,2617
+short-01-r3,01-rush-Fixed-50-20ms,Fixed-50-20ms,3,0,134,240,240,480,720,2909,41,570,0,
+short-01-r3,02-rush-Dual,Dual,3,100,146,240,240,3573,3813,356,23,48,0,2805
+short-01-r3,03-rush-Fixed-50-50ms,Fixed-50-50ms,3,100,160,240,240,4000,4240,0,0,0,0,

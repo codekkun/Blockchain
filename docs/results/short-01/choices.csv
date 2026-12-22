@@ -1,0 +1,16 @@
+budgetMs,policy,passes,eligible,ok,highOK,selected
+,Fixed-50-20ms,3,True,2812,2092,False
+,Fixed-50-50ms,3,True,12720,12000,True
+,Dual,3,True,11641,10921,False
+150,Fixed-50-20ms,1,False,2812,2092,False
+150,Fixed-50-50ms,0,False,12720,12000,False
+150,Dual,3,True,11641,10921,True
+200,Fixed-50-20ms,2,True,2812,2092,False
+200,Fixed-50-50ms,3,True,12720,12000,True
+200,Dual,3,True,11641,10921,False
+300,Fixed-50-20ms,2,True,2812,2092,False
+300,Fixed-50-50ms,3,True,12720,12000,True
+300,Dual,3,True,11641,10921,False
+400,Fixed-50-20ms,2,True,2812,2092,False
+400,Fixed-50-50ms,3,True,12720,12000,True
+400,Dual,3,True,11641,10921,False

@@ -1,0 +1,10 @@
+batch,label,intervals,utcReversals,minUtcStepMs,block,sameReceiptStepMs,minReceiptStepMs
+short-01-r1,01-rush-Dual,151,1,-1660,97,181,50
+short-01-r1,02-rush-Fixed-50-50ms,248,1,-803,180,483,42
+short-01-r1,03-rush-Fixed-50-20ms,423,1,-1208,671,67,25
+short-01-r2,01-rush-Fixed-50-50ms,263,1,-810,36,516,36
+short-01-r2,02-rush-Fixed-50-20ms,408,2,-1211,602,64,40
+short-01-r2,03-rush-Dual,153,1,-1203,725,65,51
+short-01-r3,01-rush-Fixed-50-20ms,450,1,-787,27,524,30
+short-01-r3,02-rush-Dual,156,1,-1398,556,220,38
+short-01-r3,03-rush-Fixed-50-50ms,250,1,-904,638,521,49

@@ -2,7 +2,19 @@
 
 设想 100 家机构各自训练模型，训练结束后把模型编号和存放地址登记到一条共享账本上。区块链会把多笔登记打包成块。高峰时每块装得太少容易积压，平峰时等太久又会拖慢确认。同一机构连续提交两个版本，两笔交易都进了区块，也可能只有一笔更新了状态。
 
-这个项目用合成数据模拟登记，在真实的 Hyperledger Fabric 网络上研究两个问题。
+这个项目使用真实 Hyperledger Fabric 网络和合成的模型信息。我们从 [FedChain 组内同步训练](https://www.vldb.org/pvldb/vol17/p966-hu.pdf#page=5)和[图 7 的区块打包实验](https://www.vldb.org/pvldb/vol17/p966-hu.pdf#page=11)出发，研究训练节点集中登记时是否值得动态调整。
+
+## 课堂演示 · 平时要快，高峰要跟得上
+
+**平峰更快，高峰有代价。** 24 轮实验中，按 200 毫秒回执要求筛选，双档策略 Dual 在八组中领先。把固定 50 笔的打包超时再缩短后，独立复测 9 轮，结果改变了。固定超时 50 毫秒的平峰回执 P95 中位数为 **160 毫秒**，高峰 12,000 笔全部按时。Dual 的 P95 为 **126 毫秒**，缩短 21.25%，高峰 **10,921 笔按时（91.0%）**。按复测结果，200 毫秒要求下选固定，150 毫秒要求下只有 Dual 入围。两个时间要求均在实验前写入方案，来自课堂设定。
+
+**演示用一分钟**　打开 `demo/index.html`，先点“不限”，再对比“200”和“300”。每次变化只对同一批实测数据重新筛选。再点“固定超时再缩短”，看更有竞争力的固定配置。最后在“聚合前的 100 个节点”观察八组实验中有多少本轮候选版本曾及时写入。
+
+**相对原版动态算法的改进**　八组实验中，Dual 三轮分别比 V1 多完成 285、206、128 笔按时登记。619 笔差额中，少了 490 笔版本冲突、49 笔未进块和 80 笔生效但逾期。两种策略都使用过去的请求计数，Dual 同时改变了触发规则和打包参数。
+
+[短超时复测](docs/results/short-01/README.md)　·　[八种配置与复核方法](docs/results/rush-01/README.md)　·　[实验前方案](docs/plans/rush-01.md)　·　[逐轮成绩](docs/results/rush-01/scores.csv)　·　[全部预算区间](docs/results/rush-01/ranges.csv)
+
+## 前期研究 · 高峰之间保留多少容量
 
 1. **高峰结束后，要不要立即缩小区块？** 我们在原有直接扩容策略 V1 上增加了一个规则，负载短暂回落时先保留每块 30 笔的上限，再观察下一个高峰。
 2. **给定确认时限和回执预算，实际选哪种配置？** 在三类负载下将新策略与五个对照配对运行，逐笔统计真正按时生效的登记，并单独验证停止发压对最后一个区块的影响。
@@ -17,6 +29,7 @@
 
 | 在页面里操作 | 可以核对什么 |
 |:---|:---|
+| 课堂演示 | 切换 24 轮升峰实验和 9 轮短超时对照，改变平峰回执上限。查看八组实验中每个模拟节点的本轮最终登记 |
 | 策略对比 | 改变高峰形态、生效期限和低负载成功回执 P95 上限，查看逐轮数据与入选策略，导出当前场景 CSV |
 | 负载回放 | 选择同步短峰第 1 次重复，第 35 秒比较 Grace-30 与 V1 的容量。点击配置生效时刻查看实测切换过程 |
 | 交易核验 | 找到 V1 组模拟机构 org21 在第 11.200 秒发出的交易，查看读版本过期后为什么账本状态没有改变 |
@@ -55,6 +68,8 @@ python experiments/compare_study.py --check
 python experiments/replay_study.py --batch reserve-01-waves-r1
 python experiments/replay_study.py
 python experiments/drain.py check
+python experiments/rush_results.py
+python experiments/rush_results.py --challenge
 python experiments/clock_check.py
 python experiments/clock_check.py docs/results/drain-01
 python experiments/plot_study.py --check
@@ -82,7 +97,7 @@ bash experiments/linux.sh quick.py --org org21
 | 部分 | 实现 |
 |:---|:---|
 | 合约 | [登记接口](fabric22/fabric-samples/chaincode/fedchain/go/contracts.go)沿用 FedChain 模型元数据结构，补充初始化、读写和序列化错误处理，[测试](fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go)核对前驱与失败行为 |
-| 负载与控制 | [请求生成](experiments/workload.js)、[发送相位](experiments/pace.js)、[在线控制](experiments/feedback.py)、[主实验](experiments/study.py)、[停发对照](experiments/drain.py) |
+| 负载与控制 | [请求生成](experiments/workload.js)、[发送相位](experiments/pace.js)、[在线控制](experiments/feedback.py)、[主实验](experiments/study.py)、[停发对照](experiments/drain.py)、[升峰与短超时](experiments/rush.py) |
 | 采集与复核 | [原生网络](experiments/native.py)、[实链短测](experiments/quick.py)、[请求对账](experiments/audit.py)、[逐笔重放](experiments/replay_study.py)、[统计检查](experiments/compare_study.py) |
 | 结果展示 | [离线演示](demo/)、[图表生成](experiments/plot_study.py)、[页面数据生成](experiments/build_demo.py) |
 

@@ -1,0 +1,485 @@
+{
+  "seed": 20261224,
+  "batches": {
+    "short-01-r1": {
+      "plan": [
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Dual",
+          "count": 10,
+          "timeout": "100ms",
+          "rep": 1,
+          "seed": 2120440824,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        },
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Fixed-50-50ms",
+          "count": 50,
+          "timeout": "50ms",
+          "rep": 1,
+          "seed": 2120440824,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        },
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Fixed-50-20ms",
+          "count": 50,
+          "timeout": "20ms",
+          "rep": 1,
+          "seed": 2120440824,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        }
+      ],
+      "git": "1ff99cdf2fce9919227fb8f7cf108ff6e49475e1",
+      "sha256": {
+        "experiments/compare_study.py": "999c78f7d3e7e7417f198f6504b1e987ea2866872dce6dc33eadff024dd5ee1b",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/clock.js": "fa12c51252b23360244a722d60a8355c972d82c1e46c9d52826cbfbf971be882",
+        "experiments/native.py": "4b5b8acc0cbe22bb76ed1ca8baa33426ed0e067fca7c4743637659b0c626d3df",
+        "experiments/drain.py": "a9ee0d4ba3d31d7a3bf2cd374c9cdd8b4040e7ea58ded1d77cfced1939ff40ab",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/linux.sh": "d07c6743cf256d7464685c8c0f8703650ceadc6b1c426ae23e41e496e20bd923",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/blocks.js": "c8d4f52db3964b1eaae6bf49b74819ac90cc963fd0be998a179e1b82345308fe",
+        "experiments/rush.py": "61751d305c0fa2782b1b438d65ef29781865adc2541c7a1b474e89c8f20a8c51",
+        "experiments/build_demo.py": "0963249b5eee547e4436b5ebf652944d3dc1f1ea3f1517445ed98577a15514d7",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/replay_study.py": "b1e29e2aa9d44b397c8499ff3f0467791925ea1b51768f61112b4d435e12bae7",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/report.py": "e18a1d02b163e829c144c3004d78053bd4f21389631511eb396f427245c11ed7",
+        "experiments/network.sh": "548d0cceb6de6d7badf24ded26ddd9790af815c2876aaefae7e9a9dd427adfda",
+        "experiments/quick.py": "65761d5cdebfc344ed37954b38f16ccb506e89b1826c88b67a2b36a638bc04cf",
+        "experiments/dynamic.py": "cb008f647d4848dc9e40e24da9a84a6910b6ef36cb2a161e515744a314aba7a1",
+        "experiments/study.py": "bab647d0ff57aff3370c62e7d91bc3ce2db693301a9846f4f6307039f04121fe",
+        "experiments/analyze_dynamic.py": "f76d9058beba743840077783a1ef0ef17324d2f8161c1b18bea1b7c22982a7b8",
+        "experiments/plot_study.py": "fe29f51752a045494292926847f2cd42c79da658fc9959db5138dbeadfecaa19",
+        "experiments/workload.js": "2297a7d75784a88a3215e67c245d07451c58e115d379036c75ce8e566fa35749",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/feedback.py": "c6859e6f7866caf737f5209ac526c8832b1360c63850ef3699527a71807fb1d4",
+        "experiments/audit.py": "8445df3b7c603ddc806c4dc3b3862c520aa6780be10f94a34e7b5c7e43b00be8",
+        "experiments/pace.js": "7055c711fa010a089017c242aa9158488cd21724bf589d8e4d9a6c831a6880d6",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+        "experiments/clock_check.py": "e11c0cd590237f800299b9b6aafa0871b72361f0677b253e2338925acd607fb4",
+        "experiments/dynamic_stats.py": "6f8946b2bf72b98181bc195d135f261d6fe65c2aa1c24b9a1d7df83d690b40c4",
+        "experiments/lab.py": "6f680c2edb3c11ccce8827203de99ccc6c8dad8c608d5e29f01f2a7ca7f1397a",
+        "experiments/run.py": "4549857a6875bf0998aa46c01bdc4d970d992f112f50005bdfbad46feb05da5f",
+        "experiments/evidence.py": "f653f8339ffe6023177c74e747cef4e7ba1d41d96a7f0948a71c66b43d1907fe",
+        ".deps/caliper/package-lock.json": "43800da70dec3dcbf9d0e0f5b4af92a9ac7a32d0a6f7b74d52d9e264f08ec244",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "4189ab3a19bc7582d04b26604ada97b79cf3681e762ba38de4cd42fa8a354284",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "4dc4f4b102ea06318b474c88c8f3f7671de78ea32e62cdfff422c3900a894480",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "9b427f10db814ea59cb1d7a6566c947069efbec9939eca94526481409c25ed39",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "f01e231d0e03a54f927dde401e06e7cefc4959732b30346be0094ef46d2dc29f",
+        "fabric22/fabric-samples/blockchain-network/builder/runner.go": "9b0b4791937f5bebb21bac500ecceecff7d54c283424c376768b6a0ab794c1b0",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/build": "052c314c429e3689c15b782e054b5ce682f481fe55ff1ffd6398939607023265",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/detect": "d9aa94ec54c7a866b40527b1d11be645db52a48f101c8cc26d50f1dc8cdce06c",
+        "fabric22/fabric-samples/blockchain-network/builder/core.yaml": "e769615a22cd778f92c8b5cf9e5b0299660cab1c9b2a4ce2624af651d898af20",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.mod": "8e15220de65410bdd43d1a2051eb55ffc2b6d2d84fdd037486f06db7556c901f",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.sum": "bf768debe3b2bacdc7103d3beabae17c67bdd3c5537c29372e75ae493ed8e9f4",
+        ".lab/builder/fedchain": "b52daf5078ea0e16dccb7709a54553ea4f812804cebff06720c3dc32b25b1896",
+        ".lab/builder/bin/run": "9d300cda660580c592d47b37eca242b3b1ca22da7c5f81eec7a52f5fa2c8fc86"
+      },
+      "dirty": false,
+      "backend": "native",
+      "clock": "CLOCK_MONOTONIC, Org1 log receipt",
+      "fabric": "peer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n Chaincode:\n  Base Docker Label: org.hyperledger.fabric\n  Docker Namespace: hyperledger\n\n",
+      "go": "go version go1.21.6 linux/amd64",
+      "python": "3.10.12",
+      "node": "v20.19.5",
+      "binaries": {
+        "peer": "5ae6f0bcd803335fe6dc9e891e0cd8ddc266ed868850af31812afe2530aca9e3",
+        "orderer": "eebe6fad43b09d58da72de1e04016fbdba7fc29bdbe7fed566747dfb1bee0d37",
+        "cryptogen": "927b57a0583f6a8a2ff827ee176a8d3d81b6aa471e101af4825132c79761208c",
+        "configtxgen": "5b44f2e86e604ba177f3367738aef6e8d490ef8afb5c7e846a5acc2411c44853",
+        "configtxlator": "c1feb5d45d402cf9c2b24322d21a18a65755ce0b9ee682fe0432a65a0e7a00d1"
+      }
+    },
+    "short-01-r2": {
+      "plan": [
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Fixed-50-50ms",
+          "count": 50,
+          "timeout": "50ms",
+          "rep": 2,
+          "seed": 1184118242,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        },
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Fixed-50-20ms",
+          "count": 50,
+          "timeout": "20ms",
+          "rep": 2,
+          "seed": 1184118242,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        },
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Dual",
+          "count": 10,
+          "timeout": "100ms",
+          "rep": 2,
+          "seed": 1184118242,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        }
+      ],
+      "git": "1ff99cdf2fce9919227fb8f7cf108ff6e49475e1",
+      "sha256": {
+        "experiments/compare_study.py": "999c78f7d3e7e7417f198f6504b1e987ea2866872dce6dc33eadff024dd5ee1b",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/clock.js": "fa12c51252b23360244a722d60a8355c972d82c1e46c9d52826cbfbf971be882",
+        "experiments/native.py": "4b5b8acc0cbe22bb76ed1ca8baa33426ed0e067fca7c4743637659b0c626d3df",
+        "experiments/drain.py": "a9ee0d4ba3d31d7a3bf2cd374c9cdd8b4040e7ea58ded1d77cfced1939ff40ab",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/linux.sh": "d07c6743cf256d7464685c8c0f8703650ceadc6b1c426ae23e41e496e20bd923",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/blocks.js": "c8d4f52db3964b1eaae6bf49b74819ac90cc963fd0be998a179e1b82345308fe",
+        "experiments/rush.py": "61751d305c0fa2782b1b438d65ef29781865adc2541c7a1b474e89c8f20a8c51",
+        "experiments/build_demo.py": "0963249b5eee547e4436b5ebf652944d3dc1f1ea3f1517445ed98577a15514d7",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/replay_study.py": "b1e29e2aa9d44b397c8499ff3f0467791925ea1b51768f61112b4d435e12bae7",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/report.py": "e18a1d02b163e829c144c3004d78053bd4f21389631511eb396f427245c11ed7",
+        "experiments/network.sh": "548d0cceb6de6d7badf24ded26ddd9790af815c2876aaefae7e9a9dd427adfda",
+        "experiments/quick.py": "65761d5cdebfc344ed37954b38f16ccb506e89b1826c88b67a2b36a638bc04cf",
+        "experiments/dynamic.py": "cb008f647d4848dc9e40e24da9a84a6910b6ef36cb2a161e515744a314aba7a1",
+        "experiments/study.py": "bab647d0ff57aff3370c62e7d91bc3ce2db693301a9846f4f6307039f04121fe",
+        "experiments/analyze_dynamic.py": "f76d9058beba743840077783a1ef0ef17324d2f8161c1b18bea1b7c22982a7b8",
+        "experiments/plot_study.py": "fe29f51752a045494292926847f2cd42c79da658fc9959db5138dbeadfecaa19",
+        "experiments/workload.js": "2297a7d75784a88a3215e67c245d07451c58e115d379036c75ce8e566fa35749",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/feedback.py": "c6859e6f7866caf737f5209ac526c8832b1360c63850ef3699527a71807fb1d4",
+        "experiments/audit.py": "8445df3b7c603ddc806c4dc3b3862c520aa6780be10f94a34e7b5c7e43b00be8",
+        "experiments/pace.js": "7055c711fa010a089017c242aa9158488cd21724bf589d8e4d9a6c831a6880d6",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+        "experiments/clock_check.py": "e11c0cd590237f800299b9b6aafa0871b72361f0677b253e2338925acd607fb4",
+        "experiments/dynamic_stats.py": "6f8946b2bf72b98181bc195d135f261d6fe65c2aa1c24b9a1d7df83d690b40c4",
+        "experiments/lab.py": "6f680c2edb3c11ccce8827203de99ccc6c8dad8c608d5e29f01f2a7ca7f1397a",
+        "experiments/run.py": "4549857a6875bf0998aa46c01bdc4d970d992f112f50005bdfbad46feb05da5f",
+        "experiments/evidence.py": "f653f8339ffe6023177c74e747cef4e7ba1d41d96a7f0948a71c66b43d1907fe",
+        ".deps/caliper/package-lock.json": "43800da70dec3dcbf9d0e0f5b4af92a9ac7a32d0a6f7b74d52d9e264f08ec244",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "4189ab3a19bc7582d04b26604ada97b79cf3681e762ba38de4cd42fa8a354284",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "4dc4f4b102ea06318b474c88c8f3f7671de78ea32e62cdfff422c3900a894480",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "9b427f10db814ea59cb1d7a6566c947069efbec9939eca94526481409c25ed39",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "f01e231d0e03a54f927dde401e06e7cefc4959732b30346be0094ef46d2dc29f",
+        "fabric22/fabric-samples/blockchain-network/builder/runner.go": "9b0b4791937f5bebb21bac500ecceecff7d54c283424c376768b6a0ab794c1b0",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/build": "052c314c429e3689c15b782e054b5ce682f481fe55ff1ffd6398939607023265",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/detect": "d9aa94ec54c7a866b40527b1d11be645db52a48f101c8cc26d50f1dc8cdce06c",
+        "fabric22/fabric-samples/blockchain-network/builder/core.yaml": "e769615a22cd778f92c8b5cf9e5b0299660cab1c9b2a4ce2624af651d898af20",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.mod": "8e15220de65410bdd43d1a2051eb55ffc2b6d2d84fdd037486f06db7556c901f",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.sum": "bf768debe3b2bacdc7103d3beabae17c67bdd3c5537c29372e75ae493ed8e9f4",
+        ".lab/builder/fedchain": "b52daf5078ea0e16dccb7709a54553ea4f812804cebff06720c3dc32b25b1896",
+        ".lab/builder/bin/run": "9d300cda660580c592d47b37eca242b3b1ca22da7c5f81eec7a52f5fa2c8fc86"
+      },
+      "dirty": false,
+      "backend": "native",
+      "clock": "CLOCK_MONOTONIC, Org1 log receipt",
+      "fabric": "peer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n Chaincode:\n  Base Docker Label: org.hyperledger.fabric\n  Docker Namespace: hyperledger\n\n",
+      "go": "go version go1.21.6 linux/amd64",
+      "python": "3.10.12",
+      "node": "v20.19.5",
+      "binaries": {
+        "peer": "5ae6f0bcd803335fe6dc9e891e0cd8ddc266ed868850af31812afe2530aca9e3",
+        "orderer": "eebe6fad43b09d58da72de1e04016fbdba7fc29bdbe7fed566747dfb1bee0d37",
+        "cryptogen": "927b57a0583f6a8a2ff827ee176a8d3d81b6aa471e101af4825132c79761208c",
+        "configtxgen": "5b44f2e86e604ba177f3367738aef6e8d490ef8afb5c7e846a5acc2411c44853",
+        "configtxlator": "c1feb5d45d402cf9c2b24322d21a18a65755ce0b9ee682fe0432a65a0e7a00d1"
+      }
+    },
+    "short-01-r3": {
+      "plan": [
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Fixed-50-20ms",
+          "count": 50,
+          "timeout": "20ms",
+          "rep": 3,
+          "seed": 132005265,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        },
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Dual",
+          "count": 10,
+          "timeout": "100ms",
+          "rep": 3,
+          "seed": 132005265,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        },
+        {
+          "study": "short-01",
+          "mode": "W3",
+          "scenario": "rush",
+          "policy": "Fixed-50-50ms",
+          "count": 50,
+          "timeout": "50ms",
+          "rep": 3,
+          "seed": 132005265,
+          "warmup": 4,
+          "checkVersions": true,
+          "stages": [
+            [
+              4,
+              20
+            ],
+            [
+              12,
+              20
+            ],
+            [
+              16,
+              250
+            ],
+            [
+              2,
+              250
+            ]
+          ]
+        }
+      ],
+      "git": "1ff99cdf2fce9919227fb8f7cf108ff6e49475e1",
+      "sha256": {
+        "experiments/compare_study.py": "999c78f7d3e7e7417f198f6504b1e987ea2866872dce6dc33eadff024dd5ee1b",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/clock.js": "fa12c51252b23360244a722d60a8355c972d82c1e46c9d52826cbfbf971be882",
+        "experiments/native.py": "4b5b8acc0cbe22bb76ed1ca8baa33426ed0e067fca7c4743637659b0c626d3df",
+        "experiments/drain.py": "a9ee0d4ba3d31d7a3bf2cd374c9cdd8b4040e7ea58ded1d77cfced1939ff40ab",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/linux.sh": "d07c6743cf256d7464685c8c0f8703650ceadc6b1c426ae23e41e496e20bd923",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/blocks.js": "c8d4f52db3964b1eaae6bf49b74819ac90cc963fd0be998a179e1b82345308fe",
+        "experiments/rush.py": "61751d305c0fa2782b1b438d65ef29781865adc2541c7a1b474e89c8f20a8c51",
+        "experiments/build_demo.py": "0963249b5eee547e4436b5ebf652944d3dc1f1ea3f1517445ed98577a15514d7",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/replay_study.py": "b1e29e2aa9d44b397c8499ff3f0467791925ea1b51768f61112b4d435e12bae7",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/report.py": "e18a1d02b163e829c144c3004d78053bd4f21389631511eb396f427245c11ed7",
+        "experiments/network.sh": "548d0cceb6de6d7badf24ded26ddd9790af815c2876aaefae7e9a9dd427adfda",
+        "experiments/quick.py": "65761d5cdebfc344ed37954b38f16ccb506e89b1826c88b67a2b36a638bc04cf",
+        "experiments/dynamic.py": "cb008f647d4848dc9e40e24da9a84a6910b6ef36cb2a161e515744a314aba7a1",
+        "experiments/study.py": "bab647d0ff57aff3370c62e7d91bc3ce2db693301a9846f4f6307039f04121fe",
+        "experiments/analyze_dynamic.py": "f76d9058beba743840077783a1ef0ef17324d2f8161c1b18bea1b7c22982a7b8",
+        "experiments/plot_study.py": "fe29f51752a045494292926847f2cd42c79da658fc9959db5138dbeadfecaa19",
+        "experiments/workload.js": "2297a7d75784a88a3215e67c245d07451c58e115d379036c75ce8e566fa35749",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/feedback.py": "c6859e6f7866caf737f5209ac526c8832b1360c63850ef3699527a71807fb1d4",
+        "experiments/audit.py": "8445df3b7c603ddc806c4dc3b3862c520aa6780be10f94a34e7b5c7e43b00be8",
+        "experiments/pace.js": "7055c711fa010a089017c242aa9158488cd21724bf589d8e4d9a6c831a6880d6",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+        "experiments/clock_check.py": "e11c0cd590237f800299b9b6aafa0871b72361f0677b253e2338925acd607fb4",
+        "experiments/dynamic_stats.py": "6f8946b2bf72b98181bc195d135f261d6fe65c2aa1c24b9a1d7df83d690b40c4",
+        "experiments/lab.py": "6f680c2edb3c11ccce8827203de99ccc6c8dad8c608d5e29f01f2a7ca7f1397a",
+        "experiments/run.py": "4549857a6875bf0998aa46c01bdc4d970d992f112f50005bdfbad46feb05da5f",
+        "experiments/evidence.py": "f653f8339ffe6023177c74e747cef4e7ba1d41d96a7f0948a71c66b43d1907fe",
+        ".deps/caliper/package-lock.json": "43800da70dec3dcbf9d0e0f5b4af92a9ac7a32d0a6f7b74d52d9e264f08ec244",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "4189ab3a19bc7582d04b26604ada97b79cf3681e762ba38de4cd42fa8a354284",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "4dc4f4b102ea06318b474c88c8f3f7671de78ea32e62cdfff422c3900a894480",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "9b427f10db814ea59cb1d7a6566c947069efbec9939eca94526481409c25ed39",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "f01e231d0e03a54f927dde401e06e7cefc4959732b30346be0094ef46d2dc29f",
+        "fabric22/fabric-samples/blockchain-network/builder/runner.go": "9b0b4791937f5bebb21bac500ecceecff7d54c283424c376768b6a0ab794c1b0",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/build": "052c314c429e3689c15b782e054b5ce682f481fe55ff1ffd6398939607023265",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/detect": "d9aa94ec54c7a866b40527b1d11be645db52a48f101c8cc26d50f1dc8cdce06c",
+        "fabric22/fabric-samples/blockchain-network/builder/core.yaml": "e769615a22cd778f92c8b5cf9e5b0299660cab1c9b2a4ce2624af651d898af20",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.mod": "8e15220de65410bdd43d1a2051eb55ffc2b6d2d84fdd037486f06db7556c901f",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.sum": "bf768debe3b2bacdc7103d3beabae17c67bdd3c5537c29372e75ae493ed8e9f4",
+        ".lab/builder/fedchain": "b52daf5078ea0e16dccb7709a54553ea4f812804cebff06720c3dc32b25b1896",
+        ".lab/builder/bin/run": "9d300cda660580c592d47b37eca242b3b1ca22da7c5f81eec7a52f5fa2c8fc86"
+      },
+      "dirty": false,
+      "backend": "native",
+      "clock": "CLOCK_MONOTONIC, Org1 log receipt",
+      "fabric": "peer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n Chaincode:\n  Base Docker Label: org.hyperledger.fabric\n  Docker Namespace: hyperledger\n\n",
+      "go": "go version go1.21.6 linux/amd64",
+      "python": "3.10.12",
+      "node": "v20.19.5",
+      "binaries": {
+        "peer": "5ae6f0bcd803335fe6dc9e891e0cd8ddc266ed868850af31812afe2530aca9e3",
+        "orderer": "eebe6fad43b09d58da72de1e04016fbdba7fc29bdbe7fed566747dfb1bee0d37",
+        "cryptogen": "927b57a0583f6a8a2ff827ee176a8d3d81b6aa471e101af4825132c79761208c",
+        "configtxgen": "5b44f2e86e604ba177f3367738aef6e8d490ef8afb5c7e846a5acc2411c44853",
+        "configtxlator": "c1feb5d45d402cf9c2b24322d21a18a65755ce0b9ee682fe0432a65a0e7a00d1"
+      }
+    }
+  }
+}

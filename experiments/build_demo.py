@@ -7,6 +7,7 @@ import re
 from audit import read, require
 from compare_study import PUBLISHED, compute, indexed_series, key, table
 import drain
+import rush_results
 from run import ROOT
 from study import POLICIES, TRACES
 
@@ -57,14 +58,26 @@ def data_script(data):
 def standalone(script):
     source = (DEMO / "index.html").read_text(encoding="utf8")
     for tag, replacement in [
-        ('<link rel="stylesheet" href="screen.css">', "<style>\n" +
-         (DEMO / "screen.css").read_text(encoding="utf8") + "</style>"),
+        *[(f'<link rel="stylesheet" href="{name}">', "<style>\n" +
+           (DEMO / name).read_text(encoding="utf8") + "</style>") for name in ("screen.css", "lesson.css")],
         *[(f'<script src="{name}"></script>', "<script>\n" + (script if name == "data.js" else
-           (DEMO / name).read_text(encoding="utf8")) + "</script>") for name in ("data.js", "core.js", "app.js")]
+           (DEMO / name).read_text(encoding="utf8")) + "</script>") for name in ("data.js", "core.js", "lesson.js", "app.js")]
     ]:
         require(source.count(tag) == 1, f"Missing or duplicate include: {tag}")
         source = source.replace(tag, replacement)
     return source
+
+
+def lesson_data(study):
+    directory = rush_results.PUBLISHED.parent / study
+    rush = rush_results.check(directory, study)
+    times = {}
+    for c in rush["candidates"]:
+        times.setdefault((c["rep"], c["policy"]), []).append(c["validFromEnd"])
+    rows = [dict(row, times=times[row["rep"], row["policy"]]) for row in rush["scores"]]
+    revision = next(iter(read(directory/"environment.json")["batches"].values()))["git"]
+    require(re.fullmatch(r"[0-9a-f]{40}", revision), "Unexpected rush revision")
+    return dict(revision=revision, rows=rows, ranges=rush["ranges"])
 
 
 def main():
@@ -79,6 +92,9 @@ def main():
     if supplement is None and args.directory.resolve() == PUBLISHED.resolve():
         supplement = drain.PUBLISHED
     data = collect(args.directory, supplement=supplement)
+    if args.directory.resolve() == PUBLISHED.resolve():
+        data["lesson"] = lesson_data(rush_results.STUDY)
+        data["short"] = lesson_data(rush_results.CHALLENGE)
     source = data_script(data)
     js = DEMO / "data.js"
     if args.check:

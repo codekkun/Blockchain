@@ -17,12 +17,13 @@
         'Grace-30': '沿用 V1 的扩容规则，峰后暂时保留 30 笔容量。'
     };
     const headings = {
+        lesson: ['训练节点集中提交更新，什么时候值得动态调整？', '模拟 100 个节点登记模型版本，每秒请求从 20 笔升至 250 笔。先比八种策略，再看更短的固定超时能否改变结论。'],
         compare: ['哪种配置能让更多模型登记按时生效？', '100 个模拟机构反复登记模型版本。先检查低负载时的回执延迟，再比较期限内生效的登记数量。'],
         replay: ['高峰来临时，区块容量怎么变？', '两种策略分别处理同一组请求。阴影标出计划高峰，阶梯线按观察到配置块的时刻变化。'],
         ledger: ['为什么进了区块，登记还会失败？', '沿着同一机构的交易记录，比较背书时读取的版本和验证前的最新版本，判断写入是否生效。'],
         tail: ['多发两秒，前面的登记会更快生效吗？', '独立补充实验，每秒 100 笔。两组都只统计同样的 900 笔登记，一组随后停发，另一组再发 200 笔。'],
         smoke: ['实际装块笔数会跟着上限变化吗？', '18 秒内发送 1,800 笔登记，切换配置两次。可查看独立短测样本，或导入本机刚完成的实链结果。'],
-        method: ['六种区块配置如何比较？', '研究联邦学习场景的链上登记环节，用合成的模型信息触发真实的链码调用、排序与账本验证。']
+        method: ['如何公平比较区块配置？', '研究联邦学习场景的链上登记环节，用合成的模型信息触发真实的链码调用、排序与账本验证。']
     };
     const arrow = '<span aria-hidden="true">→</span>';
     const download = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>';
@@ -50,11 +51,14 @@
         if (!data || data.counts.join() !== Lab.columns.join()) throw Error('数据文件缺失或版本不匹配');
         const n = Object.values(data.scenarios).reduce((a, b) => a + b.trials.length, 0);
         $('nav [href="#tail"]').hidden = !data.tail;
+        $('nav [href="#lesson"]').hidden = !data.lesson;
         const id = location.hash.slice(1);
-        state.view = Object.hasOwn(headings, id) && (id !== 'tail' || data.tail) ? id : 'compare';
-        $('#mode').textContent = id === 'smoke' ? '实链短测 · 1 轮' :
+        const home = data.lesson ? 'lesson' : 'compare';
+        state.view = Object.hasOwn(headings, id) && (id !== 'tail' || data.tail)
+            && (id !== 'lesson' || data.lesson) ? id : home;
+        $('#mode').textContent = state.view === 'lesson' ? '升峰实验 · 24 轮' : id === 'smoke' ? '实链短测 · 1 轮' :
             state.view === 'tail' ? '补充实验 · 64 轮' : `主实验 · ${n} 轮`;
-        const rev = state.view === 'tail' ? data.tail.revision : data.revision;
+        const rev = state.view === 'lesson' ? data.lesson.revision : state.view === 'tail' ? data.tail.revision : data.revision;
         $('#source').textContent = 'Hyperledger Fabric 2.2.15' + (id === 'smoke' ? ' · 短测单独计数' :
             ' · 测量版本 ' + rev.slice(0, 7));
         for (const a of document.querySelectorAll('nav a')) {
@@ -72,7 +76,7 @@
 
     function renderFilters() {
         const id = state.view;
-        $('#filters').hidden = id === 'method' || id === 'smoke';
+        $('#filters').hidden = id === 'method' || id === 'smoke' || id === 'lesson';
         if ($('#filters').hidden) return;
         const picker = (key, label, choices) =>
             `<div class="filter"><span>${label}</span><div class="toggle" role="group" aria-label="${label}">
@@ -100,7 +104,8 @@
 
     function render() {
         pause();
-        ({compare, replay, ledger, method, smoke, tail})[state.view]();
+        if (state.view === 'lesson') window.renderLesson($('#view'), data.lesson, data.short);
+        else ({compare, replay, ledger, method, smoke, tail})[state.view]();
     }
 
     function dotChart(rows) {
@@ -511,7 +516,12 @@
             ['在线配置切换', number(Lab.sum(trials.map(t => t.changes.length)))],
             ['偏差超过 5% 的轮次', number(trials.filter(t => t.error > 5).length)]
         ];
-        $('#view').innerHTML = `<section class="paper"><h2>一个问题，两个判据</h2>
+        $('#view').innerHTML = `${data.lesson ? `<section class="paper"><h2>课堂演示 · 固定配置够用吗？</h2>
+            <p>FedChain 在链下训练和保存模型，在链上登记模型信息。课堂演示把高峰末尾的 100 笔看作本轮最终提交，每个模拟节点取一笔。截止时间指高峰结束后等待多久再统计。观察到有效写入才计入，不能用旧版本补位。该项为补充分析，不参与排名，未执行真实聚合。</p>
+            <p>独立测试六种固定配置与两种动态策略。十个进程每次一起发出十笔，恰好能填满小块。计分前预热四秒，计分后继续发送两秒。每轮只统计同一批 240 笔平峰和 4,000 笔高峰请求。</p>
+            <p>回执上限是业务要求，打包超时是排序节点允许的等待时间。改变滑杆只会重新筛选实测结果。先看不限时的成绩，再看预设的 200 毫秒。只有两类都达标才能比较按时数量。</p>
+            <p>Dual 每半秒查看最近约两秒的发送速率。每秒达到 125 笔时切到 50 笔和 200 毫秒，连续两次低于 80 笔时恢复 10 笔和 100 毫秒。两次调整至少间隔五秒。本次只实测升峰。独立复测又比较了 20 和 50 毫秒两种固定打包超时，三次轮换顺序。用 <code>python experiments/rush_results.py</code> 复算八组实验，加 <code>--challenge</code> 复算短超时对照。</p>
+            </section>` : ''}<section class="paper"><h2>主实验 · 108 轮容量对照</h2>
             <p>高峰过后立刻缩小区块，下一个高峰是否更容易积压？实验对比 Grace-30 与 V1 的一秒内有效吞吐量，另外用六种策略共同回答给定延迟要求时应该选哪一种。</p>
             <div class="stats">${stats.map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>
             <div class="flow">${[['发送登记', '10 个 Caliper 进程，循环更新 100 个机构键。'],

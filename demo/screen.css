@@ -50,7 +50,7 @@ header { background: #fff; border-bottom: 1px solid var(--line); }
 .bar { min-height: 70px; justify-content: space-between; gap: 36px; }
 .brand { gap: 9px; font-size: 24px; font-weight: 750; letter-spacing: -.8px; }
 .brand svg { width: 34px; height: 34px; }
-nav { gap: clamp(18px, 3.2vw, 48px); color: var(--muted); }
+nav { gap: clamp(14px, 2.2vw, 38px); color: var(--muted); }
 nav a { height: 70px; display: grid; align-items: center; padding: 4px 3px 0; border-bottom: 3px solid transparent; font-weight: 600; }
 nav a:hover, nav [aria-current] { color: var(--blue); }
 nav [aria-current] { border-color: currentColor; }
@@ -347,8 +347,12 @@ dd { margin: 0; color: var(--muted); min-width: 0; }
     .methods td { padding: 9px 4px; }
     footer { font-size: 12px; }
 }
+@media (max-width: 465px) {
+    nav:has([href="#lesson"]:not([hidden])) { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; }
+    nav:has([href="#lesson"]:not([hidden])) a { text-align: center; height: 39px; font-size: 13px; }
+}
 @media (max-width: 350px) {
-    nav:has([href="#tail"]:not([hidden])) { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; }
+    nav:has([href="#tail"]:not([hidden])) { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; }
     nav:has([href="#tail"]:not([hidden])) a { text-align: center; height: 40px; font-size: 14px; }
 }
 @media print {

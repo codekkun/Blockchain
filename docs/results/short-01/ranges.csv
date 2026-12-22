@@ -1,0 +1,5 @@
+fromMs,toMs,dynamic,fixed,dynamicOK,fixedOK,difference
+0,125,,,,,
+126,154,Dual,,11641,,
+155,159,Dual,Fixed-50-20ms,11641,2812,8829
+160,,Dual,Fixed-50-50ms,11641,12720,-1079

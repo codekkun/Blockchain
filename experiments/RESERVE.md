@@ -2,6 +2,8 @@
 
 本页说明 `reserve-01`。研究问题、策略规则和统计判据见[实验前提交的方案](../docs/plans/reserve-01.md)。命令均从仓库根目录执行。**阅读和复核结果无需 Fabric。** 准备课堂演示时，先用本地浏览器打开 `demo/index.html`，保留整个 `demo` 目录。
 
+训练节点从平峰转到集中提交的演示见[八组升峰实验](../docs/results/rush-01/README.md)和[更短固定超时对照](../docs/results/short-01/README.md)。四项研究各自建网和计分，不能把不同批次的成绩合在一起排名。
+
 ## 只复核已发布的数据
 
 Python 3.10 或更高版本即可，不依赖第三方 Python 包。在 Linux 上把 `python` 替换为 `python3`。
@@ -12,6 +14,8 @@ python experiments/replay_study.py --batch reserve-01-waves-r1
 python experiments/replay_study.py
 python experiments/drain.py check
 python experiments/plot_study.py --check
+python experiments/rush_results.py
+python experiments/rush_results.py --challenge
 python experiments/build_demo.py --check
 python experiments/build_demo.py --standalone runs/FedChain-Lab.html
 ~~~
@@ -19,6 +23,7 @@ python experiments/build_demo.py --standalone runs/FedChain-Lab.html
 - 第一条检查研究计划、负载段、决策时刻、账本边界与样本，重新生成配对差、符号翻转结果和候选排名，逐行与发布表比较。
 - 第二、三条分别复核一个批次和全部交易。按工作进程和序号重建机构键，按区块及块内顺序重放有效写入，对每一秒、每一阶段和整轮重新计算延迟与吞吐量。解压在内存中完成。
 - 第四、五条检查补充实验全部 64 轮，重新计算旧数据中的峰首差距，核对报告中的四张图表。
+- 第六、七条分别核对 24 轮升峰实验与 9 轮短超时对照的逐笔数据、切换、入围区间与候选登记。
 - 最后两条检查网页内置数据并生成单文件演示。单文件含脚本、图表和数据，可单独拷走，打开时不请求远端服务。只有生成演示文件需要 Python，观看时不需要。
 - 公开记录保留计算所需的数值。全部交易 ID、原始载荷、机器路径、证书和客户端连接配置不随压缩记录发布。示例交易 ID 见 `cases.json`。公开表可核对计算和版本关系，不能代替对原始 Fabric 区块签名和每条日志的独立取证。
 
