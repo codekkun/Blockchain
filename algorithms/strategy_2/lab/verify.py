@@ -9,6 +9,7 @@ import io
 import json
 from pathlib import Path
 import shutil
+from statistics import mean
 
 from algorithms.interface import decide, new_trial
 from .metrics import replay
@@ -129,7 +130,7 @@ def verify_one(folder):
     cores = (hi["usage_usec"]-lo["usage_usec"]) / (hi["t"]-lo["t"]) / 1000
     frac = (hi["nr_throttled"]-lo["nr_throttled"]) / (hi["nr_periods"]-lo["nr_periods"])
     check(0 < cores < .16 and 0 <= frac <= 1, "CPU outside expected range")
-    return dict(result, trial=trial, mode=mode, switches=idx, cpu_tail_ms=cpu_tail,
+    return dict(result, batch=folder.parent.name, trial=trial, mode=mode, switches=idx, cpu_tail_ms=cpu_tail,
                 cores=cores, throttle_fraction=frac)
 
 
@@ -150,31 +151,44 @@ def verify(folder, create=False):
     return scores
 
 
-def compare(scores):
-    """Report 60 s trials only; never mix in a warm-up or pick a favorable repeat."""
+def group_trials(scores):
+    """Retain every 60 s repetition, in batch and trial order. Exclude warm-ups."""
     cells = {}
     for row in scores:
         if row["send_s"] == 60:
             key = row["mode"], row["target"]
-            check(key not in cells, "Multiple trials for a cell: report repetitions separately")
-            cells[key] = row
-    print("strategy   target    TPS    ratio    mean_s  coverage   drain_s  screen")
-    for (mode, target), row in sorted(cells.items()):
-        low = cells.get((mode, target - 100))
-        higher_delay = (low and min(row["coverage"], low["coverage"]) >= .95
-                        and row["all_delay"] >= low["all_delay"] * 1.2)
-        screen = "inconclusive"
-        if row["ratio"] >= .95 and not row["backlog"]:
-            screen = "tracking"
-        elif row["ratio"] < .95 and (row["backlog"] or higher_delay):
-            screen = "candidate"
-        delay = "NA" if row["all_delay"] is None else f'{row["all_delay"]:.3f}'
-        print(f'{mode:10} {target:4} {row["total"]:8.2f} {row["ratio"]:8.2%} '
-              f'{delay:>9} {row["coverage"]:8.2%} {row["drain_s"]:9.3f}  {screen}')
+            cells.setdefault(key, []).append(row)
+    return cells
+
+
+def classify(row, lower):
+    # A lower point may be missing, or may itself have divergent repeats.
+    # Use latency as evidence only if confirmed across all usable comparisons.
+    higher_delay = (lower and row["coverage"] >= .95 and
+                    all(low["coverage"] >= .95 and row["all_delay"] >= low["all_delay"] * 1.2
+                        for low in lower))
+    if row["ratio"] >= .95 and not row["backlog"]:
+        return "tracking"
+    if row["ratio"] < .95 and (row["backlog"] or higher_delay):
+        return "candidate"
+    return "inconclusive"
+
+
+def compare(scores):
+    cells = group_trials(scores)
+    print("batch        strategy target    TPS    ratio    mean_s  coverage   drain_s  screen")
+    for (mode, target), trials in sorted(cells.items()):
+        for row in trials:
+            screen = classify(row, cells.get((mode, target - 100)))
+            delay = "NA" if row["all_delay"] is None else f'{row["all_delay"]:.3f}'
+            print(f'{row["batch"]}/{row["trial"]} {mode:9} {target:4} {row["total"]:8.2f} '
+                  f'{row["ratio"]:8.2%} {delay:>9} {row["coverage"]:8.2%} {row["drain_s"]:9.3f}  {screen}')
     for mode in sorted({k[0] for k in cells}):
         if all((mode, t) in cells for t in (200, 300)):
-            avg = sum(cells[mode, t]["ratio"] for t in (200, 300)) / 2
-            print(f"{mode}  mean high-load attainment {avg:.2%}")
+            groups = [cells[mode, t] for t in (200, 300)]
+            first = mean(group[0]["ratio"] for group in groups)
+            avg = mean(mean(row["ratio"] for row in group) for group in groups)
+            print(f"{mode}  mean high-load attainment: first {first:.2%}, with repeats {avg:.2%}")
 
 
 def main():

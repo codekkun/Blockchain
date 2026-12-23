@@ -8,9 +8,26 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from .metrics import Row, business_ledger, join, measure, replay, summarize
+from .verify import classify, group_trials
 
 
 class MeasurementTests(unittest.TestCase):
+    def test_warmup_removed_and_both_directions_retained(self):
+        row = dict(mode="fixed", target=300, send_s=60)
+        second = dict(row, trial=2)
+        cells = group_trials([dict(row, send_s=30), row, second])
+        self.assertEqual(cells, {("fixed", 300): [row, second]})
+
+    def test_screen_requires_backlog_or_reliable_delay_evidence(self):
+        fast = dict(ratio=.95, coverage=1., all_delay=1., backlog=False)
+        self.assertEqual(classify(fast, None), "tracking")
+        slow = dict(fast, ratio=.94, all_delay=1.2)
+        self.assertEqual(classify(slow, [fast]), "candidate")
+        self.assertEqual(classify(slow, [fast, slow]), "inconclusive")
+        empty = dict(slow, coverage=0., all_delay=None)
+        self.assertEqual(classify(empty, [fast]), "inconclusive")
+        self.assertEqual(classify(dict(empty, backlog=True), [fast]), "candidate")
+
     def test_invalid_and_tail_count_in_whole_tps(self):
         rows = [Row(0, 200, 100, 7, 0, "VALID"),
                 Row(900, 1300, 1250, 8, 11, "MVCC_READ_CONFLICT"),
