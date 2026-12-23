@@ -187,6 +187,20 @@ def classify(row, lower):
     return "inconclusive"
 
 
+def decision_check(folder):
+    """Compare policies on a common history, stopping at the first divergence."""
+    v1, v2 = (new_trial("strategy_2." + m) for m in ("v001", "v002"))
+    check(v1 is not None and v2 is not None, "Missing strategy")
+    observations = read(folder / "trial.json")["observations"]
+    for obs in observations:
+        args = (obs["sent"], obs["throughput"], obs["latency"], obs["pending"], obs["current"])
+        a, b = decide(v1, *args), decide(v2, *args)
+        if a != b:
+            return f'first difference at {obs["ms"]} ms: v001={a}, v002={b}'
+        check(a == obs["choice"], "Inconsistent common history")
+    return f"same over {len(observations)} decisions"
+
+
 def compare(scores):
     cells = group_trials(scores)
     print("batch        strategy target    TPS    ratio    mean_s  coverage   drain_s  screen")
@@ -219,7 +233,12 @@ def main():
     else:
         batches = sorted(opts.results.glob("*/scores.csv"))
         check(batches, "No results")
-        compare([score for table in batches for score in verify(table.parent)])
+        scores = [score for table in batches for score in verify(table.parent)]
+        compare(scores)
+        for row in scores:
+            if row["mode"] in ("v001", "v002") and row["send_s"] == 60:
+                path = opts.results / row["batch"] / f'{row["trial"]}-{row["mode"]}-{row["target"]}'
+                print(path.parent.name, path.name, decision_check(path))
 
 
 if __name__ == "__main__":

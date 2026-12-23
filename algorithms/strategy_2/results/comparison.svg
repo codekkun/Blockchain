@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="674" viewBox="0 0 1020 674" role="img">
+<title>排序节点限 0.15 核的全程总进块吞吐、确认延迟与覆盖率</title>
+<rect width="100%" height="100%" rx="14" fill="#F6F8FC"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="28" y="41" fill="#152A43" font-size="25" font-weight="600" text-anchor="start">每秒能处理多少笔交易？</text>
+<text x="985" y="39" fill="#445976" font-size="16" font-weight="400" text-anchor="end">Fabric 2.2.15    /    Orderer 0.15 核    /    每轮发压 60 秒</text>
+<text x="30" y="84" fill="#445976" font-size="16" font-weight="600" text-anchor="start">输入 TPS</text>
+<text x="151" y="84" fill="#445976" font-size="16" font-weight="600" text-anchor="start">策略</text>
+<text x="290" y="84" fill="#445976" font-size="16" font-weight="600" text-anchor="start">总进块 TPS（含排空）</text>
+<text x="737" y="84" fill="#445976" font-size="16" font-weight="600" text-anchor="start">平均确认时间</text>
+<text x="895" y="84" fill="#445976" font-size="16" font-weight="600" text-anchor="start">确认覆盖率</text>
+<rect x="16" y="98" width="988" height="118" fill="white" rx="8"/>
+<text x="30" y="154" fill="#152A43" font-size="24" font-weight="600" text-anchor="start">100</text>
+<text x="30" y="178" fill="#445976" font-size="15" font-weight="400" text-anchor="start">首轮</text>
+<text x="151" y="128" fill="#596C85" font-size="17" font-weight="600" text-anchor="start">固定 10</text>
+<rect x="290" y="114" width="175.0" height="15" rx="3" fill="#596C85"/>
+<text x="475" y="128" fill="#596C85" font-size="16" font-weight="600" text-anchor="start">99.98</text>
+<text x="835" y="128" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">0.095 s</text>
+<text x="975" y="128" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">100.0%</text>
+<text x="151" y="163" fill="#2A65CA" font-size="17" font-weight="600" text-anchor="start">原版 v001</text>
+<rect x="290" y="149" width="174.9" height="15" rx="3" fill="#2A65CA"/>
+<text x="475" y="163" fill="#2A65CA" font-size="16" font-weight="600" text-anchor="start">99.96</text>
+<text x="835" y="163" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">0.213 s</text>
+<text x="975" y="163" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">100.0%</text>
+<text x="151" y="198" fill="#00796B" font-size="17" font-weight="600" text-anchor="start">改进 v002</text>
+<rect x="290" y="184" width="174.8" height="15" rx="3" fill="#00796B"/>
+<text x="475" y="198" fill="#00796B" font-size="16" font-weight="600" text-anchor="start">99.89</text>
+<text x="835" y="198" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">0.115 s</text>
+<text x="975" y="198" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">100.0%</text>
+<rect x="16" y="224" width="988" height="118" fill="white" rx="8"/>
+<text x="30" y="280" fill="#152A43" font-size="24" font-weight="600" text-anchor="start">200</text>
+<text x="30" y="304" fill="#445976" font-size="15" font-weight="400" text-anchor="start">首轮</text>
+<text x="151" y="254" fill="#596C85" font-size="17" font-weight="600" text-anchor="start">固定 10</text>
+<rect x="290" y="240" width="262.4" height="15" rx="3" fill="#596C85"/>
+<text x="562" y="254" fill="#596C85" font-size="16" font-weight="600" text-anchor="start">149.92</text>
+<text x="835" y="254" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">10.892 s</text>
+<text x="975" y="254" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">99.3%</text>
+<text x="151" y="289" fill="#2A65CA" font-size="17" font-weight="600" text-anchor="start">原版 v001</text>
+<rect x="290" y="275" width="327.0" height="15" rx="3" fill="#2A65CA"/>
+<text x="627" y="289" fill="#2A65CA" font-size="16" font-weight="600" text-anchor="start">186.85</text>
+<text x="835" y="289" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">0.568 s</text>
+<text x="975" y="289" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">99.7%</text>
+<text x="151" y="324" fill="#00796B" font-size="17" font-weight="600" text-anchor="start">改进 v002</text>
+<rect x="290" y="310" width="229.0" height="15" rx="3" fill="#00796B"/>
+<text x="529" y="324" fill="#00796B" font-size="16" font-weight="600" text-anchor="start">130.84</text>
+<text x="835" y="324" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">29.563 s</text>
+<text x="975" y="324" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">98.1%</text>
+<rect x="16" y="350" width="988" height="118" fill="white" rx="8"/>
+<text x="30" y="406" fill="#152A43" font-size="24" font-weight="600" text-anchor="start">200</text>
+<text x="30" y="430" fill="#445976" font-size="15" font-weight="400" text-anchor="start">复验 1</text>
+<text x="151" y="380" fill="#596C85" font-size="17" font-weight="600" text-anchor="start">固定 10</text>
+<rect x="290" y="366" width="244.1" height="15" rx="3" fill="#596C85"/>
+<text x="544" y="380" fill="#596C85" font-size="16" font-weight="600" text-anchor="start">139.47</text>
+<text x="835" y="380" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">15.796 s</text>
+<text x="975" y="380" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">99.3%</text>
+<text x="151" y="415" fill="#2A65CA" font-size="17" font-weight="600" text-anchor="start">原版 v001</text>
+<rect x="290" y="401" width="263.4" height="15" rx="3" fill="#2A65CA"/>
+<text x="563" y="415" fill="#2A65CA" font-size="16" font-weight="600" text-anchor="start">150.53</text>
+<text x="835" y="415" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">21.844 s*</text>
+<text x="975" y="415" fill="#AC4206" font-size="16" font-weight="400" text-anchor="end">84.2%</text>
+<text x="151" y="450" fill="#00796B" font-size="17" font-weight="600" text-anchor="start">改进 v002</text>
+<rect x="290" y="436" width="301.1" height="15" rx="3" fill="#00796B"/>
+<text x="601" y="450" fill="#00796B" font-size="16" font-weight="600" text-anchor="start">172.07</text>
+<text x="835" y="450" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">0.545 s*</text>
+<text x="975" y="450" fill="#AC4206" font-size="16" font-weight="400" text-anchor="end">91.7%</text>
+<rect x="16" y="476" width="988" height="118" fill="white" rx="8"/>
+<text x="30" y="532" fill="#152A43" font-size="24" font-weight="600" text-anchor="start">300</text>
+<text x="30" y="556" fill="#445976" font-size="15" font-weight="400" text-anchor="start">首轮</text>
+<text x="151" y="506" fill="#596C85" font-size="17" font-weight="600" text-anchor="start">固定 10</text>
+<rect x="290" y="492" width="175.5" height="15" rx="3" fill="#596C85"/>
+<text x="476" y="506" fill="#596C85" font-size="16" font-weight="600" text-anchor="start">100.31</text>
+<text x="835" y="506" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">31.963 s*</text>
+<text x="975" y="506" fill="#AC4206" font-size="16" font-weight="400" text-anchor="end">25.9%</text>
+<text x="151" y="541" fill="#2A65CA" font-size="17" font-weight="600" text-anchor="start">原版 v001</text>
+<rect x="290" y="527" width="154.8" height="15" rx="3" fill="#2A65CA"/>
+<text x="455" y="541" fill="#2A65CA" font-size="16" font-weight="600" text-anchor="start">88.43</text>
+<text x="835" y="541" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">35.063 s*</text>
+<text x="975" y="541" fill="#AC4206" font-size="16" font-weight="400" text-anchor="end">15.1%</text>
+<text x="151" y="576" fill="#00796B" font-size="17" font-weight="600" text-anchor="start">改进 v002</text>
+<rect x="290" y="562" width="166.3" height="15" rx="3" fill="#00796B"/>
+<text x="466" y="576" fill="#00796B" font-size="16" font-weight="600" text-anchor="start">95.04</text>
+<text x="835" y="576" fill="#152A43" font-size="16" font-weight="400" text-anchor="end">29.086 s*</text>
+<text x="975" y="576" fill="#AC4206" font-size="16" font-weight="400" text-anchor="end">10.7%</text>
+<text x="30" y="643" fill="#445976" font-size="16" font-weight="400" text-anchor="start">每笔业务交易首次进块计一次，含有效和无效交易。* 回执覆盖不足 95%，仅列样本均值，不用来比较延迟。</text>
+</g>
+</svg>

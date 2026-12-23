@@ -17,7 +17,7 @@ python -B -m algorithms.strategy_2.lab.chart
 - `rows.csv.gz` 每行对应一次业务请求，时间为相对最早发压进程起点的毫秒数。`sent_ms` 为发送，`end_ms` 为客户端返回，`commit_ms` 为 Org1 提交日志到达观测进程的时刻。`block`、`code`、`status` 分别为块号、链上校验码和 SDK 状态。未进块的请求不能进入总吞吐量。客户端超时后实际进块的请求仍会计入。
 - `trial.json` 记录参数、原始数据校验值、观测、决策、配置块、相对生效时间和 CPU 采样。`quota` 的计数差覆盖 Caliper 启停，`scores.csv` 的平均用核数取最靠近发压起点与末笔进块的两个样本计算。0.15 是上限，实际消耗可低于此值。
 
-表中 `blocks` 是含首次进块业务交易的区块数，`slot_blocks` 还包含只有重复交易的业务块。用 `retry_ms` 记录含重复广播的块时间，`retries` 按块号记录重复笔数。主指标 `total` 以最后一笔首次进块计时；辅助列 `through_last_slot_tps` 分子相同，分母延长到最后一个含本轮广播的业务块（`last_slot_ms`）。两列都排除配置块。确认覆盖率 `coverage` 的分母为实际发出的全部请求，含边界后的尾部发送。
+表中 `blocks` 是含首次进块业务交易的区块数，`slot_blocks` 还包含只有重复交易的业务块。用 `retry_ms` 记录含重复广播的块时间，`retries` 按块号记录重复笔数。主指标 `total` 以最后一笔首次进块计时。辅助列 `through_last_slot_tps` 分子相同，分母延长到最后一个含本轮广播的业务块（`last_slot_ms`）。两列都排除配置块。确认覆盖率 `coverage` 的分母为实际发出的全部请求，含边界后的尾部发送。
 
 第一条是单元测试，第二条复算 `scores.csv`，第三条重绘 `comparison.svg`。核验会重放每次策略调用并检查实际配置变化、前后高度差和 CPU 采样。在线采集时已逐项比对交易 ID、参数、校验码和区块顺序。离线文件去掉了身份、业务参数、绝对时间与交易 ID，不能替代原始账本的独立审计。
 
@@ -37,7 +37,6 @@ python -B -m algorithms.strategy_2.lab.chart
 
 ```bash
 set -euo pipefail
-repo="$PWD"
 base=$(mktemp -d)
 git archive 1ff99cdf2fce9919227fb8f7cf108ff6e49475e1 experiments fabric22 .deps/caliper | tar -x -C "$base"
 cp benchmark/package.json benchmark/package-lock.json "$base/.deps/caliper/"
