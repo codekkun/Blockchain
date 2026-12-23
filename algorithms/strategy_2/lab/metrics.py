@@ -146,11 +146,52 @@ def replay(path, seconds, target):
     return summarize(rows, seconds, target)
 
 
+def business_ledger(out, audit):
+    """Validate each physical slot before counting the first commit per TxID."""
+    import re
+    from collections import Counter
+    start, end = [int(audit.read(out / f"{f}.json")["height"]) for f in ("start", "end")]
+    times = list(audit.records(out / "observed.jsonl"))
+    _require([h for h, _ in times] == list(range(start, end)), "Missing commit timestamps")
+    _require(all(a[1] <= b[1] for a, b in zip(times, times[1:])), "Nonmonotonic commit")
+    times = dict(times)
+    sizes = [(int(h), int(n)) for h, n in re.findall(
+        r"\[mychannel\] Committed block \[(\d+)\] with (\d+)", (out / "peer.log").read_text())]
+    _require([h for h, _ in sizes] == list(times), "Missing or repeated log records")
+    entries = iter(audit.records(out / "blocks.jsonl"))
+    configs = iter(audit.read(out / "events.json"))
+    capacity, unique, repeated = 10, {}, Counter()
+    for height, n in sizes:
+        _require(0 < n <= capacity, "Impossible block occupancy")
+        for index in range(n):
+            tx = next(entries)
+            _require(tx["height"] == height, "Wrong block height")
+            if "count" in tx:
+                event = next(configs)
+                _require(n == 1 and tx["code"] == 0 and tx["timeout"] == event["timeout"] == "4s"
+                         and tx["count"] == event["count"] and event["block"] == height,
+                         "Unexpected configuration block")
+                capacity = tx["count"]
+                continue
+            _require(tx["index"] == index and tx["code"] in range(256), "Bad transaction")
+            key = tx["txid"]
+            if key in unique:
+                _require(tx["code"] == 9 and all(tx[k] == unique[key][k] for k in ("org", "hash")),
+                         "Unexplained duplicate ID")
+                repeated[height] += 1
+            else:
+                _require(tx["code"] != 9, "Duplicate without first occurrence")
+                unique[key] = dict(tx, commit=times[height])
+    _require(next(entries, None) is None and next(configs, None) is None, "Extra ledger records")
+    (out / "retries.json").write_text(json.dumps(repeated) + "\n")
+    return unique
+
+
 def measure(out, seconds, target):
-    """Call the pinned native harness's height, config, TxID and block-count checks."""
+    """Match client receipts with verified, unique business submissions."""
     import audit
     out = Path(out)
-    transactions, _, _ = audit.ledger(out, {"count": 10})
+    transactions = business_ledger(out, audit)
     rows = join(out, transactions)
     metrics = summarize(rows, seconds, target)
     path = out / "rows.csv.gz"

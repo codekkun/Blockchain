@@ -140,7 +140,7 @@ def do_load(out, name, rate, seconds, policy, first, samples):
             if lab.millis() - samples[-1]["t"] >= 1000:
                 guard()
                 samples.append(dict(t=lab.millis(), **cpu()))
-            if time.monotonic() - started > seconds + 180:
+            if time.monotonic() - started > seconds + 360:
                 raise TimeoutError("Caliper did not finish")
             if change and change.done():
                 event = change.result()

@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from .metrics import Row, join, measure, replay, summarize
+from .metrics import Row, business_ledger, join, measure, replay, summarize
 
 
 class MeasurementTests(unittest.TestCase):
@@ -52,8 +52,8 @@ class MeasurementTests(unittest.TestCase):
                 (out / f"start-{worker}.txt").write_text(str(100 + worker))
                 records = [[key, 150 + worker, "org1", worker], [key, 2120, "VALID", "", 0, 0]]
                 (out / f"tx-{worker}.jsonl").write_text("".join(json.dumps(r)+"\n" for r in records))
-            fake = SimpleNamespace(ledger=lambda *args: (txs, [], {}))
-            with patch.dict(sys.modules, audit=fake):
+            with patch.dict(sys.modules, audit=SimpleNamespace()), \
+                    patch(__package__ + ".metrics.business_ledger", return_value=txs):
                 result = measure(out, 1, 10)
             self.assertEqual(replay(out / "rows.csv.gz", 1, 10), result)
             self.assertEqual(result["total"], 5)
@@ -62,3 +62,22 @@ class MeasurementTests(unittest.TestCase):
                 f.write(json.dumps(records[0])+"\n")
             with self.assertRaises(ValueError):
                 join(out, txs)
+
+    def test_retries_require_a_prior_record_and_a_duplicate_validation_code(self):
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root)
+            (out / "peer.log").write_text("[mychannel] Committed block [7] with 1\n"
+                                           "[mychannel] Committed block [8] with 1\n")
+            tx = dict(txid="x", org="org1", hash="abc", code=11, height=7, index=0)
+            retry = dict(tx, height=8, code=9)
+            tables = {"start.json": {"height": 7}, "end.json": {"height": 9},
+                      "events.json": [], "observed.jsonl": [[7, 100], [8, 200]],
+                      "blocks.jsonl": [tx, retry]}
+            audit = SimpleNamespace(read=lambda p: tables[p.name], records=lambda p: tables[p.name])
+            unique = business_ledger(out, audit)
+            self.assertEqual(len(unique), 1)
+            self.assertEqual(unique["x"]["commit"], 100)
+            self.assertEqual(json.loads((out / "retries.json").read_text()), {"8": 1})
+            retry["code"] = 11
+            with self.assertRaises(ValueError):
+                business_ledger(out, audit)

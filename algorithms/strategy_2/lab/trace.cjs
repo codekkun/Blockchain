@@ -12,16 +12,19 @@ const millis = () => Number(process.hrtime.bigint() / 1000000n) + offset;
 // Keep these on the same monotonic clock as the ledger observer across WSL wall-clock steps.
 // Only processes launched for this benchmark load this module. The host clock is untouched.
 Date.now = millis;
-// fabric-network 2.2.12 starts its event timer before the Orderer ack. A timeout
-// may reject that promise before the SDK awaits it. Keep the diagnostic and let
-// submit() report the actual result. Any other rejection is still fatal.
-process.on('unhandledRejection', err => {
-    if (err?.name !== 'TimeoutError' || !err.transactionId ||
-        !String(err.message).startsWith('Event strategy not satisfied within the timeout period.')) {
-        throw err;
-    }
-    console.warn('Early Fabric event timeout', err.transactionId);
-});
+// fabric-network 2.2.12 listens before awaiting the Orderer ack. Attach a
+// diagnostic rejection handler immediately, otherwise Node may kill a worker
+// on an early conflict/timeout. Do not replace or resolve the original promise:
+// waitForEvents() must still observe the original failure.
+const { TransactionEventHandler } =
+    require('fabric-network/lib/impl/event/transactioneventhandler');
+const listen = TransactionEventHandler.prototype.startListening;
+TransactionEventHandler.prototype.startListening = function (...args) {
+    this.notificationPromise.catch(err => {
+        if (!err.transactionCode) console.warn('Fabric event error', err.name, this.transactionId);
+    });
+    return listen.apply(this, args);
+};
 const file = (name, ext) => path.join(process.env.FCF_DIR, name + '-' + process.pid + ext);
 
 const load = Module._load;
