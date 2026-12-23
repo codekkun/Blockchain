@@ -45,12 +45,12 @@ def observation(sent, done, ledger, end):
         for at, start, txid in done
         if begin <= at < end and ledger.get(txid, end) < end and at - start < 60000
     ]
-    return dict(
-        current_tps=inputs / 2,
-        throughput=output / 2,
-        latency=sum(delays) / len(delays) / 1000 if delays else None,
-        pending_tx=pending,
-    )
+    return {
+        "current_tps": inputs / 2,
+        "throughput": output / 2,
+        "latency": sum(delays) / len(delays) / 1000 if delays else None,
+        "pending_tx": pending,
+    }
 
 
 class Live:
@@ -92,7 +92,7 @@ class Live:
         # another decision is allowed. Keep collecting while it is in flight.
         target = self.policy.select_block_size(**values) if ok and not busy else self.control.current
         require(type(target) is int and target in (10, 20, 30, 40, 50), "Illegal policy return")
-        row = dict(tick=tick, end=end, busy=busy, ok=ok, values=values, target=target)
+        row = {"tick": tick, "end": end, "busy": busy, "ok": ok, "values": values, "target": target}
         with (self.out / "decisions.jsonl").open("a", encoding="utf8") as f:
             print(json.dumps(row), file=f)
         if target != self.control.current:

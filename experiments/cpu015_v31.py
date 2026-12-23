@@ -1,11 +1,12 @@
 """Paired W1 measurements with a quota-limited Orderer and a separate pilot."""
 
 import argparse
-from collections import Counter
 import json
+from collections import Counter
+
+import cpu015 as baseline
 import lab
 import run
-import cpu015 as baseline
 from audit import read, records, require
 from local_v21 import validate_cuts
 from versions import boundaries
@@ -69,7 +70,7 @@ def tables(folder, rows, partial=False):
     require(plan in list(batches()) and (partial or len(rows) == len(plan)), "Wrong campaign")
     heights, scores, windows = [], [], []
     previous = None
-    for row in rows:
+    for row in sorted(rows, key=lambda r: r["label"]):
         out = folder / row["label"]
         t = read(out / "trial.json")
         require(read(out / "orderer.json")["mode"] == t["cutter"], "Orderer mismatch")
@@ -85,12 +86,27 @@ def tables(folder, rows, partial=False):
         else:
             require(not (out / "cuts.jsonl").exists(), "Unexpected cuts")
         s, w = baseline.metrics(t, tx, baseline.samples(out), None)
+        s["steady"] = sum(x["committed"] for x in w[1:]) / (10 * (len(w) - 1)) if len(w) > 1 else None
         scores.append(s)
         windows.extend(w)
         print(
             t["policy"], t["scenario"], "total", round(s["total"], 2), "delay", s["all_delay"], flush=True
         )
-    return dict(trials=rows, pairs=[], heights=heights, scores=scores, windows=windows)
+    classify_by_rate(scores)
+    return {"trials": rows, "pairs": [], "heights": heights, "scores": scores, "windows": windows}
+
+
+def classify_by_rate(scores):
+    previous = None
+    for s in sorted(scores, key=lambda r: r["target"]):
+        if not s["scenario"].startswith("T"):
+            continue
+        growth = s["delay"] / previous - 1 if previous and s["delay"] is not None else None
+        s["delay_growth"] = growth
+        s["label"] = baseline.classify(
+            s["actual"], s["target"], s["ratio"], growth, s["backlog"], s["missing"]
+        )
+        previous = s["delay"] if s["label"] != "INVALID" else None
 
 
 def campaign(first, last):
@@ -105,10 +121,11 @@ def campaign(first, last):
                 run.RUNS.mkdir(parents=True, exist_ok=True)
                 baseline.disk(run.RUNS)
                 require(baseline.memory() > 250 * 2**20, "Insufficient memory")
-                print(f"START {i}/12 {group[0]['policy']}", flush=True)
+                label = f"{i}/12" if 1 <= i <= 12 else f"pilot-{i}"
+                print(f"START {label} {group[0]['policy']}", flush=True)
                 with baseline.deployment(group[0]):
                     run.execute_batch(folder, group, [])
-                print(f"FINISHED {i}/12", flush=True)
+                print(f"FINISHED {label}", flush=True)
 
 
 if __name__ == "__main__":
