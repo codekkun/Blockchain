@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 FIELDS = ("trial mode target send_s actual sent_all committed retries seconds total ratio "
           "drain_s all_delay coverage timeout rejected peak pending pending_series "
-          "valid mvcc blocks switches cores throttle_fraction cpu_tail_ms").split()
+          "valid mvcc blocks switches cores throttle_fraction cpu_tail_ms "
+          "slot_blocks last_slot_ms through_last_slot_tps").split()
 
 
 def check(value, why):
@@ -48,6 +49,7 @@ def export_one(src, dest):
     check(stats == replay(src / "rows.csv.gz", stats["send_s"], stats["target"]), "Replay mismatch")
     origin = int((src / "origin").read_text())
     observed = dict(json.loads(line) for line in (src / "observed.jsonl").read_text().splitlines())
+    retries = read(src / "retries.json")
     events = []
     for raw in read(src / "events.json"):
         events.append(dict(size=raw["count"], block=raw["block"], timeout=raw["timeout"],
@@ -59,7 +61,7 @@ def export_one(src, dest):
         send_s=stats["send_s"], initial=10, timeout="4s", changes=events,
         height_before=read(src / "start.json")["height"], height_after=read(src / "end.json")["height"],
         observations=read(src / "decisions.json"), quota=read(src / "quota.json"),
-        retries=read(src / "retries.json"),
+        retries=retries, retry_ms={k: observed[int(k)] - origin for k in retries},
         samples=read(src / "cpu.json")))
 
 
@@ -74,17 +76,28 @@ def verify_one(folder):
     check(result["input_ok"] and not result["unresolved"], "Incomplete trial")
     changes = data["changes"]
     slots = Counter({int(k): v for k, v in data["retries"].items()})
+    retry_times = {int(k): t for k, t in data["retry_ms"].items()}
+    check(slots.keys() == retry_times.keys() and all(n > 0 for n in slots.values()),
+          "Inconsistent retry evidence")
+    times = dict(retry_times)
     commits = []
     with gzip.open(rows, "rt", encoding="ascii", newline="") as raw:
         for row in csv.DictReader(raw):
             if row["block"]:
-                slots[int(row["block"])] += 1
-                commits.append(int(row["commit_ms"]))
+                h, t = int(row["block"]), int(row["commit_ms"])
+                slots[h] += 1
+                check(times.setdefault(h, t) == t, "Inconsistent commit time")
+                commits.append(t)
     commits.sort()
     capacities = {e["block"]: e["size"] for e in changes}
     check(len(capacities) == len(changes) and not (slots.keys() & capacities.keys()), "Config overlap")
     heights = range(data["height_before"], data["height_after"])
     check(set(heights) == slots.keys() | capacities.keys(), "Incomplete range")
+    result["slot_blocks"] = len(slots)
+    result["last_slot_ms"] = times[max(slots)]
+    result["through_last_slot_tps"] = result["committed"] * 1000 / result["last_slot_ms"]
+    times.update({e["block"]: e["effective"] for e in changes})
+    check(all(times[h] <= times[h+1] for h in heights[:-1]), "Non-monotonic timestamps")
     size = 10
     for height in heights:
         if height in capacities:

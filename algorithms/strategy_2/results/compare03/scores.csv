@@ -1,0 +1,3 @@
+trial,mode,target,send_s,actual,sent_all,committed,retries,seconds,total,ratio,drain_s,all_delay,coverage,timeout,rejected,peak,pending,pending_series,valid,mvcc,blocks,switches,cores,throttle_fraction,cpu_tail_ms,slot_blocks,last_slot_ms,through_last_slot_tps
+01,fixed,300,30,300.0,9010,8822,0,79.174,111.425468,0.371418,49.174,36.97145,0.949501,267,188,8162,8152,2745/5392/8152,0.378912,0.996599,883,0,0.11146,0.61849,0,883,79174,111.425468
+02,v001,300,60,300.0,18010,17991,14633,203.45,88.42959,0.294765,143.45,35.063037,0.150861,15274,19,16253,16243,2581/5221/7981/10701/13539/16243,0.176948,0.997999,713,1,0.149851,0.998929,16868,757,203450,88.42959
