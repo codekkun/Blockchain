@@ -1,0 +1,8 @@
+trial,policy,scenario,height,firstMs,gapMs,priorHigh,threeBlocksMs,firstSkippedCut
+109,Sparse-3,stagger,372,18821.97047,1608.8333,True,1.26521,2
+109,Sparse-3,stagger,377,19795.87909,970.43234,True,0.64761,2
+109,Sparse-3,stagger,388,22198.99543,1061.30146,True,4.9887,2
+109,Sparse-3,stagger,393,23280.0782,1070.63137,True,21.06418,2
+114,Rate-V2,stagger,354,18128.56323,533.62381,True,1.25116,2
+114,Rate-V2,stagger,381,21551.33997,938.60529,True,41.86393,2
+115,Rate-V2,burst,1573,95902.7368,472.46761,False,18.04576,2

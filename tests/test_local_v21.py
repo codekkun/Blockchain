@@ -50,28 +50,28 @@ class RecoveryTests(unittest.TestCase):
         t = trial(1, "stagger", "Rate-V2-30")
         a = list(range(10))
         b = list(range(10, 30))
-        head = dict(
-            height=3,
-            at=9,
-            reason="local10",
-            high=False,
-            arrivals=a,
-            inflight=[0] * 10,
-            targets=[10] * 10,
-            delays=[15] * 10,
-            stalls=[0] * 10,
-        )
-        tail = dict(
-            height=4,
-            at=120 * MS + 10,
-            reason="pressure",
-            high=True,
-            arrivals=b,
-            inflight=[0] * 10 + [2] + [0] * 9,
-            targets=[10] * 9 + [30] + [50] * 10,
-            delays=[15] * 9 + [0] * 11,
-            stalls=[0] * 20,
-        )
+        head = {
+            "height": 3,
+            "at": 9,
+            "reason": "local10",
+            "high": False,
+            "arrivals": a,
+            "inflight": [0] * 10,
+            "targets": [10] * 10,
+            "delays": [15] * 10,
+            "stalls": [0] * 10,
+        }
+        tail = {
+            "height": 4,
+            "at": 120 * MS + 10,
+            "reason": "pressure",
+            "high": True,
+            "arrivals": b,
+            "inflight": [0] * 10 + [2] + [0] * 9,
+            "targets": [10] * 9 + [30] + [50] * 10,
+            "delays": [15] * 9 + [0] * 11,
+            "stalls": [0] * 20,
+        }
         self.assertTrue(validate_cuts([head, tail], {3: 10, 4: 20}, t))
         for bad in (dict(tail, at=120 * MS), dict(tail, targets=tail["targets"][:-1] + [30])):
             with self.assertRaises(ValueError):

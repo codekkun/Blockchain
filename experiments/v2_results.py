@@ -8,12 +8,13 @@ from itertools import pairwise
 from pathlib import Path
 from statistics import mean, median
 
+import local_v2
 import replay_study as compact
 from audit import read, records, require
 from compare_study import table
 from dynamic_stats import replay_batch
 from local_results import check_table, outcomes, phases, tidy
-from local_v2 import ARMS, DEST, STUDY, batches, offline, validate_batch, validate_cuts
+from local_v2 import ARMS, DEST, offline, validate_cuts
 from report import verified
 from run import save, trial_dir
 from rush_results import score as rush_score
@@ -21,7 +22,7 @@ from rush_results import score as rush_score
 NODES = ("orderer", "peer1", "peer2")
 
 
-def export(raw, dest):
+def export(raw, dest, protocol=local_v2):
     """Only retain relative clocks, CPU counters, block sizes and cutter telemetry."""
     dest.mkdir(parents=True, exist_ok=True)
     trials, heights, machines, schedule = [], [], {}, []
@@ -29,14 +30,14 @@ def export(raw, dest):
         (dest / "telemetry.jsonl.gz").open("wb") as fp,
         gzip.GzipFile(filename="", mode="wb", fileobj=fp, mtime=0, compresslevel=6) as gz,
     ):
-        for j, plan in enumerate(batches(), 1):
-            folder = raw / f"{STUDY}-{j:02d}"
+        for j, plan in enumerate(protocol.batches(), 1):
+            folder = raw / f"{protocol.STUDY}-{j:02d}"
             require(folder.resolve().parent == raw.resolve(), "Batch outside raw root")
             require(read(folder / "plan.json") == plan, "Schedule mismatch")
             info = read(folder / "manifest.json")
             require(info["backend"] == "compose" and not info["dirty"], "Unfrozen study")
             rows = verified(folder)
-            validate_batch(folder, rows)
+            protocol.validate_batch(folder, rows)
             machine = {
                 k: info[k]
                 for k in (
@@ -67,7 +68,7 @@ def export(raw, dest):
                 trials.append(tidy(dict(row, batch=folder.name, trial=i, cutter=trial["cutter"])))
                 schedule.append(trial)
                 cuts = []
-                if trial["cutter"] in ("rate", "rate2"):
+                if trial["cutter"] in ("rate", "rate2", "rate30", "rate50"):
                     for c in records(out / "cuts.jsonl"):
                         c["at"] -= origin * 1_000_000
                         c["arrivals"] = [t - origin * 1_000_000 for t in c["arrivals"]]
@@ -166,8 +167,10 @@ def pressure_rows(base, cuts, offset):
             )
 
 
-def summarize(i, trial, data, telemetry, tables):
+def summarize(i, trial, data, telemetry, tables, *, analyze_trial=None):
     base = {"trial": i, "rep": trial["rep"], "scenario": trial["scenario"], "policy": trial["policy"]}
+    if "diagnostic" in trial:
+        base["phase"] = "diagnostic" if trial["diagnostic"] else "paired"
     sizes = Counter(r[7] for r in data if r[-1] is not None)
     commits = {r[7]: r[-2] for r in data if r[-1] is not None}
     sizes_bytes = dict(telemetry["bytes"])
@@ -187,12 +190,16 @@ def summarize(i, trial, data, telemetry, tables):
         "CPU samples changed",
     )
     offset = trial["warmup"] * 1000
-    edges = []
-    if trial["cutter"] in ("rate", "rate2"):
-        edges = [(ns / 1e6 - offset, high) for ns, high in validate_cuts(cuts, sizes, trial["parameters"])]
-        tables["transitions"].extend(dict(**base, atMs=t, high=state) for t, state in edges)
+    if analyze_trial is not None:
+        trace = analyze_trial(base, trial, data, sizes, telemetry, tables)
+    elif trial["cutter"] in ("rate", "rate2"):
+        trace = validate_cuts(cuts, sizes, trial["parameters"])
     else:
         require(not cuts, "Unexpected telemetry")
+        trace = []
+    edges = [(ns / 1e6 - offset, high) for ns, high in trace]
+    if edges:
+        tables["transitions"].extend(dict(**base, atMs=t, high=state) for t, state in edges)
     if trial["cutter"] == "rate2":
         tables["pressure"].extend(pressure_rows(base, cuts, offset))
     tables["costs"].append(
@@ -287,9 +294,18 @@ def med(rows, key):
     return median(values) if values else None
 
 
-def aggregate(tables):
+def aggregate(tables, references=None):
+    if references is None:
+        references = {
+            "Off-10": ["Fixed-10"],
+            "Off-50": ["Fixed-50-200ms"],
+            "Sparse-3": ["Rate-V2"],
+            "Rate-V2": [a for a in ARMS if a != "Rate-V2"],
+        }
     groups = defaultdict(list)
     for r in tables["scores"]:
+        if r.get("phase") == "diagnostic":
+            continue
         groups[r["scenario"], r["rate"], r["policy"]].append(r)
     for (scene, rate, arm), rows in groups.items():
         reps = 3 if scene == "align" else 5
@@ -331,13 +347,7 @@ def aggregate(tables):
                 pass995=sum(r["okPct"] >= 99.5 for r in rows),
             )
         )
-        controls = {
-            "Off-10": ["Fixed-10"],
-            "Off-50": ["Fixed-50-200ms"],
-            "Sparse-3": ["Rate-V2"],
-            "Rate-V2": [a for a in ARMS if a != "Rate-V2"],
-        }.get(arm, [])
-        for ref in controls:
+        for ref in references.get(arm, []):
             other = groups[scene, rate, ref]
             require(len(other) == len(rows), "Missing control")
             tag = {"scenario": scene, "rate": rate, "policy": arm, "reference": ref}
@@ -376,8 +386,8 @@ def aggregate(tables):
             )
 
 
-def verify(dest=DEST, write=False):
-    plan = list(batches())
+def verify(dest=DEST, write=False, *, protocol=local_v2, analyze_trial=None, summarize_tables=None):
+    plan = list(protocol.batches())
     schedule = [(j, k, t) for j, b in enumerate(plan, 1) for k, t in enumerate(b, 1)]
     env = read(dest / "environment.json")
     trials = table(dest, "trials")
@@ -393,7 +403,7 @@ def verify(dest=DEST, write=False):
             j, k, t = schedule[i - 1]
             row = trials[i - 1]
             require(
-                row["batch"] == f"{STUDY}-{j:02d}" and row["label"] == trial_dir(dest, k, t).name,
+                row["batch"] == f"{protocol.STUDY}-{j:02d}" and row["label"] == trial_dir(dest, k, t).name,
                 "Batch/order mismatch",
             )
             for key in ("scenario", "rep", "policy", "count", "timeout", "seed", "cutter", "mode"):
@@ -425,7 +435,7 @@ def verify(dest=DEST, write=False):
             require(
                 entry["trial"] == i and max(entry["lag"]) == int(row["peakLagBlocks"]), "Telemetry mismatch"
             )
-            summarize(i, t, data, entry, tables)
+            summarize(i, t, data, entry, tables, analyze_trial=analyze_trial)
         require(next(f, None) is None, "Surplus telemetry")
     require(
         len(hashes) == 2
@@ -433,8 +443,11 @@ def verify(dest=DEST, write=False):
         and hashes["official"] != hashes["custom"],
         "Comparison binaries changed",
     )
-    aggregate(tables)
-    tables["offline"] = offline()
+    if summarize_tables is None:
+        aggregate(tables)
+        tables["offline"] = offline()
+    else:
+        summarize_tables(tables)
     for name, data in tables.items():
         check_table(dest, name, data, write)
     print(f"Verified {len(trials)} trials, {sum(quotas)} requests, {len(tables['pairs'])} phase pairs")

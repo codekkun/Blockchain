@@ -1,0 +1,6 @@
+trial,rep,scenario,policy,phase,height,hits,firstHitMs,cutMs,reason,lastTarget,size
+1,5,stagger,Sparse-3,diagnostic,429,3,23076.02231,23181.72925,fill,26,26
+2,5,stagger,Rate-V2,diagnostic,386,3,20912.28532,21073.46147,fill,27,27
+3,5,burst,Rate-V2,diagnostic,1258,8,63112.57991,63222.04615,fill,22,22
+3,5,burst,Rate-V2,diagnostic,2150,1,152917.69022,153081.538,fill,29,29
+3,5,burst,Rate-V2,diagnostic,2182,8,156203.67327,156298.04075,fill,22,22
