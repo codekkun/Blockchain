@@ -8,6 +8,20 @@ const { Transaction } = require('fabric-network/lib/transaction');
 const offset = Number(process.env.FC_MONOTONIC_OFFSET);
 if (!Number.isSafeInteger(offset)) throw new Error('Missing native clock offset');
 const millis = () => Number(process.hrtime.bigint() / 1000000n) + offset;
+// Caliper 0.5.0 uses Date.now() both for fixed-rate pacing and for runDuration.
+// Keep these on the same monotonic clock as the ledger observer across WSL wall-clock steps.
+// Only processes launched for this benchmark load this module. The host clock is untouched.
+Date.now = millis;
+// fabric-network 2.2.12 starts its event timer before the Orderer ack. A timeout
+// may reject that promise before the SDK awaits it. Keep the diagnostic and let
+// submit() report the actual result. Any other rejection is still fatal.
+process.on('unhandledRejection', err => {
+    if (err?.name !== 'TimeoutError' || !err.transactionId ||
+        !String(err.message).startsWith('Event strategy not satisfied within the timeout period.')) {
+        throw err;
+    }
+    console.warn('Early Fabric event timeout', err.transactionId);
+});
 const file = (name, ext) => path.join(process.env.FCF_DIR, name + '-' + process.pid + ext);
 
 const load = Module._load;
@@ -18,8 +32,7 @@ Module._load = function (name, ...rest) {
         const run = type.prototype.runDuration;
         type.prototype.runDuration = function (...args) {
             const start = this.internalTxObserver.getCurrentStatistics().getRoundStartTime();
-            // Convert the worker start, without changing Caliper's rate controller.
-            const t0 = millis() - (Date.now() - start);
+            const t0 = start;
             const task = run.apply(this, args);
             fs.writeFileSync(file('start', '.txt'), String(t0), {flag: 'wx'});
             return task;

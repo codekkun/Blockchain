@@ -23,7 +23,8 @@ class Row(NamedTuple):
 
 
 NO_CONFIRMATION = {"ERROR", "TIMEOUT", "MISSING", "REJECTED"}
-PRE_ORDER_ERRORS = ("No valid responses from any peers", "DiscoveryService: fedchain error:",
+PRE_ORDER_ERRORS = ("No endorsement plan available", "No valid responses from any peers",
+                    "DiscoveryService: fedchain error:",
                     "Peer endorsements do not match")
 KNOWN_CODES = {0: "VALID", 10: "ENDORSEMENT_POLICY_FAILURE", 11: "MVCC_READ_CONFLICT",
                12: "PHANTOM_READ_CONFLICT"}
