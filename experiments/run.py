@@ -128,8 +128,11 @@ def manager(cmd, out, log):
             proc.wait(timeout=15)
 
 
-def pressure(out, trial, guard=None):
-    save(out / "test.json", spec(trial))
+def pressure(out, trial, guard=None, observer=None):
+    config = spec(trial)
+    if trial.get("study") == "cpu015-02" and trial.get("recordInput"):
+        config["test"]["rounds"][0]["workload"]["arguments"]["recordInput"] = True
+    save(out / "test.json", config)
     cmd = ["node", str(MODULES / "@hyperledger/caliper-cli/caliper.js"), "launch", "manager",
            "--caliper-workspace", ".", "--caliper-networkconfig", str(LAB / "network.json"),
            "--caliper-benchconfig", str(out / "test.json"), "--caliper-flow-only-test",
@@ -154,6 +157,9 @@ def pressure(out, trial, guard=None):
                 save(out / "origin", origin)
                 if trial.get("policy") in feedback.ALL_ONLINE:
                     live = feedback.Live(out, trial["policy"], origin)
+                elif observer:
+                    live = observer
+                    live.start(origin)
             if pending is not None and pending.done():
                 events.append(pending.result())
                 save(out / "events.json", events)
@@ -161,7 +167,7 @@ def pressure(out, trial, guard=None):
                     live.control.current = events[-1]["count"]
                 pending = None
             tick = now()
-            if live and tick < origin + duration*1000:
+            if live and (observer or tick < origin + duration*1000):
                 count = live.poll(tick, pending is not None)
                 if count is not None:
                     timeout = feedback.online_timeout(trial["policy"], count)
@@ -233,9 +239,15 @@ def run(out, trial):
     with concurrent.futures.ThreadPoolExecutor(1) as pool:
         resources = pool.submit(monitor, out, done, sampler)
         try:
-            pressure(out, trial, resources if sampler else None)
-            if sampler:
-                sampler.finish(start["height"], wall)
+            if trial.get("study") == "cpu015-02" and trial.get("live"):
+                from policy_observer import feed
+                with feed(out, start["height"]) as observer:
+                    pressure(out, trial, resources, observer)
+                    sampler.finish(start["height"], wall)
+            else:
+                pressure(out, trial, resources if sampler else None)
+                if sampler:
+                    sampler.finish(start["height"], wall)
         finally:
             done.set()
         resources.result()
@@ -334,6 +346,7 @@ def schedule(kind, seed, rates=None, reps=None, counts=None):
 
 def manifest():
     files = [p for p in HERE.iterdir() if p.suffix in (".py", ".js", ".sh", ".yaml")]
+    files.extend(p for p in (ROOT / "algorithms/strategy_1/v001").glob("*") if p.suffix in (".py", ".json"))
     files.extend(p for p in (HERE / "localrate").iterdir() if p.suffix in (".go", ".patch", ".py", ".sh"))
     files.append(ROOT / ".deps/caliper/package-lock.json")
     files.extend((ROOT / "fabric22/fabric-samples/chaincode/fedchain/go").glob("*.go"))

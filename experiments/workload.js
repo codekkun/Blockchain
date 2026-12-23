@@ -30,6 +30,9 @@ class Upload extends WorkloadModuleBase {
         await super.initializeWorkloadModule(...args);
         this.seq = 0;
         this.file = path.join(process.env.FC_DIR, 'client-' + this.workerIndex + '.jsonl');
+        if (this.roundArguments.recordInput) {
+            this.issued = path.join(process.env.FC_DIR, 'issued-' + this.workerIndex + '.jsonl');
+        }
     }
 
     async submitTransaction() {
@@ -40,13 +43,15 @@ class Upload extends WorkloadModuleBase {
         const params = request(mode, seed, worker, seq, planned);
         const [org, hash] = params;
         const before = millis();
-        const status = await this.sutAdapter.sendRequests({
+        const submitted = this.sutAdapter.sendRequests({
             contractId: 'fedchain', contractFunction: 'UpdateLocalModel',
             invokerIdentity: 'Admin@org1.example.com', contractArguments: params, readOnly: false
         });
+        if (this.issued) fs.appendFileSync(this.issued, JSON.stringify([seq, before]) + '\n');
+        const status = await submitted;
         const after = millis();
         const record = {worker, seq, planned, org, hash, txid: status.GetID(),
-            sent: monotonic ? before : status.GetTimeCreate(),
+            sent: monotonic || this.issued ? before : status.GetTimeCreate(),
             final: monotonic ? after : status.GetTimeFinal(), status: status.GetStatus()};
         fs.appendFileSync(this.file, JSON.stringify(record) + '\n');
     }

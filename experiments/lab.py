@@ -208,7 +208,7 @@ def status(min_height=0, timeout=180):
 
 
 def batch(count, timeout="4s"):
-    result = json.loads(output(*TOOLS, "batch", str(count), timeout))
+    result = json.loads(output(*TOOLS, "batch", str(count), timeout, timeout=150))
     return int(result["block"])
 
 

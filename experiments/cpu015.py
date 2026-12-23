@@ -133,7 +133,11 @@ class Sampler:
         with (self.out / "caliper.log").open(encoding="utf8", errors="replace") as f:
             timed, rejected, _ = errors(f)
         if timed:
-            n = sum(1 for p in self.out.glob("client-*.jsonl") for _ in records(p)) - len(rejected)
+            n = (
+                sum(1 for p in self.out.glob("client-*.jsonl") for _ in records(p))
+                - len(rejected)
+                + len(read(self.out / "events.json"))
+            )
             deadline = time.monotonic() + 120
             while True:
                 run.docker_log(self.out, str(wall // 1000 - 2))
@@ -199,8 +203,10 @@ def classify(actual, target, ratio, growth, backlog, missing):
 
 
 def metrics(t, tx, cpu, previous):
-    seconds, target = t["stages"][0]
-    require(len(tx) == seconds * target, "Wrong request count")
+    seconds = sum(s for s, _ in t["stages"])
+    count = sum(s * r for s, r in t["stages"])
+    target = t["stages"][0][1] if len(t["stages"]) == 1 else count / seconds
+    require(len(tx) == count, "Wrong request count")
     start = min(r["sent"] for r in tx)
     stop = start + 1000 * seconds
     last = max(r["commit"] for r in tx)
@@ -263,6 +269,8 @@ def metrics(t, tx, cpu, previous):
         current += d
         peak = max(current, peak)
     label = classify(actual, target, ratio, growth, backlog, counts[-1]) if p else "PREHEAT"
+    if len(t["stages"]) > 1:
+        label = "DYNAMIC"
     blocks = len({r["height"] for r in tx if r["height"] >= 0})
     return dict(
         **meta,

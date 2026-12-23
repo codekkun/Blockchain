@@ -57,6 +57,26 @@ async function main(start, end) {
         await gateway.connect(require(path.resolve(config.connectionProfile.path)), {
             wallet, identity: 'reader', discovery: {enabled: true, asLocalhost: true}});
         const network = await gateway.getNetwork('mychannel');
+        if (process.argv[2] === '--feed') {
+            // The preceding committed block is the handshake for this trial.
+            const dir = process.env.FC_DIR;
+            const previous = Number(process.argv[3]) - 1;
+            const file = path.join(dir, 'peer-feed.jsonl');
+            const listener = async block => {
+                const h = Number(block.blockNumber);
+                const ids = block.getTransactionEvents()
+                    .filter(tx => Number(tx.transactionData.type) === common.HeaderType.ENDORSER_TRANSACTION)
+                    .map(tx => tx.transactionId);
+                fs.appendFileSync(file, JSON.stringify([h, Date.now(), ids]) + '\n');
+            };
+            await network.addBlockListener(listener, {type: 'filtered', startBlock: previous});
+            await new Promise(resolve => {
+                process.stdin.once('end', resolve);
+                process.stdin.resume();
+            });
+            network.removeBlockListener(listener);
+            return;
+        }
         if (process.argv[2] === '--ready') {
             for (const msp of ['Org1MSP', 'Org2MSP']) {
                 if (!network.getChannel().getEndorsers(msp).length) throw Error('Missing endorser for ' + msp);

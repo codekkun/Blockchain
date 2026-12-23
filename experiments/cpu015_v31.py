@@ -38,6 +38,8 @@ def trial(policy, rep, rate):
         t.update(scenario=f"T{rate:03}", stages=[[60 if rep else 30, rate]])
     elif rate < 0:
         t.update(scenario="rise-fall", stages=DYNAMIC)
+    if rep or policy == EXTERNAL:
+        t.update(recordInput=True, live=policy == EXTERNAL)
     return t
 
 
@@ -49,22 +51,33 @@ def batches():
         seq = [rates, rates[::-1], rates[3:] + rates[:3]][rep - 1]
         for policy in order:
             yield [trial(policy, rep, r) for r in (0, *seq)]
+    yield [trial(EXTERNAL, 0, 0), dict(trial(EXTERNAL, 0, -1), stages=[[10, 50], [10, 250], [10, 50]])]
 
 
 def verify(out, t, origin, stop, events):
     require(any(t in group for group in batches()), "Changed W1 plan")
-    require(not events, "Unexpected configuration update")
+    if t.get("live"):
+        import policy_observer
+
+        policy_observer.verify(out, t, origin, events)
+    else:
+        require(not events, "Unexpected configuration update")
 
 
 def tables(folder, rows, partial=False):
     plan = read(folder / "plan.json")
     require(plan in list(batches()) and (partial or len(rows) == len(plan)), "Wrong campaign")
     heights, scores, windows = [], [], []
+    previous = None
     for row in rows:
         out = folder / row["label"]
         t = read(out / "trial.json")
         require(read(out / "orderer.json")["mode"] == t["cutter"], "Orderer mismatch")
-        heights.append(boundaries(out, t, heights[-1] if heights else None))
+        h = boundaries(out, t, previous)
+        switches = read(out / "switches.json")
+        h["finalCount"] = switches[-1]["count"] if switches else t["count"]
+        heights.append(h)
+        previous = dict(h, count=h["finalCount"])
         tx = list(baseline.read_tx(out))
         sizes = Counter(x["height"] for x in tx if x["height"] >= 0)
         if t["cutter"] == "rate31":
@@ -81,7 +94,7 @@ def tables(folder, rows, partial=False):
 
 
 def campaign(first, last):
-    require(0 <= first <= last <= 12, "Bad batch range")
+    require(0 <= first <= last <= 13, "Bad batch range")
     with lab.exclusive(), run.keep_awake():
         for i, group in enumerate(batches()):
             if first <= i <= last:
@@ -100,9 +113,16 @@ def campaign(first, last):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("plan", "pilot"))
+    parser.add_argument("action", choices=("plan", "pilot", "external-pilot", "run"))
+    parser.add_argument("--first", type=int, default=1)
+    parser.add_argument("--last", type=int, default=12)
     args = parser.parse_args()
     if args.action == "plan":
         print(json.dumps(list(batches()), indent=2))
-    else:
+    elif args.action == "pilot":
         campaign(0, 0)
+    elif args.action == "external-pilot":
+        campaign(13, 13)
+    else:
+        require(1 <= args.first <= args.last <= 12, "Select formal batches 1-12")
+        campaign(args.first, args.last)
