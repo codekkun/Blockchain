@@ -30,6 +30,9 @@ def replay_batch(folder, rows):
 def tables_for(folder, rows, partial=False):
     trial = read(folder / rows[0]["label"] / "trial.json")
     study = trial.get("study")
+    if study == "cpu015-02":
+        from cpu015_v31 import tables
+        return tables(folder, rows, partial)
     if study == "cpu015-01":
         from cpu015 import tables
         return tables(folder, rows, partial)

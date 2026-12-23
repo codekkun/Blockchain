@@ -150,7 +150,7 @@ func TestLocalSettings(t *testing.T) {
 }
 
 func TestLocalRecoveryWave(t *testing.T) {
-	for _, mode := range []string{"rate30", "rate50", "rate3"} {
+	for _, mode := range []string{"rate30", "rate50", "rate3", "rate31"} {
 		clk := fakeclock.NewFakeClock(time.Unix(1, 0))
 		c := &Chain{clock: clk}
 		l := testCutter(t, mode)
@@ -159,26 +159,51 @@ func TestLocalRecoveryWave(t *testing.T) {
 			l.observe(clk.Now())
 		}
 		l.pause(c)
-		clk.Increment(500 * time.Millisecond)
+		clk.Increment(1500 * time.Millisecond)
 		l.resume(c)
 		// A full ten-request flush in 0.2 ms must not call Cut().
 		for i := 0; i < 10; i++ {
 			l.received(c, 1, nil, true, 0)
 			clk.Increment(20 * time.Microsecond)
 		}
-		if !l.high || l.stalls[0] != 500000000 || l.stalls[1] != 0 || l.alarm != nil {
+		if !l.high || l.stalls[0] != 1500000000 || l.stalls[1] != 0 || l.alarm != nil {
 			t.Fatal("flow-controlled gap was treated as idle", mode)
 		}
 		l.clear()
 		for i := 0; i < 32; i++ {
 			l.observe(clk.Now())
 		}
-		clk.Increment(500 * time.Millisecond)
+		clk.Increment(1500 * time.Millisecond)
 		l.received(c, 1, nil, true, 0)
 		if l.high {
 			t.Fatal("real idle gap pinned high")
 		}
 		l.clear()
+	}
+}
+
+func TestLocalV31Windows(t *testing.T) {
+	l := testCutter(t, "rate31")
+	now := time.Unix(1, 0)
+	for n := 1; n <= 32; n++ {
+		size, delay := l.decide(now, now.UnixNano(), 0)
+		if delay != 0 || (n < 32 && size != 10) || (n == 32 && size != 50) {
+			t.Fatal(n, size, delay)
+		}
+	}
+	l.observe(now.Add(1399 * time.Millisecond))
+	if !l.high {
+		t.Fatal("premature demotion")
+	}
+	l.observe(now.Add(1400 * time.Millisecond))
+	if l.high {
+		t.Fatal("expired samples retained")
+	}
+	for n := 0; n < 400; n++ {
+		l.observe(now.Add(2 * time.Second))
+	}
+	if !l.high || len(l.recent) != 200 {
+		t.Fatal("bounded history did not preserve pressure")
 	}
 }
 

@@ -104,7 +104,7 @@ def monitor(out, done, sampler=None):
             if sampler:
                 sample["cpu015"] = sampler()
             for i, name in enumerate(("orderer", "peer1", "peer2")):
-                with opener.open(f"http://127.0.0.1:1944{i}/metrics", timeout=3) as response:
+                with opener.open(f"http://127.0.0.1:1944{i}/metrics", timeout=6 if sampler else 3) as response:
                     lines = response.read().decode().splitlines()
                 sample[name] = {k.split("{")[0]: float(v) for k, _, v in
                                 (line.partition(" ") for line in lines) if k in metrics}
@@ -188,7 +188,7 @@ def collect(out, first, wall):
     else:
         docker_log(out, since)
     with (out / "blocks.jsonl").open("wb") as dest:
-        opts = ["--size"] if read(out / "trial.json").get("study") in ("local-rate-02", "local-rate-03", "cpu015-01") else []
+        opts = ["--size"] if read(out / "trial.json").get("study") in ("local-rate-02", "local-rate-03", "cpu015-01", "cpu015-02") else []
         subprocess.run(["node", str(HERE / "blocks.js"), str(first), str(end["height"]), *opts],
                        check=True, env=node_env(), stdout=dest, timeout=240)
 
@@ -224,7 +224,7 @@ def run(out, trial):
     start = status(config + 1)
     save(out / "start.json", start)
     sampler = None
-    if trial.get("study") == "cpu015-01":
+    if trial.get("study") in ("cpu015-01", "cpu015-02"):
         from cpu015 import Sampler
         sampler = Sampler(out)
     wall = now()
@@ -240,7 +240,7 @@ def run(out, trial):
             done.set()
         resources.result()
     collect(out, start["height"], wall)
-    if trial.get("study") in ("local-rate-01", "local-rate-02", "local-rate-03", "cpu015-01"):
+    if trial.get("study") in ("local-rate-01", "local-rate-02", "local-rate-03", "cpu015-01", "cpu015-02"):
         from local_rate import collect_cuts
         collect_cuts(out, trial)
     result = audit(out)

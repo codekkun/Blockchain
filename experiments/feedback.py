@@ -130,6 +130,10 @@ class Live:
 
 def verify(out, trial, origin, stop, events):
     policy = trial["policy"]
+    if trial.get("study") == "cpu015-02":
+        from cpu015_v31 import verify
+        verify(out, trial, origin, stop, events)
+        return
     if trial.get("study") == "cpu015-01":
         from cpu015 import batches
         require(not events and any(trial in group for group in batches()), "Unexpected CPU015 trial or switch")

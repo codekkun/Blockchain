@@ -60,7 +60,7 @@ class Recovery:
     """Independent replay of the guarded modes, using unbounded arrival history within 2W."""
 
     def __init__(self, mode):
-        require(mode in ("rate30", "rate50", "rate3"), "Wrong guarded cutter")
+        require(mode in ("rate30", "rate50", "rate3", "rate31"), "Wrong guarded cutter")
         self.mode = mode
         self.history = deque()
         self.high = False
@@ -74,13 +74,16 @@ class Recovery:
         gap = t - self.last if self.last is not None else 0
         self.last = t
         self.history.append(t)
-        while self.history[0] <= t - 400 * MS:
+        span = 1400 if self.mode == "rate31" else 400
+        while self.history[0] <= t - span * MS:
             self.history.popleft()
         n = sum(at > t - 200 * MS for at in self.history)
         state = max(n, len(self.history) - n) >= 23 if self.high else n >= 32
+        if self.mode == "rate31" and self.high:
+            state = max(Counter((t - at) // (200 * MS) for at in self.history).values()) >= 23
         restart = self.high and gap >= 200 * MS and (flying > 0 or pause >= 200 * MS)
         close = self.cut is not None and t - self.cut < 30 * MS
-        wave = self.mode != "rate3" and not state and j == 10 and t - start < 25 * MS and (flying > 0 or close)
+        wave = self.mode in ("rate30", "rate50") and not state and j == 10 and t - start < 25 * MS and (flying > 0 or close)
         if restart or wave:
             self.hold = t + 200 * MS
             self.events.append((t, "restart" if restart else "wave", gap, pause, flying))
@@ -88,6 +91,8 @@ class Recovery:
         if state != self.high:
             self.transitions.append((t, state))
         self.high = state
+        if self.mode == "rate31":
+            return (50 if state else 10), 0
         if not state:
             return 10, 0 if self.mode == "rate3" and n >= 12 else 15
         if self.mode in ("rate50", "rate3"):
@@ -113,7 +118,9 @@ def validate_cuts(cuts, sizes, t, events=None):
         )
     if mode == "rate2":
         return previous.validate_cuts(cuts, sizes, t["parameters"])
-    expected_params = configuration(LONG if mode == "rate3" else t["policy"])[-1]
+    expected_params = configuration(LONG if mode in ("rate3", "rate31") else t["policy"])[-1]
+    if mode == "rate31":
+        expected_params.update(IDLE_MS=0, DOWN_WINDOWS=7)
     require(t["parameters"] == expected_params, "Changed guarded parameters")
     controller = Recovery(mode)
     for c in cuts:

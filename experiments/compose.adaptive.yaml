@@ -1,7 +1,7 @@
 services:
   orderer.example.com:
     environment:
-      ADAPTIVE_MODE: ${FEDCHAIN_CUTTER:?select off, idle, rate, rate2, rate30, rate50 or rate3}
+      ADAPTIVE_MODE: ${FEDCHAIN_CUTTER:?select off, idle, rate, rate2, rate30, rate50, rate3 or rate31}
       ADAPTIVE_WINDOW_MS: "${ADAPTIVE_WINDOW_MS:-}"
       ADAPTIVE_UP_TPS: "${ADAPTIVE_UP_TPS:-}"
       ADAPTIVE_DOWN_TPS: "${ADAPTIVE_DOWN_TPS:-}"

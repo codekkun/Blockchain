@@ -19,6 +19,11 @@ type localSettings struct {
 
 func parseLocalSettings(mode string, get func(string) string) (localSettings, error) {
 	cfg := localSettings{200, 120, 80, 0, 15, 0, 1}
+	maxWindows := 2
+	if mode == "rate31" {
+		cfg = localSettings{200, 160, 115, 0, 0, 0, 7}
+		maxWindows = 7
+	}
 	if mode == "rate2" || mode == "rate30" || mode == "rate50" || mode == "rate3" {
 		cfg = localSettings{200, 160, 115, 100, 15, 0, 2}
 		if mode != "rate2" {
@@ -36,7 +41,7 @@ func parseLocalSettings(mode string, get func(string) string) (localSettings, er
 		{"TARGET_FILL_MS", &cfg.fill, 0, 1000},
 		{"IDLE_MS", &cfg.idleMS, 0, 1000},
 		{"SPARSE_IDLE_MS", &cfg.sparseMS, 0, 1000},
-		{"DOWN_WINDOWS", &cfg.downWindows, 1, 2},
+		{"DOWN_WINDOWS", &cfg.downWindows, 1, maxWindows},
 	} {
 		key := "ADAPTIVE_" + opt.name
 		if raw := get(key); raw != "" {
@@ -80,7 +85,7 @@ func (c *Chain) newLocalCutter() *localCutter {
 	}
 	mode := os.Getenv("ADAPTIVE_MODE")
 	switch mode {
-	case "rate", "rate2", "idle", "rate30", "rate50", "rate3":
+	case "rate", "rate2", "idle", "rate30", "rate50", "rate3", "rate31":
 		l.mode = mode
 		cfg, err := parseLocalSettings(mode, os.Getenv)
 		if err != nil {
@@ -95,9 +100,8 @@ func (c *Chain) newLocalCutter() *localCutter {
 	return l
 }
 
-// W at t is (t-W,t]. When already high require both W and the preceding
-// nonoverlapping W to be below the down threshold. The 200 newest samples
-// suffice for the configured thresholds and for the clamped size.
+// A high state ends only if every trailing, nonoverlapping window is low.
+// With the configured bound, 200 arrivals already guarantee a non-low window.
 func (l *localCutter) observe(t time.Time) int {
 	w := time.Duration(l.window) * time.Millisecond
 	for len(l.recent) > 0 && t.Sub(l.recent[0]) >= time.Duration(l.downWindows)*w {
@@ -111,9 +115,19 @@ func (l *localCutter) observe(t time.Time) int {
 	for n > 0 && t.Sub(l.recent[len(l.recent)-n]) >= w {
 		n--
 	}
-	prev := len(l.recent) - n
-	if l.high {
-		l.high = n*1000 >= l.down*l.window || prev*1000 >= l.down*l.window
+	if l.high && l.downWindows > 2 {
+		var counts [7]int
+		l.high = false
+		for i := len(l.recent) - 1; i >= 0; i-- {
+			bucket := int(t.Sub(l.recent[i]) / w)
+			counts[bucket]++
+			if counts[bucket]*1000 >= l.down*l.window {
+				l.high = true
+				break
+			}
+		}
+	} else if l.high {
+		l.high = n*1000 >= l.down*l.window || (len(l.recent)-n)*1000 >= l.down*l.window
 	} else {
 		l.high = n*1000 >= l.up*l.window
 	}
@@ -142,7 +156,7 @@ func (l *localCutter) choice(n, inflight int) (int, int) {
 		}
 		return 50, 0
 	}
-	if l.mode == "rate50" || l.mode == "rate3" {
+	if l.mode == "rate50" || l.mode == "rate3" || l.mode == "rate31" {
 		return 50, 0
 	}
 	if inflight >= 2 || l.fill == 0 {
@@ -181,11 +195,11 @@ func (l *localCutter) decide(now time.Time, stamp int64, inFlight int) (int, int
 	w := int64(l.window) * int64(time.Millisecond)
 	gap := len(l.recent) > 0 && now.Sub(l.recent[len(l.recent)-1]).Nanoseconds() >= w
 	n := l.observe(now)
-	if l.mode == "rate30" || l.mode == "rate50" || l.mode == "rate3" {
+	if l.mode == "rate30" || l.mode == "rate50" || l.mode == "rate3" || l.mode == "rate31" {
 		// V3 keeps restart protection but a short synchronous W1 wave alone
 		// cannot promote the cutter, even with an outstanding block.
 		restart := wasHigh && gap && (inFlight > 0 || l.pausedNS >= w)
-		wave := l.mode != "rate3" && !l.high && len(l.arrivals) == 9 && stamp-l.arrivals[0] < int64(25*time.Millisecond) &&
+		wave := (l.mode == "rate30" || l.mode == "rate50") && !l.high && len(l.arrivals) == 9 && stamp-l.arrivals[0] < int64(25*time.Millisecond) &&
 			(inFlight > 0 || (l.lastCut != 0 && stamp-l.lastCut < int64(30*time.Millisecond)))
 		if restart || wave {
 			l.protectUntil = stamp + w
