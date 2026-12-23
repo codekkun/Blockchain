@@ -1,0 +1,416 @@
+{
+  "git": "5bd18d0b0234e65ea6ac27c2a212c2ba2d8e9372",
+  "created": "2026-12-23T15:44:48.658683+00:00",
+  "docker": "29.9.2 14 16503099392",
+  "host": "Windows-11-10.0.26300-SP0",
+  "node": "v24.18.0",
+  "python": "3.13.7",
+  "sha256": {
+    "experiments/analyze_dynamic.py": "b9d9d0eac8a75e289aac10ac06f95b09981126af4a760a1cddd9be3b89b2bae3",
+    "experiments/audit.py": "6859d0dbeb4163dd36ce0f12af8355b813b3c2a11daae89e781a27dbb3027962",
+    "experiments/blocks.js": "5411e8a6ffc8a51d7fddbeb61c159603e983c596e1018fc92b01f57e75fe732c",
+    "experiments/build_demo.py": "ca89b06cf1d6006bb37f1c7f746ca62be97bfb535049f4a1834330c8b2193f47",
+    "experiments/clock.js": "1848028dc0668efc74f5bf149d8ec80f293a0f1718cb4c00357dfd1a0fb2d1da",
+    "experiments/clock_check.py": "272022b01bebad7431d95da2412714cfb2bf5515ad9aba8c5c769e37cb78ac5b",
+    "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+    "experiments/compare_study.py": "57e6e2f743e2b4a66eeb2122a02086621e5b4d57277a4ce9e7184b8e5967b46e",
+    "experiments/compose.adaptive.yaml": "8223945b7d7605e00f33655d4d4495c490c1acc5dfe799e0493ec4503d0de640",
+    "experiments/compose.cpu015.yaml": "31a89f362eb4469911ff9540266a1ba4b53f2ac4ae6b8aae7d1e729086d77993",
+    "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+    "experiments/cpu015.py": "b52ef86367b2fc059d5485009fedc010315c4405cf39efee7e5d2af97e7ddc8e",
+    "experiments/cpu015_results.py": "0b08bdd84831036e84d41104978e7266a203fb8e4251808d09ba5941e53dc635",
+    "experiments/cpu015_v31.py": "e7f8bc07b71d6cd014f58b5dcc57564c2760e6e28c1ce315c5024e7cd293f05c",
+    "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+    "experiments/drain.py": "efc6c240bf964f4e3264ab56fa6d5258251b7cda54ba2cc7959d6c46415c67fc",
+    "experiments/dynamic.py": "7c19d3d00bfa8b1251d4b08cf534907040b64b6687d22fa07c632990690fa08a",
+    "experiments/dynamic_stats.py": "5a98ef020bb4737569df41083451ec3bd60a7f9afe3222ad12d24b6d4261caee",
+    "experiments/evidence.py": "2452ae51fffb47a559dcd3098158382a4ee1f6fbe25b5d9d0f6693f4b428fa13",
+    "experiments/feedback.py": "4036bb7b8428bcff85efe6c0f4a4decbff29badbf5e8de5a701178771f2b31c1",
+    "experiments/lab.py": "710e2b08e82a2b230b90b1512d5570f11aa3c55c43b380a21c0da52802ec2e51",
+    "experiments/linux.sh": "d07c6743cf256d7464685c8c0f8703650ceadc6b1c426ae23e41e496e20bd923",
+    "experiments/local_rate.py": "78d7adfd61e2926e8809a5c7cbfc48afdba52efc18f019ffc6966c570fea1bc4",
+    "experiments/local_results.py": "6b30a778fe4a18449e1f557cfe2eeedbf3f535e9ef67287d08939da3f5de709c",
+    "experiments/local_v2.py": "f5efabfe4abb8aaa0a3b966117d59d7e5861bdc040fe03d638a996b03d27268b",
+    "experiments/local_v21.py": "fc2379f5a79e08533168107ec0ce1b9c020c406ffe7c23d7594efcbeff456a30",
+    "experiments/native.py": "17d039e9fe5284059cd4e7d87ca0edde39cdb05c0c491e199d2ee53fa0ff7d42",
+    "experiments/network.sh": "548d0cceb6de6d7badf24ded26ddd9790af815c2876aaefae7e9a9dd427adfda",
+    "experiments/pace.js": "ffd6c8a208f7e6bd89e3b2036480a05d34ebafd02027add65f7b8b6d6b24fa61",
+    "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+    "experiments/plot_local_rate.py": "c8910c7b9763e5ea532b21cfc9806962e83b4174d71d89c851c14854ed715c24",
+    "experiments/plot_local_v2.py": "1955eb03b81bc667441b0a7bece43f1eb6f4626004b30ed86c6a8e0f72630e9e",
+    "experiments/plot_local_v21.py": "b88e76690bd1a90340d1994d830360bee7ad6a2f1977b6195e84874068e73794",
+    "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+    "experiments/plot_study.py": "2a8f67148d718b3ab6ba63889ba29f1014a8a1754570c98363ed050289726b8d",
+    "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+    "experiments/policy_observer.py": "9f5ffeb5666211c0835079d315e57593a454cba19322138fa3e14d67a5149e69",
+    "experiments/quick.py": "eb3420a30bbe7e832cf97f63fdf531003cd5d4f3c9751353560a2739ef807a39",
+    "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+    "experiments/replay_study.py": "a723cc4a5e849c39af02bbc14d12fe01a090239e28f38c15b5cfed2b97fca898",
+    "experiments/report.py": "6bd43e6d1391182878a2ad948aa419527470e9a7d3d06d990bad6d3579894ba2",
+    "experiments/run.py": "c357f07100c84b119e6d87312a3bd01d037d130523e2c78c84eef4700992e724",
+    "experiments/rush.py": "2feff2180f563e602c4df35c535861065c56a1f937a2ee8559ed766030eaf5ff",
+    "experiments/rush_results.py": "88c8dccb1704453c49abd02f350acd5bbe76c5882d19620c53e4fea9ec3082f9",
+    "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+    "experiments/study.py": "d17f1c6f090b212648aca37b81c325905c32f2c022958fed7b1959ab633f6d69",
+    "experiments/v21_results.py": "3a37ad675fa44444c15200e9cb8df3827f1e9f758db4341b44afc8c439c35b2a",
+    "experiments/v2_results.py": "7839eb68760db63c7f2efed2add854713d24a8aeb2a2deb0d3af10074e5f3a97",
+    "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+    "experiments/workload.js": "4ad8acce76798368de855ccac4a9b1d3ef4fe39b45b7b0987ca3358360d7b8ec",
+    "algorithms/strategy_1/v001/params.json": "f42d52cbfee6f3f251ce59f8da585ce4b00fbc9f0f67e307f7ba054e376e2645",
+    "algorithms/strategy_1/v001/policy.py": "9f7101822310321310e2c2d3c65f1d0d10ab7b44ff1e7eeb17acfe49f4df7886",
+    "algorithms/strategy_1/v001/test_policy.py": "a566df3df7ff1e0eb18189897632e92ef8dcf27aa75308c5d083ac5bdff1d4f9",
+    "algorithms/strategy_1/v001/__init__.py": "46ce6ab11da3f6356b7b7874f758dbee2d0c5b049679801e94af8bad2b54afb2",
+    "experiments/localrate/build.py": "2037429946ac43eda4d96bb98c598116a3f082558d3270d7932d4688d0973f2c",
+    "experiments/localrate/build.sh": "43814df98f2116ca5200ecafbfbdb856756ecb80e242f0e422e3d105b114c44d",
+    "experiments/localrate/chain.patch": "13e24869c9a55ac1b36f8f1b7dc715545220a2ce02840ed3a143974463a790fd",
+    "experiments/localrate/cutter.go": "092cc00ba44ecff6a80d990d3b62b30ddef4599517360618073b47f591cfcceb",
+    "experiments/localrate/cutter_test.go": "ddf0cabab0585a48d2799521130503886eeba98ad26dbf3cd2878a0a1def0b88",
+    ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+    "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+    "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+    "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+    "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "693b280f513f5b12b6e601ae5c96328cbab80c67e0c45ce1cd873d429a76adae",
+    "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "492e2ee1cc072b4d4ec40a6222e67e18f9f499db6d6a9abef2925f40c6aff9d6",
+    "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1",
+    "fabric22/fabric-samples/blockchain-network/builder/runner.go": "b67c077a242c780cab3e326ff19a98923c38ae64f82e443d626fd39e2fc02e08",
+    "fabric22/fabric-samples/blockchain-network/builder/bin/build": "052c314c429e3689c15b782e054b5ce682f481fe55ff1ffd6398939607023265",
+    "fabric22/fabric-samples/blockchain-network/builder/bin/detect": "aea711ad087abe6601b9b2961b2e3dbaea21611675819a203812e4201fd4d092",
+    "fabric22/fabric-samples/blockchain-network/builder/core.yaml": "fc03c3333fdad55b43d593235c18cc8428235624fe98f6bfde27d64961c4285f",
+    "fabric22/fabric-samples/chaincode/fedchain/go/go.mod": "e041851e6d6fee0f2605db13e32f7abe028a69e4b1e332115ea1891a1cbb4d18",
+    "fabric22/fabric-samples/chaincode/fedchain/go/go.sum": "297ac7c476ddbb4bc278b741d3c034ffd491366b22adc545b5274d30bd2ca517",
+    ".lab/builder/fedchain": "176e9fa206dbfbe030c40ddbd9b005600160fbceed00be563a40ff2a7a7794c3",
+    ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc"
+  },
+  "images": {
+    "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77",
+    "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b",
+    "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60"
+  },
+  "chain": [
+    {
+      "label": "01-preheat-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 7,
+      "endHeight": 57,
+      "startBlockHash": "aNf83esVVyVTirYkGv/gK9WXpiR6F5pI/fR5H0EjRv0=",
+      "endBlockHash": "FyGu6vPEdILHtMLikr9tNAZVpkaDT6xaeaG9XtN6Qqg=",
+      "finalCount": 10
+    },
+    {
+      "label": "02-rise-fall-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 57,
+      "endHeight": 756,
+      "startBlockHash": "FyGu6vPEdILHtMLikr9tNAZVpkaDT6xaeaG9XtN6Qqg=",
+      "endBlockHash": "hcD6ok940QL32Hoai4TrjLo7n4zjXCFNB5xC60NDR+0=",
+      "finalCount": 10
+    },
+    {
+      "label": "03-T300-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 756,
+      "endHeight": 2550,
+      "startBlockHash": "hcD6ok940QL32Hoai4TrjLo7n4zjXCFNB5xC60NDR+0=",
+      "endBlockHash": "NGfkwXkn3u1LH48OFoL95vkeTSCda/tA03oBgj4oBs8=",
+      "finalCount": 10
+    },
+    {
+      "label": "04-T250-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 2550,
+      "endHeight": 4050,
+      "startBlockHash": "NGfkwXkn3u1LH48OFoL95vkeTSCda/tA03oBgj4oBs8=",
+      "endBlockHash": "/7cM8RWal0gnNUt9gvQy23zIJ/y3sBVxM9vHxUVeUuU=",
+      "finalCount": 10
+    },
+    {
+      "label": "05-T200-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 4050,
+      "endHeight": 5245,
+      "startBlockHash": "/7cM8RWal0gnNUt9gvQy23zIJ/y3sBVxM9vHxUVeUuU=",
+      "endBlockHash": "VxObjB7N4ouC6ailFr6TLcZigMss/dO7qyLSK7rAloA=",
+      "finalCount": 10
+    },
+    {
+      "label": "06-T175-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 5245,
+      "endHeight": 6291,
+      "startBlockHash": "VxObjB7N4ouC6ailFr6TLcZigMss/dO7qyLSK7rAloA=",
+      "endBlockHash": "n/BuN0J19334WGydkcQnLZFw0lRQkbNICIQH68uLn7k=",
+      "finalCount": 10
+    },
+    {
+      "label": "07-T150-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 6291,
+      "endHeight": 7191,
+      "startBlockHash": "n/BuN0J19334WGydkcQnLZFw0lRQkbNICIQH68uLn7k=",
+      "endBlockHash": "2Dtg+jFJy/mipOV3zJj73z0nJrZU9jR0Erq8ivY2NuM=",
+      "finalCount": 10
+    },
+    {
+      "label": "08-T100-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 7191,
+      "endHeight": 7791,
+      "startBlockHash": "2Dtg+jFJy/mipOV3zJj73z0nJrZU9jR0Erq8ivY2NuM=",
+      "endBlockHash": "Hj5Ziu9nSHlQ+WSMi7koE6fELc57ldX1RRq74+enOmM=",
+      "finalCount": 10
+    },
+    {
+      "label": "09-T050-Fixed-10",
+      "count": 10,
+      "timeout": "4s",
+      "startHeight": 7791,
+      "endHeight": 8091,
+      "startBlockHash": "Hj5Ziu9nSHlQ+WSMi7koE6fELc57ldX1RRq74+enOmM=",
+      "endBlockHash": "Rqugb8SQ/+bqAz/XCojqU1O2M/OUaasXPTd7cWcgZPI=",
+      "finalCount": 10
+    }
+  ],
+  "columns": [
+    "worker",
+    "seq",
+    "sent",
+    "final",
+    "commit",
+    "code",
+    "height",
+    "confirmed",
+    "timeout",
+    "mismatch",
+    "index",
+    "readBlock",
+    "readIndex"
+  ],
+  "plan": [
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "preheat",
+      "rep": 2,
+      "seed": 312000,
+      "stages": [
+        [
+          10,
+          50
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    },
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "rise-fall",
+      "rep": 2,
+      "seed": 311999,
+      "stages": [
+        [
+          20,
+          50
+        ],
+        [
+          20,
+          250
+        ],
+        [
+          20,
+          50
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    },
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "T300",
+      "rep": 2,
+      "seed": 312300,
+      "stages": [
+        [
+          60,
+          300
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    },
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "T250",
+      "rep": 2,
+      "seed": 312250,
+      "stages": [
+        [
+          60,
+          250
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    },
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "T200",
+      "rep": 2,
+      "seed": 312200,
+      "stages": [
+        [
+          60,
+          200
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    },
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "T175",
+      "rep": 2,
+      "seed": 312175,
+      "stages": [
+        [
+          60,
+          175
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    },
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "T150",
+      "rep": 2,
+      "seed": 312150,
+      "stages": [
+        [
+          60,
+          150
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    },
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "T100",
+      "rep": 2,
+      "seed": 312100,
+      "stages": [
+        [
+          60,
+          100
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    },
+    {
+      "study": "cpu015-02",
+      "mode": "W1",
+      "policy": "Fixed-10",
+      "scenario": "T050",
+      "rep": 2,
+      "seed": 312050,
+      "stages": [
+        [
+          60,
+          50
+        ]
+      ],
+      "warmup": 0,
+      "checkVersions": true,
+      "count": 10,
+      "timeout": "4s",
+      "cutter": "official",
+      "parameters": {},
+      "recordInput": true,
+      "live": false
+    }
+  ],
+  "profile": {
+    "CpusetCpus": "2",
+    "CpuPeriod": 100000,
+    "CpuQuota": 15000,
+    "NanoCpus": 0,
+    "Memory": 0
+  },
+  "orderer": {
+    "mode": "official",
+    "binary": "7bd25f28b15bd492e38c80dfe5971ccdb17200b21046f9d196941cc91430d0c2",
+    "version": "orderer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n\n"
+  }
+}

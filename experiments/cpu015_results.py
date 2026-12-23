@@ -44,7 +44,7 @@ COLUMNS = [
 
 
 def package(out, t, origin):
-    blocks = {(x["height"], x["txid"]): x for x in records(out / "blocks.jsonl")}
+    blocks = {(x["height"], x["txid"]): x for x in records(out / "blocks.jsonl") if "txid" in x}
     # read_tx follows the raw join order; block identity is resolved before dropping IDs.
     with (out / "joined.csv").open(encoding="utf8") as f:
         joined = list(csv.DictReader(f))
@@ -63,7 +63,7 @@ def package(out, t, origin):
     for r in cpu:
         r["time"] -= origin
     cuts = []
-    if t["policy"] == LOCAL:
+    if t["cutter"] in ("rate3", "rate31"):
         for c in records(out / "cuts.jsonl"):
             c["at"] -= origin * 10**6
             c["arrivals"] = [a - origin * 10**6 for a in c["arrivals"]]
@@ -104,9 +104,14 @@ def export(raw, dest):
     )
 
 
-def replay_ledger(t, tx, h, latest):
-    seconds, target = t["stages"][0]
-    quota = seconds * target // 10
+def replay_ledger(t, tx, h, latest, events=()):
+    quota = sum(s * r for s, r in t["stages"]) // 10
+    config = {e["block"]: e["count"] for e in events}
+    require(
+        len(config) == len(events) and all(h["startHeight"] <= b < h["endHeight"] for b in config),
+        "Invalid configuration heights",
+    )
+    maximum = t["count"]
     require(
         {(r["worker"], r["seq"]) for r in tx} == {(w, j) for w in range(10) for j in range(1, quota + 1)},
         "Wrong worker quotas",
@@ -127,8 +132,10 @@ def replay_ledger(t, tx, h, latest):
         if b < 0:
             require(r["code"] == r["commit"] == b == -1 and not r["confirmed"], "Bad rejection")
             continue
+        if not sizes[b]:
+            maximum = config.get(b - 1, maximum)
         require(
-            r["index"] == sizes[b] < t["count"] and r["commit"] == times.setdefault(b, r["commit"]),
+            r["index"] == sizes[b] < maximum and r["commit"] == times.setdefault(b, r["commit"]),
             "Wrong position or commit time",
         )
         sizes[b] += 1
@@ -145,10 +152,37 @@ def replay_ledger(t, tx, h, latest):
             else:
                 cross += 1
     require(
-        list(sizes) == list(range(h["startHeight"], h["endHeight"])) and len(latest) == 10,
+        list(sizes) == [i for i in range(h["startHeight"], h["endHeight"]) if i not in config]
+        and len(latest) == 10,
         "Incomplete ledger",
     )
     return sizes, same, cross
+
+
+def diagnostics(score, tx, same, cross, win, data):
+    waves = {}
+    for r in tx:
+        waves.setdefault(r["seq"], set()).add(r["height"])
+    complete = [heights for heights in waves.values() if -1 not in heights]
+    score.update(
+        mvcc_same=same,
+        mvcc_cross=cross,
+        first_lag_ms=min(r["sent"] for r in tx),
+        total_from_origin=score["committed"] * 1000 / max(r["commit"] for r in tx),
+        negative_commit=sum(0 <= r["commit"] < r["sent"] for r in tx),
+        timeout_in_block=sum(r["timeout"] and r["code"] >= 0 for r in tx),
+        timeout_valid=sum(r["timeout"] and r["code"] == 0 for r in tx),
+        complete_waves=len(complete),
+        split_waves=sum(len(heights) > 1 for heights in complete),
+        p50_ms=percentile([r["final"] - r["sent"] for r in tx if r["confirmed"]], 50),
+        mismatch=sum(r["mismatch"] for r in tx),
+        valid_1s=sum(r["code"] == 0 and r["confirmed"] and r["final"] - r["sent"] <= 1000 for r in tx),
+        p95_ms=percentile([r["final"] - r["sent"] for r in tx if r["confirmed"]], 95),
+        sent_cpu=sum(w["cores"] * w["sample_ms"] for w in win) / sum(w["sample_ms"] for w in win),
+        sent_throttled=sum(w["throttled"] for w in win) / sum(w["periods"] for w in win),
+        min_ram_mib=min(r["ram"] for r in data["cpu"]) / 2**20,
+        min_free_gib=min(r["free"] for r in data["cpu"]) / 2**30,
+    )
 
 
 def verify(dest, write=False):
@@ -188,32 +222,7 @@ def verify(dest, write=False):
                 score, win = metrics(t, tx, data["cpu"], previous)
                 require(score["mvcc_n"] == same + cross, "Conflict replay mismatch")
                 previous = score["delay"] if score["label"] not in ("INVALID", "PREHEAT") else None
-                waves = {}
-                for r in tx:
-                    waves.setdefault(r["seq"], set()).add(r["height"])
-                complete = [heights for heights in waves.values() if -1 not in heights]
-                score.update(
-                    mvcc_same=same,
-                    mvcc_cross=cross,
-                    first_lag_ms=min(r["sent"] for r in tx),
-                    total_from_origin=score["committed"] * 1000 / max(r["commit"] for r in tx),
-                    negative_commit=sum(0 <= r["commit"] < r["sent"] for r in tx),
-                    timeout_in_block=sum(r["timeout"] and r["code"] >= 0 for r in tx),
-                    timeout_valid=sum(r["timeout"] and r["code"] == 0 for r in tx),
-                    complete_waves=len(complete),
-                    split_waves=sum(len(heights) > 1 for heights in complete),
-                    p50_ms=percentile([r["final"] - r["sent"] for r in tx if r["confirmed"]], 50),
-                    mismatch=sum(r["mismatch"] for r in tx),
-                    valid_1s=sum(
-                        r["code"] == 0 and r["confirmed"] and r["final"] - r["sent"] <= 1000 for r in tx
-                    ),
-                    p95_ms=percentile([r["final"] - r["sent"] for r in tx if r["confirmed"]], 95),
-                    sent_cpu=sum(w["cores"] * w["sample_ms"] for w in win)
-                    / sum(w["sample_ms"] for w in win),
-                    sent_throttled=sum(w["throttled"] for w in win) / sum(w["periods"] for w in win),
-                    min_ram_mib=min(r["ram"] for r in data["cpu"]) / 2**20,
-                    min_free_gib=min(r["free"] for r in data["cpu"]) / 2**30,
-                )
+                diagnostics(score, tx, same, cross, win, data)
                 results.append(score)
                 windows.extend(win)
                 cuts = data["cuts"]

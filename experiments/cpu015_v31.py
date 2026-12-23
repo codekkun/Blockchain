@@ -86,7 +86,11 @@ def tables(folder, rows, partial=False):
         else:
             require(not (out / "cuts.jsonl").exists(), "Unexpected cuts")
         s, w = baseline.metrics(t, tx, baseline.samples(out), None)
-        s["steady"] = sum(x["committed"] for x in w[1:]) / (10 * (len(w) - 1)) if len(w) > 1 else None
+        s["steady"] = (
+            sum(x["committed"] for x in w[1:]) / (10 * (len(w) - 1))
+            if len(w) > 1 and len(t["stages"]) == 1
+            else None
+        )
         scores.append(s)
         windows.extend(w)
         print(
