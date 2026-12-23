@@ -1,0 +1,966 @@
+{
+  "plan": [
+    [
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-10",
+        "scenario": "preheat",
+        "rep": 1,
+        "seed": 150000,
+        "stages": [
+          [
+            10,
+            50
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 10,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-10",
+        "scenario": "T050",
+        "rep": 1,
+        "seed": 150001,
+        "stages": [
+          [
+            40,
+            50
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 10,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-10",
+        "scenario": "T100",
+        "rep": 1,
+        "seed": 150002,
+        "stages": [
+          [
+            40,
+            100
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 10,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-10",
+        "scenario": "T150",
+        "rep": 1,
+        "seed": 150003,
+        "stages": [
+          [
+            40,
+            150
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 10,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-10",
+        "scenario": "T200",
+        "rep": 1,
+        "seed": 150004,
+        "stages": [
+          [
+            40,
+            200
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 10,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-10",
+        "scenario": "T250",
+        "rep": 1,
+        "seed": 150005,
+        "stages": [
+          [
+            40,
+            250
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 10,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-10",
+        "scenario": "T300",
+        "rep": 1,
+        "seed": 150006,
+        "stages": [
+          [
+            40,
+            300
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 10,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      }
+    ],
+    [
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Rate-V3-50",
+        "scenario": "preheat",
+        "rep": 1,
+        "seed": 150000,
+        "stages": [
+          [
+            10,
+            50
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "rate3",
+        "parameters": {
+          "WINDOW_MS": 200,
+          "UP_TPS": 160,
+          "DOWN_TPS": 115,
+          "TARGET_FILL_MS": 0,
+          "IDLE_MS": 15,
+          "SPARSE_IDLE_MS": 0,
+          "DOWN_WINDOWS": 2
+        }
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Rate-V3-50",
+        "scenario": "T050",
+        "rep": 1,
+        "seed": 150001,
+        "stages": [
+          [
+            40,
+            50
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "rate3",
+        "parameters": {
+          "WINDOW_MS": 200,
+          "UP_TPS": 160,
+          "DOWN_TPS": 115,
+          "TARGET_FILL_MS": 0,
+          "IDLE_MS": 15,
+          "SPARSE_IDLE_MS": 0,
+          "DOWN_WINDOWS": 2
+        }
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Rate-V3-50",
+        "scenario": "T100",
+        "rep": 1,
+        "seed": 150002,
+        "stages": [
+          [
+            40,
+            100
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "rate3",
+        "parameters": {
+          "WINDOW_MS": 200,
+          "UP_TPS": 160,
+          "DOWN_TPS": 115,
+          "TARGET_FILL_MS": 0,
+          "IDLE_MS": 15,
+          "SPARSE_IDLE_MS": 0,
+          "DOWN_WINDOWS": 2
+        }
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Rate-V3-50",
+        "scenario": "T150",
+        "rep": 1,
+        "seed": 150003,
+        "stages": [
+          [
+            40,
+            150
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "rate3",
+        "parameters": {
+          "WINDOW_MS": 200,
+          "UP_TPS": 160,
+          "DOWN_TPS": 115,
+          "TARGET_FILL_MS": 0,
+          "IDLE_MS": 15,
+          "SPARSE_IDLE_MS": 0,
+          "DOWN_WINDOWS": 2
+        }
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Rate-V3-50",
+        "scenario": "T200",
+        "rep": 1,
+        "seed": 150004,
+        "stages": [
+          [
+            40,
+            200
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "rate3",
+        "parameters": {
+          "WINDOW_MS": 200,
+          "UP_TPS": 160,
+          "DOWN_TPS": 115,
+          "TARGET_FILL_MS": 0,
+          "IDLE_MS": 15,
+          "SPARSE_IDLE_MS": 0,
+          "DOWN_WINDOWS": 2
+        }
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Rate-V3-50",
+        "scenario": "T250",
+        "rep": 1,
+        "seed": 150005,
+        "stages": [
+          [
+            40,
+            250
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "rate3",
+        "parameters": {
+          "WINDOW_MS": 200,
+          "UP_TPS": 160,
+          "DOWN_TPS": 115,
+          "TARGET_FILL_MS": 0,
+          "IDLE_MS": 15,
+          "SPARSE_IDLE_MS": 0,
+          "DOWN_WINDOWS": 2
+        }
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Rate-V3-50",
+        "scenario": "T300",
+        "rep": 1,
+        "seed": 150006,
+        "stages": [
+          [
+            40,
+            300
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "rate3",
+        "parameters": {
+          "WINDOW_MS": 200,
+          "UP_TPS": 160,
+          "DOWN_TPS": 115,
+          "TARGET_FILL_MS": 0,
+          "IDLE_MS": 15,
+          "SPARSE_IDLE_MS": 0,
+          "DOWN_WINDOWS": 2
+        }
+      }
+    ],
+    [
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-50",
+        "scenario": "preheat",
+        "rep": 1,
+        "seed": 150000,
+        "stages": [
+          [
+            10,
+            50
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-50",
+        "scenario": "T050",
+        "rep": 1,
+        "seed": 150001,
+        "stages": [
+          [
+            40,
+            50
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-50",
+        "scenario": "T100",
+        "rep": 1,
+        "seed": 150002,
+        "stages": [
+          [
+            40,
+            100
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-50",
+        "scenario": "T150",
+        "rep": 1,
+        "seed": 150003,
+        "stages": [
+          [
+            40,
+            150
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-50",
+        "scenario": "T200",
+        "rep": 1,
+        "seed": 150004,
+        "stages": [
+          [
+            40,
+            200
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-50",
+        "scenario": "T250",
+        "rep": 1,
+        "seed": 150005,
+        "stages": [
+          [
+            40,
+            250
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      },
+      {
+        "study": "cpu015-01",
+        "mode": "W1",
+        "policy": "Fixed-50",
+        "scenario": "T300",
+        "rep": 1,
+        "seed": 150006,
+        "stages": [
+          [
+            40,
+            300
+          ]
+        ],
+        "warmup": 0,
+        "checkVersions": true,
+        "count": 50,
+        "timeout": "4s",
+        "cutter": "official",
+        "parameters": {}
+      }
+    ]
+  ],
+  "profile": {
+    "CpusetCpus": "2",
+    "CpuPeriod": 100000,
+    "CpuQuota": 15000,
+    "NanoCpus": 0,
+    "Memory": 0
+  },
+  "columns": [
+    "worker",
+    "seq",
+    "sent",
+    "final",
+    "commit",
+    "code",
+    "height",
+    "confirmed",
+    "timeout",
+    "mismatch",
+    "index",
+    "readBlock",
+    "readIndex"
+  ],
+  "batches": [
+    {
+      "git": "c5cf2078d114eab5b204dca57accae2713cd0bc3",
+      "created": "2026-12-23T13:09:08.804795+00:00",
+      "docker": "29.9.2 14 16503099392",
+      "host": "Windows-11-10.0.26300-SP0",
+      "node": "v24.18.0",
+      "python": "3.13.7",
+      "sha256": {
+        "experiments/analyze_dynamic.py": "b9d9d0eac8a75e289aac10ac06f95b09981126af4a760a1cddd9be3b89b2bae3",
+        "experiments/audit.py": "6859d0dbeb4163dd36ce0f12af8355b813b3c2a11daae89e781a27dbb3027962",
+        "experiments/blocks.js": "fe23705df07fc9fd518332448cb69381f7c93a15fe9dc4d0d77f76dd43547bf4",
+        "experiments/build_demo.py": "ca89b06cf1d6006bb37f1c7f746ca62be97bfb535049f4a1834330c8b2193f47",
+        "experiments/clock.js": "1848028dc0668efc74f5bf149d8ec80f293a0f1718cb4c00357dfd1a0fb2d1da",
+        "experiments/clock_check.py": "272022b01bebad7431d95da2412714cfb2bf5515ad9aba8c5c769e37cb78ac5b",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/compare_study.py": "57e6e2f743e2b4a66eeb2122a02086621e5b4d57277a4ce9e7184b8e5967b46e",
+        "experiments/compose.adaptive.yaml": "11c9ede7ef34c21cbcc4a154dd16c88fb4f925a7fef81db1b6c2af67197cb995",
+        "experiments/compose.cpu015.yaml": "31a89f362eb4469911ff9540266a1ba4b53f2ac4ae6b8aae7d1e729086d77993",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/cpu015.py": "08fc72c227e1b3d2b91d0a664461b061453a0bbd4b20511b0bb30fb37bd84a0f",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/drain.py": "efc6c240bf964f4e3264ab56fa6d5258251b7cda54ba2cc7959d6c46415c67fc",
+        "experiments/dynamic.py": "7c19d3d00bfa8b1251d4b08cf534907040b64b6687d22fa07c632990690fa08a",
+        "experiments/dynamic_stats.py": "f016b7caa81b2f29c68bceccc0608b3a9368ad13d15ef84ddf79fe7f5d761462",
+        "experiments/evidence.py": "2452ae51fffb47a559dcd3098158382a4ee1f6fbe25b5d9d0f6693f4b428fa13",
+        "experiments/feedback.py": "76961ec9bc1680600975aa2a0ca3edfc8395857c118608365b7d963a37bdc78d",
+        "experiments/lab.py": "41ef9bfc749584ca65ef4f53bd82d80ce24efd81d4723459b2f320efe784ac19",
+        "experiments/linux.sh": "d07c6743cf256d7464685c8c0f8703650ceadc6b1c426ae23e41e496e20bd923",
+        "experiments/local_rate.py": "c422afb4c11e5a878559b9787235c0a027b7355cf6ef949545aea9bd10045910",
+        "experiments/local_results.py": "6b30a778fe4a18449e1f557cfe2eeedbf3f535e9ef67287d08939da3f5de709c",
+        "experiments/local_v2.py": "f5efabfe4abb8aaa0a3b966117d59d7e5861bdc040fe03d638a996b03d27268b",
+        "experiments/local_v21.py": "6190a4c33fbc1acddfe8eaf392d74da96012b297211b679ff710dc0900ffa68f",
+        "experiments/native.py": "17d039e9fe5284059cd4e7d87ca0edde39cdb05c0c491e199d2ee53fa0ff7d42",
+        "experiments/network.sh": "548d0cceb6de6d7badf24ded26ddd9790af815c2876aaefae7e9a9dd427adfda",
+        "experiments/pace.js": "ffd6c8a208f7e6bd89e3b2036480a05d34ebafd02027add65f7b8b6d6b24fa61",
+        "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+        "experiments/plot_local_rate.py": "c8910c7b9763e5ea532b21cfc9806962e83b4174d71d89c851c14854ed715c24",
+        "experiments/plot_local_v2.py": "1955eb03b81bc667441b0a7bece43f1eb6f4626004b30ed86c6a8e0f72630e9e",
+        "experiments/plot_local_v21.py": "b88e76690bd1a90340d1994d830360bee7ad6a2f1977b6195e84874068e73794",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/plot_study.py": "2a8f67148d718b3ab6ba63889ba29f1014a8a1754570c98363ed050289726b8d",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/quick.py": "eb3420a30bbe7e832cf97f63fdf531003cd5d4f3c9751353560a2739ef807a39",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/replay_study.py": "a723cc4a5e849c39af02bbc14d12fe01a090239e28f38c15b5cfed2b97fca898",
+        "experiments/report.py": "6bd43e6d1391182878a2ad948aa419527470e9a7d3d06d990bad6d3579894ba2",
+        "experiments/run.py": "d4513c0a78ec87ce79a375d7b9839a3222024c9ce7c9ed66a269fafb90b347cd",
+        "experiments/rush.py": "2feff2180f563e602c4df35c535861065c56a1f937a2ee8559ed766030eaf5ff",
+        "experiments/rush_results.py": "88c8dccb1704453c49abd02f350acd5bbe76c5882d19620c53e4fea9ec3082f9",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/study.py": "d17f1c6f090b212648aca37b81c325905c32f2c022958fed7b1959ab633f6d69",
+        "experiments/v21_results.py": "3a37ad675fa44444c15200e9cb8df3827f1e9f758db4341b44afc8c439c35b2a",
+        "experiments/v2_results.py": "7839eb68760db63c7f2efed2add854713d24a8aeb2a2deb0d3af10074e5f3a97",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/workload.js": "36ac90d8caf4a8291bcab00bdf731e0524bf87e0b115d9be85c6beb418ceef0f",
+        "experiments/localrate/build.py": "2037429946ac43eda4d96bb98c598116a3f082558d3270d7932d4688d0973f2c",
+        "experiments/localrate/build.sh": "43814df98f2116ca5200ecafbfbdb856756ecb80e242f0e422e3d105b114c44d",
+        "experiments/localrate/chain.patch": "13e24869c9a55ac1b36f8f1b7dc715545220a2ce02840ed3a143974463a790fd",
+        "experiments/localrate/cutter.go": "fef8532da84d8a5c59c4cc54e2bcea851424d0b6f8bc3cfea0a698d259812b4e",
+        "experiments/localrate/cutter_test.go": "77d36d4670d7341b610d75c7dac97da9cc3cb0d8759754cdf51cc53a0d283471",
+        ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "693b280f513f5b12b6e601ae5c96328cbab80c67e0c45ce1cd873d429a76adae",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "492e2ee1cc072b4d4ec40a6222e67e18f9f499db6d6a9abef2925f40c6aff9d6",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1",
+        "fabric22/fabric-samples/blockchain-network/builder/runner.go": "b67c077a242c780cab3e326ff19a98923c38ae64f82e443d626fd39e2fc02e08",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/build": "052c314c429e3689c15b782e054b5ce682f481fe55ff1ffd6398939607023265",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/detect": "aea711ad087abe6601b9b2961b2e3dbaea21611675819a203812e4201fd4d092",
+        "fabric22/fabric-samples/blockchain-network/builder/core.yaml": "fc03c3333fdad55b43d593235c18cc8428235624fe98f6bfde27d64961c4285f",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.mod": "e041851e6d6fee0f2605db13e32f7abe028a69e4b1e332115ea1891a1cbb4d18",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.sum": "297ac7c476ddbb4bc278b741d3c034ffd491366b22adc545b5274d30bd2ca517",
+        ".lab/builder/fedchain": "176e9fa206dbfbe030c40ddbd9b005600160fbceed00be563a40ff2a7a7794c3",
+        ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc"
+      },
+      "images": {
+        "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77",
+        "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60",
+        "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b"
+      },
+      "chain": [
+        {
+          "label": "01-preheat-Fixed-10",
+          "count": 10,
+          "timeout": "4s",
+          "startHeight": 7,
+          "endHeight": 57,
+          "startBlockHash": "hMSXMoI8z+sr2DQjKSC5Z7jo1yA6ClMJmxf+Bk1e5FI=",
+          "endBlockHash": "WUhaTTAyctwXDnZwbcFzTmsohibTWHdCmXeOpYDPiss="
+        },
+        {
+          "label": "02-T050-Fixed-10",
+          "count": 10,
+          "timeout": "4s",
+          "startHeight": 57,
+          "endHeight": 257,
+          "startBlockHash": "WUhaTTAyctwXDnZwbcFzTmsohibTWHdCmXeOpYDPiss=",
+          "endBlockHash": "2tmb8AIs4DKOnzFgkEM4XvObeZomQTWVW0rIrhdR7n8="
+        },
+        {
+          "label": "03-T100-Fixed-10",
+          "count": 10,
+          "timeout": "4s",
+          "startHeight": 257,
+          "endHeight": 657,
+          "startBlockHash": "2tmb8AIs4DKOnzFgkEM4XvObeZomQTWVW0rIrhdR7n8=",
+          "endBlockHash": "zEkMaskq6hv8VWC1ZK9DfAqm6TnSJpZCMdmlK+lkznk="
+        },
+        {
+          "label": "04-T150-Fixed-10",
+          "count": 10,
+          "timeout": "4s",
+          "startHeight": 657,
+          "endHeight": 1257,
+          "startBlockHash": "zEkMaskq6hv8VWC1ZK9DfAqm6TnSJpZCMdmlK+lkznk=",
+          "endBlockHash": "fXZUuQL3g3fpHvhHvO0DtlygIxu3u52c+xWers2XPFI="
+        },
+        {
+          "label": "05-T200-Fixed-10",
+          "count": 10,
+          "timeout": "4s",
+          "startHeight": 1257,
+          "endHeight": 2057,
+          "startBlockHash": "fXZUuQL3g3fpHvhHvO0DtlygIxu3u52c+xWers2XPFI=",
+          "endBlockHash": "fLNxb82/aX1x2LTHAU70wm8NkAhHnzyLFTDaNnDrUUM="
+        },
+        {
+          "label": "06-T250-Fixed-10",
+          "count": 10,
+          "timeout": "4s",
+          "startHeight": 2057,
+          "endHeight": 3051,
+          "startBlockHash": "fLNxb82/aX1x2LTHAU70wm8NkAhHnzyLFTDaNnDrUUM=",
+          "endBlockHash": "bAS606mwRdntlMA77mYhydXFUGibELKjAriRSmdZ0NM="
+        },
+        {
+          "label": "07-T300-Fixed-10",
+          "count": 10,
+          "timeout": "4s",
+          "startHeight": 3051,
+          "endHeight": 4250,
+          "startBlockHash": "bAS606mwRdntlMA77mYhydXFUGibELKjAriRSmdZ0NM=",
+          "endBlockHash": "lkxOTHPH8syvpif/7Pu8TY17mBfRVrgee1oDPRI6KI0="
+        }
+      ],
+      "orderer": {
+        "mode": "official",
+        "binary": "7bd25f28b15bd492e38c80dfe5971ccdb17200b21046f9d196941cc91430d0c2",
+        "version": "orderer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n\n"
+      }
+    },
+    {
+      "git": "c5cf2078d114eab5b204dca57accae2713cd0bc3",
+      "created": "2026-12-23T13:17:32.439967+00:00",
+      "docker": "29.9.2 14 16503099392",
+      "host": "Windows-11-10.0.26300-SP0",
+      "node": "v24.18.0",
+      "python": "3.13.7",
+      "sha256": {
+        "experiments/analyze_dynamic.py": "b9d9d0eac8a75e289aac10ac06f95b09981126af4a760a1cddd9be3b89b2bae3",
+        "experiments/audit.py": "6859d0dbeb4163dd36ce0f12af8355b813b3c2a11daae89e781a27dbb3027962",
+        "experiments/blocks.js": "fe23705df07fc9fd518332448cb69381f7c93a15fe9dc4d0d77f76dd43547bf4",
+        "experiments/build_demo.py": "ca89b06cf1d6006bb37f1c7f746ca62be97bfb535049f4a1834330c8b2193f47",
+        "experiments/clock.js": "1848028dc0668efc74f5bf149d8ec80f293a0f1718cb4c00357dfd1a0fb2d1da",
+        "experiments/clock_check.py": "272022b01bebad7431d95da2412714cfb2bf5515ad9aba8c5c769e37cb78ac5b",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/compare_study.py": "57e6e2f743e2b4a66eeb2122a02086621e5b4d57277a4ce9e7184b8e5967b46e",
+        "experiments/compose.adaptive.yaml": "11c9ede7ef34c21cbcc4a154dd16c88fb4f925a7fef81db1b6c2af67197cb995",
+        "experiments/compose.cpu015.yaml": "31a89f362eb4469911ff9540266a1ba4b53f2ac4ae6b8aae7d1e729086d77993",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/cpu015.py": "08fc72c227e1b3d2b91d0a664461b061453a0bbd4b20511b0bb30fb37bd84a0f",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/drain.py": "efc6c240bf964f4e3264ab56fa6d5258251b7cda54ba2cc7959d6c46415c67fc",
+        "experiments/dynamic.py": "7c19d3d00bfa8b1251d4b08cf534907040b64b6687d22fa07c632990690fa08a",
+        "experiments/dynamic_stats.py": "f016b7caa81b2f29c68bceccc0608b3a9368ad13d15ef84ddf79fe7f5d761462",
+        "experiments/evidence.py": "2452ae51fffb47a559dcd3098158382a4ee1f6fbe25b5d9d0f6693f4b428fa13",
+        "experiments/feedback.py": "76961ec9bc1680600975aa2a0ca3edfc8395857c118608365b7d963a37bdc78d",
+        "experiments/lab.py": "41ef9bfc749584ca65ef4f53bd82d80ce24efd81d4723459b2f320efe784ac19",
+        "experiments/linux.sh": "d07c6743cf256d7464685c8c0f8703650ceadc6b1c426ae23e41e496e20bd923",
+        "experiments/local_rate.py": "c422afb4c11e5a878559b9787235c0a027b7355cf6ef949545aea9bd10045910",
+        "experiments/local_results.py": "6b30a778fe4a18449e1f557cfe2eeedbf3f535e9ef67287d08939da3f5de709c",
+        "experiments/local_v2.py": "f5efabfe4abb8aaa0a3b966117d59d7e5861bdc040fe03d638a996b03d27268b",
+        "experiments/local_v21.py": "6190a4c33fbc1acddfe8eaf392d74da96012b297211b679ff710dc0900ffa68f",
+        "experiments/native.py": "17d039e9fe5284059cd4e7d87ca0edde39cdb05c0c491e199d2ee53fa0ff7d42",
+        "experiments/network.sh": "548d0cceb6de6d7badf24ded26ddd9790af815c2876aaefae7e9a9dd427adfda",
+        "experiments/pace.js": "ffd6c8a208f7e6bd89e3b2036480a05d34ebafd02027add65f7b8b6d6b24fa61",
+        "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+        "experiments/plot_local_rate.py": "c8910c7b9763e5ea532b21cfc9806962e83b4174d71d89c851c14854ed715c24",
+        "experiments/plot_local_v2.py": "1955eb03b81bc667441b0a7bece43f1eb6f4626004b30ed86c6a8e0f72630e9e",
+        "experiments/plot_local_v21.py": "b88e76690bd1a90340d1994d830360bee7ad6a2f1977b6195e84874068e73794",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/plot_study.py": "2a8f67148d718b3ab6ba63889ba29f1014a8a1754570c98363ed050289726b8d",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/quick.py": "eb3420a30bbe7e832cf97f63fdf531003cd5d4f3c9751353560a2739ef807a39",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/replay_study.py": "a723cc4a5e849c39af02bbc14d12fe01a090239e28f38c15b5cfed2b97fca898",
+        "experiments/report.py": "6bd43e6d1391182878a2ad948aa419527470e9a7d3d06d990bad6d3579894ba2",
+        "experiments/run.py": "d4513c0a78ec87ce79a375d7b9839a3222024c9ce7c9ed66a269fafb90b347cd",
+        "experiments/rush.py": "2feff2180f563e602c4df35c535861065c56a1f937a2ee8559ed766030eaf5ff",
+        "experiments/rush_results.py": "88c8dccb1704453c49abd02f350acd5bbe76c5882d19620c53e4fea9ec3082f9",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/study.py": "d17f1c6f090b212648aca37b81c325905c32f2c022958fed7b1959ab633f6d69",
+        "experiments/v21_results.py": "3a37ad675fa44444c15200e9cb8df3827f1e9f758db4341b44afc8c439c35b2a",
+        "experiments/v2_results.py": "7839eb68760db63c7f2efed2add854713d24a8aeb2a2deb0d3af10074e5f3a97",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/workload.js": "36ac90d8caf4a8291bcab00bdf731e0524bf87e0b115d9be85c6beb418ceef0f",
+        "experiments/localrate/build.py": "2037429946ac43eda4d96bb98c598116a3f082558d3270d7932d4688d0973f2c",
+        "experiments/localrate/build.sh": "43814df98f2116ca5200ecafbfbdb856756ecb80e242f0e422e3d105b114c44d",
+        "experiments/localrate/chain.patch": "13e24869c9a55ac1b36f8f1b7dc715545220a2ce02840ed3a143974463a790fd",
+        "experiments/localrate/cutter.go": "fef8532da84d8a5c59c4cc54e2bcea851424d0b6f8bc3cfea0a698d259812b4e",
+        "experiments/localrate/cutter_test.go": "77d36d4670d7341b610d75c7dac97da9cc3cb0d8759754cdf51cc53a0d283471",
+        ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "693b280f513f5b12b6e601ae5c96328cbab80c67e0c45ce1cd873d429a76adae",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "492e2ee1cc072b4d4ec40a6222e67e18f9f499db6d6a9abef2925f40c6aff9d6",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1",
+        "fabric22/fabric-samples/blockchain-network/builder/runner.go": "b67c077a242c780cab3e326ff19a98923c38ae64f82e443d626fd39e2fc02e08",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/build": "052c314c429e3689c15b782e054b5ce682f481fe55ff1ffd6398939607023265",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/detect": "aea711ad087abe6601b9b2961b2e3dbaea21611675819a203812e4201fd4d092",
+        "fabric22/fabric-samples/blockchain-network/builder/core.yaml": "fc03c3333fdad55b43d593235c18cc8428235624fe98f6bfde27d64961c4285f",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.mod": "e041851e6d6fee0f2605db13e32f7abe028a69e4b1e332115ea1891a1cbb4d18",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.sum": "297ac7c476ddbb4bc278b741d3c034ffd491366b22adc545b5274d30bd2ca517",
+        ".lab/builder/fedchain": "176e9fa206dbfbe030c40ddbd9b005600160fbceed00be563a40ff2a7a7794c3",
+        ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc"
+      },
+      "images": {
+        "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77",
+        "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b",
+        "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60"
+      },
+      "chain": [
+        {
+          "label": "01-preheat-Rate-V3-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 8,
+          "endHeight": 58,
+          "startBlockHash": "7nPmeOrz3ZX61psCPQsjXzftZKZa98jFmnZ6dqtyAmM=",
+          "endBlockHash": "OVFq5wRW1Mx6t8LmiIDrSNLo+qAeonOMHykn6rbvfpg="
+        },
+        {
+          "label": "02-T050-Rate-V3-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 58,
+          "endHeight": 260,
+          "startBlockHash": "OVFq5wRW1Mx6t8LmiIDrSNLo+qAeonOMHykn6rbvfpg=",
+          "endBlockHash": "W1K5nP7R7RNTaqkpjNSX00pXHvZ+4Usmu8vpsOPK2V0="
+        },
+        {
+          "label": "03-T100-Rate-V3-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 260,
+          "endHeight": 659,
+          "startBlockHash": "W1K5nP7R7RNTaqkpjNSX00pXHvZ+4Usmu8vpsOPK2V0=",
+          "endBlockHash": "SR5vfMT5CF2AbobNcGsRaca3b40NTvfahwKk6Aa8Y9s="
+        },
+        {
+          "label": "04-T150-Rate-V3-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 659,
+          "endHeight": 786,
+          "startBlockHash": "SR5vfMT5CF2AbobNcGsRaca3b40NTvfahwKk6Aa8Y9s=",
+          "endBlockHash": "V8yI3A+H9XU8QH3bSb/4I+ykca3JT28MTsQBxPG3ecQ="
+        },
+        {
+          "label": "05-T200-Rate-V3-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 786,
+          "endHeight": 950,
+          "startBlockHash": "V8yI3A+H9XU8QH3bSb/4I+ykca3JT28MTsQBxPG3ecQ=",
+          "endBlockHash": "m975N0kQpM/+3eqq2W+KoaAJaBKRK2YVTjhlpO4c2PI="
+        },
+        {
+          "label": "06-T250-Rate-V3-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 950,
+          "endHeight": 1152,
+          "startBlockHash": "m975N0kQpM/+3eqq2W+KoaAJaBKRK2YVTjhlpO4c2PI=",
+          "endBlockHash": "kNCqMCPkNEmetgk8dxNQOGdB4Nz/0KMy4MM9x7u6x44="
+        },
+        {
+          "label": "07-T300-Rate-V3-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 1152,
+          "endHeight": 1416,
+          "startBlockHash": "kNCqMCPkNEmetgk8dxNQOGdB4Nz/0KMy4MM9x7u6x44=",
+          "endBlockHash": "IgycIowfi4Fi7m49OimRtNkQni06CVO0QjLBIf3jlew="
+        }
+      ],
+      "orderer": {
+        "mode": "rate3",
+        "binary": "206561a9dc0cfcd2deafdddb76994d243633566474f8a689e964620ce2618495",
+        "version": "orderer:\n Version: 2.2.15\n Commit SHA: 79c8cc2-local\n Go version: go1.21.6\n OS/Arch: linux/amd64\n\n"
+      }
+    },
+    {
+      "git": "c5cf2078d114eab5b204dca57accae2713cd0bc3",
+      "created": "2026-12-23T13:35:51.731903+00:00",
+      "docker": "29.9.2 14 16503099392",
+      "host": "Windows-11-10.0.26300-SP0",
+      "node": "v24.18.0",
+      "python": "3.13.7",
+      "sha256": {
+        "experiments/analyze_dynamic.py": "b9d9d0eac8a75e289aac10ac06f95b09981126af4a760a1cddd9be3b89b2bae3",
+        "experiments/audit.py": "6859d0dbeb4163dd36ce0f12af8355b813b3c2a11daae89e781a27dbb3027962",
+        "experiments/blocks.js": "fe23705df07fc9fd518332448cb69381f7c93a15fe9dc4d0d77f76dd43547bf4",
+        "experiments/build_demo.py": "ca89b06cf1d6006bb37f1c7f746ca62be97bfb535049f4a1834330c8b2193f47",
+        "experiments/clock.js": "1848028dc0668efc74f5bf149d8ec80f293a0f1718cb4c00357dfd1a0fb2d1da",
+        "experiments/clock_check.py": "272022b01bebad7431d95da2412714cfb2bf5515ad9aba8c5c769e37cb78ac5b",
+        "experiments/compare_rates.py": "9cd056091616dcabb2f452d2d0ee787f8a535da3992aea86a1ff9643732eac82",
+        "experiments/compare_study.py": "57e6e2f743e2b4a66eeb2122a02086621e5b4d57277a4ce9e7184b8e5967b46e",
+        "experiments/compose.adaptive.yaml": "11c9ede7ef34c21cbcc4a154dd16c88fb4f925a7fef81db1b6c2af67197cb995",
+        "experiments/compose.cpu015.yaml": "31a89f362eb4469911ff9540266a1ba4b53f2ac4ae6b8aae7d1e729086d77993",
+        "experiments/compose.yaml": "75ea272a0a35d82f8412570a2753e3af577e5049fb6efae114e509abb875017b",
+        "experiments/cpu015.py": "08fc72c227e1b3d2b91d0a664461b061453a0bbd4b20511b0bb30fb37bd84a0f",
+        "experiments/crypto.yaml": "0db7058c00e020269419480ebfb6b5c61f40a9943a1910c25881fca58f320b47",
+        "experiments/drain.py": "efc6c240bf964f4e3264ab56fa6d5258251b7cda54ba2cc7959d6c46415c67fc",
+        "experiments/dynamic.py": "7c19d3d00bfa8b1251d4b08cf534907040b64b6687d22fa07c632990690fa08a",
+        "experiments/dynamic_stats.py": "f016b7caa81b2f29c68bceccc0608b3a9368ad13d15ef84ddf79fe7f5d761462",
+        "experiments/evidence.py": "2452ae51fffb47a559dcd3098158382a4ee1f6fbe25b5d9d0f6693f4b428fa13",
+        "experiments/feedback.py": "76961ec9bc1680600975aa2a0ca3edfc8395857c118608365b7d963a37bdc78d",
+        "experiments/lab.py": "41ef9bfc749584ca65ef4f53bd82d80ce24efd81d4723459b2f320efe784ac19",
+        "experiments/linux.sh": "d07c6743cf256d7464685c8c0f8703650ceadc6b1c426ae23e41e496e20bd923",
+        "experiments/local_rate.py": "c422afb4c11e5a878559b9787235c0a027b7355cf6ef949545aea9bd10045910",
+        "experiments/local_results.py": "6b30a778fe4a18449e1f557cfe2eeedbf3f535e9ef67287d08939da3f5de709c",
+        "experiments/local_v2.py": "f5efabfe4abb8aaa0a3b966117d59d7e5861bdc040fe03d638a996b03d27268b",
+        "experiments/local_v21.py": "6190a4c33fbc1acddfe8eaf392d74da96012b297211b679ff710dc0900ffa68f",
+        "experiments/native.py": "17d039e9fe5284059cd4e7d87ca0edde39cdb05c0c491e199d2ee53fa0ff7d42",
+        "experiments/network.sh": "548d0cceb6de6d7badf24ded26ddd9790af815c2876aaefae7e9a9dd427adfda",
+        "experiments/pace.js": "ffd6c8a208f7e6bd89e3b2036480a05d34ebafd02027add65f7b8b6d6b24fa61",
+        "experiments/plot_dynamic.py": "ab009975830c329bb5bed862f13a67b3711a316e8216347c0d5dd8ff378ee399",
+        "experiments/plot_local_rate.py": "c8910c7b9763e5ea532b21cfc9806962e83b4174d71d89c851c14854ed715c24",
+        "experiments/plot_local_v2.py": "1955eb03b81bc667441b0a7bece43f1eb6f4626004b30ed86c6a8e0f72630e9e",
+        "experiments/plot_local_v21.py": "b88e76690bd1a90340d1994d830360bee7ad6a2f1977b6195e84874068e73794",
+        "experiments/plot_rates.py": "f7ebf17ec91c1bf727ce6660a4427724c5f955288e2944c8feb6e4bfacee4ab4",
+        "experiments/plot_study.py": "2a8f67148d718b3ab6ba63889ba29f1014a8a1754570c98363ed050289726b8d",
+        "experiments/plot_w4.py": "234f1382a81b42a5888bfd7b9950f39f571c242cc7ea0bf878fb4e24f8832d0a",
+        "experiments/quick.py": "eb3420a30bbe7e832cf97f63fdf531003cd5d4f3c9751353560a2739ef807a39",
+        "experiments/recheck.py": "24733deb5913db1d0ebecf61e081d64aab48a4b665cabbc5b0a26a5a36a691b4",
+        "experiments/replay_study.py": "a723cc4a5e849c39af02bbc14d12fe01a090239e28f38c15b5cfed2b97fca898",
+        "experiments/report.py": "6bd43e6d1391182878a2ad948aa419527470e9a7d3d06d990bad6d3579894ba2",
+        "experiments/run.py": "d4513c0a78ec87ce79a375d7b9839a3222024c9ce7c9ed66a269fafb90b347cd",
+        "experiments/rush.py": "2feff2180f563e602c4df35c535861065c56a1f937a2ee8559ed766030eaf5ff",
+        "experiments/rush_results.py": "88c8dccb1704453c49abd02f350acd5bbe76c5882d19620c53e4fea9ec3082f9",
+        "experiments/saturation.py": "d128c94077e8c393eb6dda49bca152a4a0fd7e9e5ffafa43fd7c4e50c13e5e43",
+        "experiments/study.py": "d17f1c6f090b212648aca37b81c325905c32f2c022958fed7b1959ab633f6d69",
+        "experiments/v21_results.py": "3a37ad675fa44444c15200e9cb8df3827f1e9f758db4341b44afc8c439c35b2a",
+        "experiments/v2_results.py": "7839eb68760db63c7f2efed2add854713d24a8aeb2a2deb0d3af10074e5f3a97",
+        "experiments/versions.py": "bc1357adf20f6ab14077522db3ad91174f41d5765ee6d01cf5009cfc4e5f063a",
+        "experiments/workload.js": "36ac90d8caf4a8291bcab00bdf731e0524bf87e0b115d9be85c6beb418ceef0f",
+        "experiments/localrate/build.py": "2037429946ac43eda4d96bb98c598116a3f082558d3270d7932d4688d0973f2c",
+        "experiments/localrate/build.sh": "43814df98f2116ca5200ecafbfbdb856756ecb80e242f0e422e3d105b114c44d",
+        "experiments/localrate/chain.patch": "13e24869c9a55ac1b36f8f1b7dc715545220a2ce02840ed3a143974463a790fd",
+        "experiments/localrate/cutter.go": "fef8532da84d8a5c59c4cc54e2bcea851424d0b6f8bc3cfea0a698d259812b4e",
+        "experiments/localrate/cutter_test.go": "77d36d4670d7341b610d75c7dac97da9cc3cb0d8759754cdf51cc53a0d283471",
+        ".deps/caliper/package-lock.json": "3127d759dcf5bcc7d6f98a2417e34b012b3914ea1587631084b78a1b7f8538a3",
+        "fabric22/fabric-samples/chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients.go": "1664bed416d183eea6e7ad25b2bee2b05a7d17a41e3f437381b04c1be704ca1e",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_experiment.go": "321530d696434a30175cdf92b56af65e51e7979e85dcad8c8e6a47b69d0a4024",
+        "fabric22/fabric-samples/chaincode/fedchain/go/clients_test.go": "693b280f513f5b12b6e601ae5c96328cbab80c67e0c45ce1cd873d429a76adae",
+        "fabric22/fabric-samples/chaincode/fedchain/go/contracts.go": "492e2ee1cc072b4d4ec40a6222e67e18f9f499db6d6a9abef2925f40c6aff9d6",
+        "fabric22/fabric-samples/blockchain-network/configtx/configtx.yaml": "7380ecd210e69da9263bd872c2a09f7c5dd5dc9252cc9d6124cbbcbe696177b1",
+        "fabric22/fabric-samples/blockchain-network/builder/runner.go": "b67c077a242c780cab3e326ff19a98923c38ae64f82e443d626fd39e2fc02e08",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/build": "052c314c429e3689c15b782e054b5ce682f481fe55ff1ffd6398939607023265",
+        "fabric22/fabric-samples/blockchain-network/builder/bin/detect": "aea711ad087abe6601b9b2961b2e3dbaea21611675819a203812e4201fd4d092",
+        "fabric22/fabric-samples/blockchain-network/builder/core.yaml": "fc03c3333fdad55b43d593235c18cc8428235624fe98f6bfde27d64961c4285f",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.mod": "e041851e6d6fee0f2605db13e32f7abe028a69e4b1e332115ea1891a1cbb4d18",
+        "fabric22/fabric-samples/chaincode/fedchain/go/go.sum": "297ac7c476ddbb4bc278b741d3c034ffd491366b22adc545b5274d30bd2ca517",
+        ".lab/builder/fedchain": "176e9fa206dbfbe030c40ddbd9b005600160fbceed00be563a40ff2a7a7794c3",
+        ".lab/builder/bin/run": "d181673dfa4177b861dd6720c195fb925f15ddbb4b10a3ec53a56d16dd1bc7bc"
+      },
+      "images": {
+        "hyperledger/fabric-peer:2.2.15": "sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77",
+        "hyperledger/fabric-tools:2.2.15": "sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b",
+        "hyperledger/fabric-orderer:2.2.15": "sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60"
+      },
+      "chain": [
+        {
+          "label": "01-preheat-Fixed-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 8,
+          "endHeight": 18,
+          "startBlockHash": "jJB5chI+6gZUcHRN88H5C2ZTr22Jaa4Qb+yW6F5JHA4=",
+          "endBlockHash": "Y/+zbb6Xg8oltAsxOAMMwKc95pSYNNY710WbU1XfZQ0="
+        },
+        {
+          "label": "02-T050-Fixed-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 18,
+          "endHeight": 58,
+          "startBlockHash": "Y/+zbb6Xg8oltAsxOAMMwKc95pSYNNY710WbU1XfZQ0=",
+          "endBlockHash": "ub6KaT6dUZkmTPyRVisYCelg5m7pZ0KsHAwgMZctAc4="
+        },
+        {
+          "label": "03-T100-Fixed-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 58,
+          "endHeight": 138,
+          "startBlockHash": "ub6KaT6dUZkmTPyRVisYCelg5m7pZ0KsHAwgMZctAc4=",
+          "endBlockHash": "puF/sMXZXsjFCWsFBIQ2Hu6DBNOqOnOvB6azIXLreDc="
+        },
+        {
+          "label": "04-T150-Fixed-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 138,
+          "endHeight": 258,
+          "startBlockHash": "puF/sMXZXsjFCWsFBIQ2Hu6DBNOqOnOvB6azIXLreDc=",
+          "endBlockHash": "DUx+Wf+IM7KnLFP5k9o7Hcixoba0wjgwHZegxW3/iG0="
+        },
+        {
+          "label": "05-T200-Fixed-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 258,
+          "endHeight": 418,
+          "startBlockHash": "DUx+Wf+IM7KnLFP5k9o7Hcixoba0wjgwHZegxW3/iG0=",
+          "endBlockHash": "ICfVqxCIIjvocM8OfsQUuFqLtioWzP/ZITezLNECi5o="
+        },
+        {
+          "label": "06-T250-Fixed-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 418,
+          "endHeight": 618,
+          "startBlockHash": "ICfVqxCIIjvocM8OfsQUuFqLtioWzP/ZITezLNECi5o=",
+          "endBlockHash": "R+zD4aHvSssHSkJQcQRRT308mvPci2smIuI+eGMBEA8="
+        },
+        {
+          "label": "07-T300-Fixed-50",
+          "count": 50,
+          "timeout": "4s",
+          "startHeight": 618,
+          "endHeight": 852,
+          "startBlockHash": "R+zD4aHvSssHSkJQcQRRT308mvPci2smIuI+eGMBEA8=",
+          "endBlockHash": "0Hj+gv+35U1wTD2sBYSuNDZWzIvUXHB+N6q0vrEMIvw="
+        }
+      ],
+      "orderer": {
+        "mode": "official",
+        "binary": "7bd25f28b15bd492e38c80dfe5971ccdb17200b21046f9d196941cc91430d0c2",
+        "version": "orderer:\n Version: 2.2.15\n Commit SHA: 79c8cc2\n Go version: go1.21.6\n OS/Arch: linux/amd64\n\n"
+      }
+    }
+  ]
+}

@@ -33,25 +33,25 @@ class SweepTests(unittest.TestCase):
 
     def test_whole_includes_drain_conflicts_and_excludes_timeouts_from_latency(self):
         cpu = [
-            dict(
-                time=i,
-                usage_usec=i * 150,
-                nr_periods=i // 100,
-                nr_throttled=i // 200,
-                throttled_usec=i * 300,
-            )
+            {
+                "time": i,
+                "usage_usec": i * 150,
+                "nr_periods": i // 100,
+                "nr_throttled": i // 200,
+                "throttled_usec": i * 300,
+            }
             for i in range(0, 16001, 2000)
         ]
         tx = [
-            dict(
-                sent=i * 20,
-                final=i * 20 + 100,
-                commit=i * 20 + 80,
-                confirmed=1,
-                timeout=0,
-                code=11,
-                height=i // 10,
-            )
+            {
+                "sent": i * 20,
+                "final": i * 20 + 100,
+                "commit": i * 20 + 80,
+                "confirmed": 1,
+                "timeout": 0,
+                "code": 11,
+                "height": i // 10,
+            }
             for i in range(500)
         ]
         tx[0]["code"] = 0

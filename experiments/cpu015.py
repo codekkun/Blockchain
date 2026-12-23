@@ -1,15 +1,16 @@
 """W1 sweep with KUN's cpu_015 Orderer limit. Run on a dedicated Compose network."""
 
 import argparse
-from collections import Counter
-from contextlib import contextmanager
 import csv
+import itertools
 import json
 import os
 import re
 import shutil
 import statistics
 import time
+from collections import Counter
+from contextlib import contextmanager
 
 import lab
 import local_v2
@@ -23,7 +24,7 @@ STUDY = "cpu015-01"
 DEST = lab.ROOT / "docs/results" / STUDY
 LOCAL = "Rate-V3-50"
 ARMS = ("Fixed-10", LOCAL, "Fixed-50")
-PROFILE = dict(CpusetCpus="2", CpuPeriod=100000, CpuQuota=15000, NanoCpus=0, Memory=0)
+PROFILE = {"CpusetCpus": "2", "CpuPeriod": 100000, "CpuQuota": 15000, "NanoCpus": 0, "Memory": 0}
 RATES = range(50, 301, 50)
 
 
@@ -33,21 +34,21 @@ def batches():
         group = []
         for i, rate in enumerate([50, *RATES]):
             group.append(
-                dict(
-                    study=STUDY,
-                    mode="W1",
-                    policy=policy,
-                    scenario=f"T{rate:03}" if i else "preheat",
-                    rep=1,
-                    seed=150000 + i,
-                    stages=[[40 if i else 10, rate]],
-                    warmup=0,
-                    checkVersions=True,
-                    count=10 if policy == "Fixed-10" else 50,
-                    timeout="4s",
-                    cutter="rate3" if adaptive else "official",
-                    parameters=local_v21.configuration(local_v21.LONG)[-1] if adaptive else {},
-                )
+                {
+                    "study": STUDY,
+                    "mode": "W1",
+                    "policy": policy,
+                    "scenario": f"T{rate:03}" if i else "preheat",
+                    "rep": 1,
+                    "seed": 150000 + i,
+                    "stages": [[40 if i else 10, rate]],
+                    "warmup": 0,
+                    "checkVersions": True,
+                    "count": 10 if policy == "Fixed-10" else 50,
+                    "timeout": "4s",
+                    "cutter": "rate3" if adaptive else "official",
+                    "parameters": local_v21.configuration(local_v21.LONG)[-1] if adaptive else {},
+                }
             )
         yield group
 
@@ -167,17 +168,17 @@ def read_tx(out):
             conflict = tx["txid"] in mvcc
             require(not conflict or tx["code"] == "11", "Conflict receipt does not match ledger")
             confirmed = (tx["status"] == "success" or conflict) and not timeout
-            yield dict(
-                worker=int(tx["worker"]),
-                seq=int(tx["seq"]),
-                sent=int(tx["sent"]),
-                final=int(tx["final"]),
-                commit=int(tx["commit"] or -1),
-                code=int(tx["code"] or -1),
-                height=int(tx["height"] or -1),
-                confirmed=int(confirmed),
-                timeout=int(timeout),
-            )
+            yield {
+                "worker": int(tx["worker"]),
+                "seq": int(tx["seq"]),
+                "sent": int(tx["sent"]),
+                "final": int(tx["final"]),
+                "commit": int(tx["commit"] or -1),
+                "code": int(tx["code"] or -1),
+                "height": int(tx["height"] or -1),
+                "confirmed": int(confirmed),
+                "timeout": int(timeout),
+            }
 
 
 def samples(out):
@@ -207,8 +208,8 @@ def metrics(t, tx, cpu, previous):
         cpu[0]["time"] <= start < last <= cpu[-1]["time"] and stop <= cpu[-1]["time"],
         "Incomplete CPU window",
     )
-    require(all(0 <= b["time"] - a["time"] < 15000 for a, b in zip(cpu, cpu[1:])), "CPU sampling gap")
-    meta = dict(policy=t["policy"], scenario=t["scenario"], target=target)
+    require(all(0 <= b["time"] - a["time"] < 15000 for a, b in itertools.pairwise(cpu)), "CPU sampling gap")
+    meta = {"policy": t["policy"], "scenario": t["scenario"], "target": target}
     receipts = [r for r in tx if r["confirmed"]]
 
     def delay(rows):
@@ -222,13 +223,13 @@ def metrics(t, tx, cpu, previous):
             return b[k] - a[k]
 
         require(diff("time") > 0 and diff("nr_periods") > 0, "Short CPU interval")
-        return dict(
-            cores=diff("usage_usec") / diff("time") / 1000,
-            periods=diff("nr_periods"),
-            throttled=diff("nr_throttled"),
-            throttle_s=diff("throttled_usec") / 1e6,
-            sample_ms=diff("time"),
-        )
+        return {
+            "cores": diff("usage_usec") / diff("time") / 1000,
+            "periods": diff("nr_periods"),
+            "throttled": diff("nr_throttled"),
+            "throttle_s": diff("throttled_usec") / 1e6,
+            "sample_ms": diff("time"),
+        }
 
     windows = []
     for i in range(0, seconds, 10):
@@ -324,7 +325,7 @@ def tables(folder, rows, partial=False):
             score["label"],
             flush=True,
         )
-    return dict(trials=rows, pairs=[], heights=heights, scores=scores, windows=windows)
+    return {"trials": rows, "pairs": [], "heights": heights, "scores": scores, "windows": windows}
 
 
 def campaign(first, last):
@@ -336,6 +337,7 @@ def campaign(first, last):
                 require(
                     folder.resolve().parent == run.RUNS and not folder.is_symlink(), "Unsafe result path"
                 )
+                run.RUNS.mkdir(exist_ok=True, parents=True)
                 disk(run.RUNS)
                 require(memory() > 250 * 2**20, "Insufficient memory")
                 print(f"START {i}/{len(ARMS)} {plan[0]['policy']}", flush=True)
