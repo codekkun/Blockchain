@@ -19,8 +19,11 @@ type localSettings struct {
 
 func parseLocalSettings(mode string, get func(string) string) (localSettings, error) {
 	cfg := localSettings{200, 120, 80, 0, 15, 0, 1}
-	if mode == "rate2" {
+	if mode == "rate2" || mode == "rate30" || mode == "rate50" {
 		cfg = localSettings{200, 160, 115, 100, 15, 0, 2}
+		if mode != "rate2" {
+			cfg.fill = 0
+		}
 	}
 	for _, opt := range []struct {
 		name   string
@@ -56,14 +59,18 @@ func parseLocalSettings(mode string, get func(string) string) (localSettings, er
 type localCutter struct {
 	mode string
 	localSettings
-	recent                    []time.Time
-	high                      bool
-	epoch                     time.Time
-	idle                      clock.Timer
-	alarm                     <-chan time.Time
-	arrivals                  []int64
-	inflight, targets, delays []int
-	singles                   int
+	recent                          []time.Time
+	high                            bool
+	epoch                           time.Time
+	idle                            clock.Timer
+	alarm                           <-chan time.Time
+	arrivals                        []int64
+	inflight, targets, delays       []int
+	singles                         int
+	pausedAt                        time.Time
+	pausedNS, lastCut, protectUntil int64
+	stalls                          []int64
+	locked                          bool
 }
 
 func (c *Chain) newLocalCutter() *localCutter {
@@ -73,7 +80,7 @@ func (c *Chain) newLocalCutter() *localCutter {
 	}
 	mode := os.Getenv("ADAPTIVE_MODE")
 	switch mode {
-	case "rate", "rate2", "idle":
+	case "rate", "rate2", "idle", "rate30", "rate50":
 		l.mode = mode
 		cfg, err := parseLocalSettings(mode, os.Getenv)
 		if err != nil {
@@ -124,6 +131,16 @@ func (l *localCutter) choice(n, inflight int) (int, int) {
 		return 10, l.idleMS
 	}
 	// This is Raft pressure, not the Peer validation backlog.
+	if l.mode == "rate30" {
+		l.locked = l.locked || inflight >= 2
+		if !l.locked {
+			return 30, 0
+		}
+		return 50, 0
+	}
+	if l.mode == "rate50" {
+		return 50, 0
+	}
 	if inflight >= 2 || l.fill == 0 {
 		return 50, 0
 	}
@@ -137,6 +154,48 @@ func (l *localCutter) choice(n, inflight int) (int, int) {
 	return size, 0
 }
 
+// Measure only backpressure stops made by the Raft block limit. Time between
+// arrivals also includes upstream idle time and is not a measure of this stop.
+func (l *localCutter) pause(c *Chain) {
+	if l.mode != "" && l.pausedAt.IsZero() {
+		l.pausedAt = c.clock.Now()
+	}
+}
+
+func (l *localCutter) resume(c *Chain) {
+	if !l.pausedAt.IsZero() {
+		l.pausedNS += c.clock.Now().Sub(l.pausedAt).Nanoseconds()
+		l.pausedAt = time.Time{}
+	}
+}
+
+func (l *localCutter) decide(now time.Time, stamp int64, inFlight int) (int, int) {
+	if l.mode == "idle" {
+		return l.choice(0, inFlight)
+	}
+	wasHigh := l.high
+	w := int64(l.window) * int64(time.Millisecond)
+	gap := len(l.recent) > 0 && now.Sub(l.recent[len(l.recent)-1]).Nanoseconds() >= w
+	n := l.observe(now)
+	if l.mode == "rate30" || l.mode == "rate50" {
+		// A lone synchronous low-rate wave can also take less than 25 ms.
+		// Require a recent cut or outstanding work before promoting it.
+		restart := wasHigh && gap && (inFlight > 0 || l.pausedNS >= w)
+		wave := !l.high && len(l.arrivals) == 9 && stamp-l.arrivals[0] < int64(25*time.Millisecond) &&
+			(inFlight > 0 || (l.lastCut != 0 && stamp-l.lastCut < int64(30*time.Millisecond)))
+		if restart || wave {
+			l.protectUntil = stamp + w
+		}
+		l.high = l.high || l.locked || stamp < l.protectUntil
+	}
+	return l.choice(n, inFlight)
+}
+
+// The deadline is relative to the first request, never extended on arrivals.
+func (l *localCutter) guardWait(stamp int64) time.Duration {
+	return 120*time.Millisecond - time.Duration(stamp-l.arrivals[0])
+}
+
 func (l *localCutter) disarm() {
 	if l.alarm != nil && !l.idle.Stop() {
 		<-l.alarm
@@ -148,6 +207,8 @@ func (l *localCutter) clear() {
 	l.disarm()
 	l.arrivals, l.recent, l.high = nil, nil, false
 	l.inflight, l.targets, l.delays = nil, nil, nil
+	l.pausedAt, l.stalls, l.locked = time.Time{}, nil, false
+	l.pausedNS, l.lastCut, l.protectUntil = 0, 0, 0
 	l.singles = 0
 }
 
@@ -157,7 +218,8 @@ func (l *localCutter) emit(c *Chain, height uint64, n int, reason string) {
 	}
 	now := c.clock.Now()
 	stamp := l.epoch.UnixNano() + now.Sub(l.epoch).Nanoseconds()
-	c.logger.Infof("FC_CUT %s %d %d %s %t %v %v %v %v", l.mode, height, stamp, reason, l.high, l.arrivals[:n], l.inflight[:n], l.targets[:n], l.delays[:n])
+	c.logger.Infof("FC_CUT %s %d %d %s %t %v %v %v %v %v", l.mode, height, stamp, reason, l.high, l.arrivals[:n], l.inflight[:n], l.targets[:n], l.delays[:n], l.stalls[:n])
+	l.lastCut, l.stalls, l.locked = stamp, l.stalls[n:], false
 	if n == 1 && !l.high {
 		l.singles++
 	} else {
@@ -171,17 +233,18 @@ func (l *localCutter) emit(c *Chain, height uint64, n int, reason string) {
 func (l *localCutter) received(c *Chain, height uint64, batches [][]*common.Envelope, pending bool, inFlight int) ([][]*common.Envelope, bool) {
 	l.disarm()
 	now := c.clock.Now()
-	if l.epoch.IsZero() || len(l.arrivals) == 0 && len(l.recent) > 0 && now.Sub(l.recent[len(l.recent)-1]) >= 2*time.Second {
+	if l.epoch.IsZero() || len(l.arrivals) == 0 && len(l.recent) > 0 && now.Sub(l.recent[len(l.recent)-1])-time.Duration(l.pausedNS) >= 2*time.Second && inFlight == 0 {
 		// Re-anchor between trials, never in the middle of a pending block.
 		l.epoch = now
 		l.singles = 0
+		l.lastCut, l.protectUntil = 0, 0
+		l.pausedNS, l.high = 0, false
 	}
-	n := 0
-	if l.mode != "idle" {
-		n = l.observe(now)
-	}
-	target, delay := l.choice(n, inFlight)
-	l.arrivals = append(l.arrivals, l.epoch.UnixNano()+now.Sub(l.epoch).Nanoseconds())
+	stamp := l.epoch.UnixNano() + now.Sub(l.epoch).Nanoseconds()
+	target, delay := l.decide(now, stamp, inFlight)
+	l.stalls = append(l.stalls, l.pausedNS)
+	l.pausedNS = 0
+	l.arrivals = append(l.arrivals, stamp)
 	l.inflight = append(l.inflight, inFlight)
 	l.targets = append(l.targets, target)
 	l.delays = append(l.delays, delay)
@@ -205,8 +268,16 @@ func (l *localCutter) received(c *Chain, height uint64, batches [][]*common.Enve
 		l.emit(c, height, len(batch), reason)
 		return append(batches, batch), false
 	}
-	if delay > 0 {
-		d := time.Duration(delay) * time.Millisecond
+	d := time.Duration(delay) * time.Millisecond
+	if l.locked {
+		d = l.guardWait(stamp)
+		if d <= 0 {
+			batch := c.support.BlockCutter().Cut()
+			l.emit(c, height, len(batch), "pressure")
+			return append(batches, batch), false
+		}
+	}
+	if d > 0 {
 		if l.idle == nil {
 			l.idle = c.clock.NewTimer(d)
 		} else {

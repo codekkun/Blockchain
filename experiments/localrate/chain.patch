@@ -43,29 +43,46 @@
  			}
  			if pending {
  				startTimer() // no-op if timer is already started
-@@ -774,8 +789,21 @@
- 				submitC = c.submitC
+@@ -690,6 +705,7 @@
+ 			} else if c.blockInflight >= c.opts.MaxInflightBlocks {
+ 				c.logger.Debugf("Number of in-flight blocks (%d) reaches limit (%d), pause accepting transaction",
+ 					c.blockInflight, c.opts.MaxInflightBlocks)
++				local.pause(c)
+ 				submitC = nil
  			}
  
+@@ -771,11 +787,30 @@
+ 				c.logger.Info("Config block or ConfChange in flight, pause accepting transaction")
+ 				submitC = nil
+ 			} else if c.blockInflight < c.opts.MaxInflightBlocks {
++				local.resume(c)
+ 				submitC = c.submitC
++			}
++
 +		case <-idleC:
 +			local.alarm = nil
 +			stopTimer()
 +			batch := c.support.BlockCutter().Cut()
 +			if len(batch) > 0 {
-+				local.emit(c, bc.number+1, len(batch), "idle")
++				reason := "idle"
++				if local.locked {
++					reason = "pressure"
++				}
++				local.emit(c, bc.number+1, len(batch), reason)
 +				c.propose(propC, bc, batch)
 +				if c.blockInflight >= c.opts.MaxInflightBlocks {
++					local.pause(c)
 +					submitC = nil
 +				}
-+			}
-+
+ 			}
+ 
  		case <-timer.C():
  			ticking = false
 +			local.disarm()
  
  			batch := c.support.BlockCutter().Cut()
  			if len(batch) == 0 {
-@@ -783,6 +811,9 @@
+@@ -783,6 +818,9 @@
  				continue
  			}
  

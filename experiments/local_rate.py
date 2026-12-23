@@ -46,7 +46,7 @@ def schedule():
 @contextmanager
 def deployment(mode):
     """Scope the additional Compose file to this one locked deployment."""
-    require(not lab.NATIVE_CONFIG and mode in ("official", "off", "rate", "rate2", "idle"), "Use Compose")
+    require(not lab.NATIVE_CONFIG and mode in ("official", "off", "rate", "rate2", "idle", "rate30", "rate50"), "Use Compose")
     if mode == "official":
         yield
         return
@@ -81,16 +81,18 @@ def collect_cuts(out, trial):
     require("FC_MODE "+mode in log, "Orderer mode not confirmed")
     start, end = [read(out/(s+".json"))["height"] for s in ("start", "end")]
     pattern = r"FC_CUT (\w+) (\d+) (\d+) (\w+) (true|false) \[([\d ]+)\]"
-    if trial["study"] == "local-rate-02":
+    if trial["study"] in ("local-rate-02", "local-rate-03"):
         from local_v2 import PARAMS
         expected = " ".join(str(trial["parameters"][k]) for k in PARAMS)
         require(f"FC_MODE {mode} {expected}" in log, "Unexpected actual controller parameters")
         pattern += r" \[([\d ]+)\] \[([\d ]+)\] \[([\d ]+)\]"
+        if trial["study"] == "local-rate-03":
+            pattern += r" \[([\d ]+)\]"
     with (out/"cuts.jsonl").open("w", encoding="utf8") as f:
         for m, h, stamp, why, high, arrivals, *vectors in re.findall(pattern, log):
             if start <= int(h) < end:
                 require(m == mode, "Mixed modes")
-                detail = {k:list(map(int, v.split())) for k,v in zip(("inflight","targets","delays"),vectors)}
+                detail = {k:list(map(int, v.split())) for k,v in zip(("inflight","targets","delays","stalls"),vectors)}
                 print(json.dumps(dict(height=int(h), at=int(stamp), reason=why, high=high=="true",
                                       arrivals=list(map(int, arrivals.split())), **detail)), file=f)
 

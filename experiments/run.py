@@ -184,7 +184,7 @@ def collect(out, first, wall):
     else:
         docker_log(out, since)
     with (out / "blocks.jsonl").open("wb") as dest:
-        opts = ["--size"] if read(out / "trial.json").get("study") == "local-rate-02" else []
+        opts = ["--size"] if read(out / "trial.json").get("study") in ("local-rate-02", "local-rate-03") else []
         subprocess.run(["node", str(HERE / "blocks.js"), str(first), str(end["height"]), *opts],
                        check=True, env=node_env(), stdout=dest, timeout=240)
 
@@ -230,7 +230,7 @@ def run(out, trial):
             done.set()
         resources.result()
     collect(out, start["height"], wall)
-    if trial.get("study") in ("local-rate-01", "local-rate-02"):
+    if trial.get("study") in ("local-rate-01", "local-rate-02", "local-rate-03"):
         from local_rate import collect_cuts
         collect_cuts(out, trial)
     result = audit(out)

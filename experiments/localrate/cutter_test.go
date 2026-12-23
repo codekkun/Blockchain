@@ -148,3 +148,89 @@ func TestLocalSettings(t *testing.T) {
 		t.Fatal(cfg, err)
 	}
 }
+
+func TestLocalRecoveryWave(t *testing.T) {
+	for _, mode := range []string{"rate30", "rate50"} {
+		clk := fakeclock.NewFakeClock(time.Unix(1, 0))
+		c := &Chain{clock: clk}
+		l := testCutter(t, mode)
+		l.epoch = clk.Now()
+		for i := 0; i < 32; i++ {
+			l.observe(clk.Now())
+		}
+		l.pause(c)
+		clk.Increment(500 * time.Millisecond)
+		l.resume(c)
+		// A full ten-request flush in 0.2 ms must not call Cut().
+		for i := 0; i < 10; i++ {
+			l.received(c, 1, nil, true, 0)
+			clk.Increment(20 * time.Microsecond)
+		}
+		if !l.high || l.stalls[0] != 500000000 || l.stalls[1] != 0 || l.alarm != nil {
+			t.Fatal("flow-controlled gap was treated as idle", mode)
+		}
+		l.clear()
+		for i := 0; i < 32; i++ {
+			l.observe(clk.Now())
+		}
+		clk.Increment(500 * time.Millisecond)
+		l.received(c, 1, nil, true, 0)
+		if l.high {
+			t.Fatal("real idle gap pinned high")
+		}
+		l.clear()
+	}
+}
+
+func TestLocalFastPromotionBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		age, span, pressure int
+		high                bool
+	}{
+		{100, 2, 0, false}, {500, 2, 0, false}, {30, 1, 0, false}, {29, 1, 0, true},
+		{100, 1, 1, true}, {29, 25, 1, false}, {29, 24, 0, true},
+	} {
+		l := testCutter(t, "rate30")
+		now := time.Unix(1, 0)
+		l.lastCut = now.Add(-time.Duration(tc.age) * time.Millisecond).UnixNano()
+		l.arrivals = make([]int64, 9)
+		l.arrivals[0] = now.Add(-time.Duration(tc.span) * time.Millisecond).UnixNano()
+		size, _ := l.decide(now, now.UnixNano(), tc.pressure)
+		if l.high != tc.high || (size == 30) != tc.high {
+			t.Fatal(tc, size)
+		}
+	}
+}
+
+func TestLocalBlockLockDeadline(t *testing.T) {
+	clk := fakeclock.NewFakeClock(time.Unix(1, 0))
+	c := &Chain{clock: clk}
+	l := testCutter(t, "rate30")
+	l.epoch = clk.Now()
+	for i := 0; i < 32; i++ {
+		l.observe(clk.Now())
+	}
+	for _, p := range []int{0, 2, 0} {
+		l.received(c, 1, nil, true, p)
+		clk.Increment(39 * time.Millisecond)
+	}
+	if !l.locked || l.targets[0] != 30 || l.targets[1] != 50 || l.targets[2] != 50 {
+		t.Fatal(l.targets)
+	}
+	select {
+	case <-l.alarm:
+		t.Fatal("early timer")
+	default:
+	}
+	clk.Increment(3 * time.Millisecond)
+	select {
+	case <-l.alarm:
+		l.alarm = nil
+	default:
+		t.Fatal("deadline extended")
+	}
+	l.clear()
+	if l.locked || l.protectUntil != 0 || l.alarm != nil {
+		t.Fatal("stale guard")
+	}
+}
