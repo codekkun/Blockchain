@@ -20,6 +20,17 @@ CG = Path(os.environ.get("S2_CGROUP", "/dev/null"))
 ORIGINAL = native.start
 
 
+def apply_capacity(event):
+    # At 0.15 cores a valid config may queue behind many transactions.
+    # Allow for that delay, still require both the actual config and the
+    # local Peer commit. Never retry by blindly submitting another update.
+    def batch(count, timeout):
+        result = lab.output(*lab.TOOLS, "batch", str(count), timeout, timeout=240)
+        return int(json.loads(result)["block"])
+    with patch.object(run, "batch", batch):
+        return run.submit_config(event)
+
+
 def start_limited(stack, name, argv, settings):
     # Move only the Orderer before exec. Its threads inherit this one CPU quota.
     if name == "orderer":
@@ -75,22 +86,43 @@ def experiment(out, name, rate, seconds):
     row = measure(out, seconds, rate)
     print("measured", name, rate, {k:row[k] for k in
           ("actual","total","all_delay","coverage","committed","unresolved","drain_s")})
-    if not row["input_ok"] or row["unresolved"]:
-        raise RuntimeError("Invalid input rate or unresolved IDs")
+    if row["unresolved"]:
+        raise RuntimeError("Unresolved IDs: check the ledger tail before starting another round")
+    if not row["input_ok"]:
+        print("EXCLUDE: invalid input rate", out.name)
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("label")
+    p.add_argument("--resume", action="store_true", help="recheck the tail and append new trial directories")
     p.add_argument("rounds", nargs="+", help="fixed:300:60 or v002:200:30")
     args = p.parse_args()
     if not re.fullmatch("[a-zA-Z0-9_-]+", args.label):
         p.error("bad batch name")
     out = lab.ROOT / "runs" / args.label
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=args.resume)
+    completed = sorted(out.glob("[0-9][0-9]-*"))
+    if args.resume and (not completed or lab.owner().get("folder") != str(out.resolve())):
+        raise ValueError("No matching native batch")
     with lab.exclusive(), patch.object(native, "start", start_limited), native.network(out, None, False):
         print("Cgroup ready", cpu())
-        for idx, spec in enumerate(args.rounds, 1):
+        if args.resume:
+            src = completed[-1]
+            old = json.loads((src / "metrics.json").read_text())
+            audit_dir = out / ("tail-" + src.name)
+            audit_dir.mkdir()
+            for pattern in ("start*.txt", "tx-*.jsonl", "clock.json", "events.json", "start.json",
+                            "origin", "decisions.json", "cpu.json", "quota.json"):
+                for f in src.glob(pattern):
+                    shutil.copyfile(f, audit_dir / f.name)
+            start = json.loads((src / "start.json").read_text())
+            run.collect(audit_dir, int(start["height"]), 0)
+            result = measure(audit_dir, old["send_s"], old["target"])
+            print("Tail recheck", result["committed"], "unresolved", result["unresolved"])
+            if result["unresolved"]:
+                raise RuntimeError("Tail still incomplete")
+        for idx, spec in enumerate(args.rounds, 1 + len(completed)):
             mode, rate, seconds = spec.split(":")
             name = mode if mode == "fixed" else "strategy_2." + mode
             if idx > 1:
@@ -111,16 +143,22 @@ def wait_for_blocks(out, first, samples):
                     expected -= 1
     configs = {e["block"] for e in json.loads((out / "events.json").read_text())}
     last, previous = time.monotonic(), 0
+    limited = any(b'"TIMEOUT"' in f.read_bytes() for f in out.glob("tx-*.jsonl"))
     while True:
         guard()
         with (lab.LAB / "org1.log").open("rb") as f:
             committed = sum(int(n) for h, n in re.findall(
                 rb"\[mychannel\] Committed block \[(\d+)\] with (\d+)", f.read())
                 if int(h) >= first and int(h) not in configs)
-        if committed >= expected:
-            return
         if committed > previous:
             last, previous = time.monotonic(), committed
+        # Physical slots may include repeated broadcasts. Let the 4 s timer
+        # expire, check both peers against the Orderer, then validate unique IDs.
+        if committed >= expected and (not limited or time.monotonic() - last > 6):
+            height = lab.status()["height"]
+            logs = (lab.LAB / "org1-commits.jsonl").read_text().splitlines()
+            if int(height) == json.loads(logs[-1])[0] + 1:
+                return
         if time.monotonic() - last > 120:
             raise TimeoutError("Missing business commits and no ledger progress")
         samples.append(dict(t=lab.millis(), **cpu()))
@@ -168,7 +206,7 @@ def do_load(out, name, rate, seconds, policy, first, samples):
                                      latency=latency, pending=pending, current=current, choice=choice))
             if choice != current:
                 print("decision", observations[-1])
-                change = pool.submit(run.submit_config, dict(count=choice, timeout="4s",
+                change = pool.submit(apply_capacity, dict(count=choice, timeout="4s",
                                                             online=True, decision=tick))
         if change:
             events.append(change.result())

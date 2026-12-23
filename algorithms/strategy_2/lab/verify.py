@@ -1,5 +1,6 @@
 """Publish anonymous evidence from a finished local trial, or verify it offline."""
 import argparse
+from bisect import bisect_left
 from collections import Counter
 import csv
 import gzip
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 FIELDS = ("trial mode target send_s actual sent_all committed retries seconds total ratio "
           "drain_s all_delay coverage timeout rejected peak pending pending_series "
-          "valid mvcc blocks switches cores throttle_fraction").split()
+          "valid mvcc blocks switches cores throttle_fraction cpu_tail_ms").split()
 
 
 def check(value, why):
@@ -53,7 +54,7 @@ def export_one(src, dest):
                            returned=raw["returned"]-origin))
     shutil.copyfile(src / "rows.csv.gz", dest / "rows.csv.gz")
     save(dest / "trial.json", dict(
-        name=src.name, sha256=digest(dest / "rows.csv.gz"), target=stats["target"],
+        name=dest.name, sha256=digest(dest / "rows.csv.gz"), target=stats["target"],
         send_s=stats["send_s"], initial=10, timeout="4s", changes=events,
         height_before=read(src / "start.json")["height"], height_after=read(src / "end.json")["height"],
         observations=read(src / "decisions.json"), quota=read(src / "quota.json"),
@@ -72,8 +73,13 @@ def verify_one(folder):
     check(result["input_ok"] and not result["unresolved"], "Incomplete trial")
     changes = data["changes"]
     slots = Counter({int(k): v for k, v in data["retries"].items()})
+    commits = []
     with gzip.open(rows, "rt", encoding="ascii", newline="") as raw:
-        slots.update(int(r["block"]) for r in csv.DictReader(raw) if r["block"])
+        for row in csv.DictReader(raw):
+            if row["block"]:
+                slots[int(row["block"])] += 1
+                commits.append(int(row["commit_ms"]))
+    commits.sort()
     capacities = {e["block"]: e["size"] for e in changes}
     check(len(capacities) == len(changes) and not (slots.keys() & capacities.keys()), "Config overlap")
     heights = range(data["height_before"], data["height_after"])
@@ -94,10 +100,17 @@ def verify_one(folder):
     for obs in data["observations"]:
         when = obs["ms"]
         check(last + 1000 <= when < data["send_s"] * 1000, "Bad decision window")
+        # Live Peer logs count physical slots. Reject any window where that
+        # differs from the de-duplicated transaction IDs audited after the run.
+        count = bisect_left(commits, when) - bisect_left(commits, when - 2000)
+        check(obs["throughput"] == count / 2, "Window differs from unique commits")
         check(obs["current"] == current, "Unexpected readback")
+        if idx:
+            check(when >= changes[idx - 1]["returned"], "Decision before readback")
         choice = decide(model, obs["sent"], obs["throughput"], obs["latency"], obs["pending"], current)
         check(choice == obs["choice"], "Decision replay mismatch")
         if choice != current:
+            check(idx < len(changes), "Missing configuration change")
             ev = changes[idx]
             check(ev["size"] == choice and ev["issued"] == when and ev["timeout"] == "4s",
                   "Configuration mismatch")
@@ -109,13 +122,15 @@ def verify_one(folder):
     quota = data["quota"]
     check(quota["cpu_max"] == "15000 100000" and quota["cpuset"] == "2", "Wrong cap")
     samples = data["samples"]
-    check(samples[0]["t"] <= 0 and samples[-1]["t"] >= result["last_commit_ms"], "CPU coverage")
+    check(samples[0]["t"] <= 0 and samples[-1]["t"] >= result["send_s"]*1000, "CPU coverage")
+    cpu_tail = max(0, result["last_commit_ms"] - samples[-1]["t"])
     check(max(y["t"]-x["t"] for x, y in zip(samples, samples[1:])) < 15000, "CPU sampling gap")
     lo, hi = (min(samples, key=lambda s: abs(s["t"]-t)) for t in (0, result["last_commit_ms"]))
     cores = (hi["usage_usec"]-lo["usage_usec"]) / (hi["t"]-lo["t"]) / 1000
     frac = (hi["nr_throttled"]-lo["nr_throttled"]) / (hi["nr_periods"]-lo["nr_periods"])
     check(0 < cores < .16 and 0 <= frac <= 1, "CPU outside expected range")
-    return dict(result, trial=trial, mode=mode, switches=idx, cores=cores, throttle_fraction=frac)
+    return dict(result, trial=trial, mode=mode, switches=idx, cpu_tail_ms=cpu_tail,
+                cores=cores, throttle_fraction=frac)
 
 
 def verify(folder, create=False):
@@ -135,6 +150,33 @@ def verify(folder, create=False):
     return scores
 
 
+def compare(scores):
+    """Report 60 s trials only; never mix in a warm-up or pick a favorable repeat."""
+    cells = {}
+    for row in scores:
+        if row["send_s"] == 60:
+            key = row["mode"], row["target"]
+            check(key not in cells, "Multiple trials for a cell: report repetitions separately")
+            cells[key] = row
+    print("strategy   target    TPS    ratio    mean_s  coverage   drain_s  screen")
+    for (mode, target), row in sorted(cells.items()):
+        low = cells.get((mode, target - 100))
+        higher_delay = (low and min(row["coverage"], low["coverage"]) >= .95
+                        and row["all_delay"] >= low["all_delay"] * 1.2)
+        screen = "inconclusive"
+        if row["ratio"] >= .95 and not row["backlog"]:
+            screen = "tracking"
+        elif row["ratio"] < .95 and (row["backlog"] or higher_delay):
+            screen = "candidate"
+        delay = "NA" if row["all_delay"] is None else f'{row["all_delay"]:.3f}'
+        print(f'{mode:10} {target:4} {row["total"]:8.2f} {row["ratio"]:8.2%} '
+              f'{delay:>9} {row["coverage"]:8.2%} {row["drain_s"]:9.3f}  {screen}')
+    for mode in sorted({k[0] for k in cells}):
+        if all((mode, t) in cells for t in (200, 300)):
+            avg = sum(cells[mode, t]["ratio"] for t in (200, 300)) / 2
+            print(f"{mode}  mean high-load attainment {avg:.2%}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--export", type=Path, help="finished local batch")
@@ -144,13 +186,13 @@ def main():
         dest = opts.results / opts.export.name
         dest.mkdir(parents=True, exist_ok=False)
         for src in sorted(opts.export.glob("[0-9][0-9]-*")):
-            export_one(src, dest / src.name)
+            tail = src.with_name("tail-" + src.name)
+            export_one(tail if tail.is_dir() else src, dest / src.name)
         verify(dest, create=True)
     else:
         batches = sorted(opts.results.glob("*/scores.csv"))
         check(batches, "No results")
-        for table in batches:
-            verify(table.parent)
+        compare([score for table in batches for score in verify(table.parent)])
 
 
 if __name__ == "__main__":
