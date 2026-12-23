@@ -1,0 +1,2 @@
+﻿sent_window,sent_total,sent_after,committed_window,committed_after,confirmed,valid_total,mvcc,endorsement_fail,timeouts,pending,uncommitted,growth,config_blocks,rounds,flagged,max_input_error_pct,min_available_mib,max_start_spread_ms
+112490,112750,260,112110,640,112750,13633,98500,617,0,0,0,5161,23,25,7,0.04999999999999449,547.51953125,98

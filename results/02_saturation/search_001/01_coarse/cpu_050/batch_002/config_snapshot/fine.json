@@ -1,0 +1,11 @@
+{
+  "capacity": 10,
+  "workers": 10,
+  "step": 20,
+  "seconds": 30,
+  "warmup": 10,
+  "window": 10,
+  "repeats": 1,
+  "cooldown": 5,
+  "requires_explicit_approval": true
+}

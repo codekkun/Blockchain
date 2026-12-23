@@ -1,0 +1,6 @@
+{
+  "rate_tolerance": 0.05,
+  "tracking_ratio": 0.95,
+  "delay_growth": 0.2,
+  "max_target": 300
+}

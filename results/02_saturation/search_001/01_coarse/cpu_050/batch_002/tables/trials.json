@@ -1,0 +1,33 @@
+[
+  {
+    "kind": "warmup",
+    "status": "complete",
+    "target": 300,
+    "actual": 300.0,
+    "total": 303.0,
+    "delay_ms": 72.8172981878089,
+    "coverage": 1.0
+  },
+  {
+    "kind": "raw",
+    "status": "INTERRUPTED",
+    "target": 300,
+    "coverage": 0.9948796722990272,
+    "begin": 10,
+    "end": 60,
+    "actual": 291.34,
+    "total": 291.4,
+    "ratio": 1.0002059449440517,
+    "valid": 64.22,
+    "mvcc": 0.7689773507206589,
+    "samples": 14567,
+    "delay_ms": 81.49001167021349,
+    "pending": 99,
+    "timeout": 0,
+    "cores": 0.2987906929935793,
+    "periods": 496,
+    "throttled": 47,
+    "throttle_ms": 1020.273,
+    "free_mib": 1041.44140625
+  }
+]

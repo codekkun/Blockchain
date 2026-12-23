@@ -1,0 +1,21 @@
+[
+  {
+    "profile": "cpu_050",
+    "kind": "warmup",
+    "target": 300,
+    "status": "INTERRUPTED",
+    "sent": 285,
+    "committed": 282,
+    "confirmed": 270,
+    "actual_tps": null,
+    "total_tps": null,
+    "ratio": null,
+    "delay": null,
+    "observed_ms": 3318,
+    "usage_us": 355432,
+    "periods": 18,
+    "throttled": 4,
+    "throttle_us": 127553,
+    "min_free_mib": 2338.546875
+  }
+]

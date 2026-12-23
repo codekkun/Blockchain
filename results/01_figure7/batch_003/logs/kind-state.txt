@@ -1,0 +1,2 @@
+/mini-ax-full-check-control-plane exited 2026-12-23T05:07:16.698357224Z
+/kind-control-plane exited 2026-12-23T05:07:17.527265358Z

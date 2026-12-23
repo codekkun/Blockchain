@@ -1,0 +1,50 @@
+[
+  {
+    "batch": "batch_001",
+    "path": "results/01_figure7/batch_001",
+    "seed": 71101,
+    "sha256": {
+      "plan.csv": "08bb7fe89b161dd92cf6aa8dd59cb0fd1f6d4d61c8b7e2361f74088582595b6d",
+      "manifest.json": "914c3ac2af37d6e29c9499b5cda828a0fddd144cf310e7e3b1291c60dee537a4",
+      "checkpoint.json": "09370ef9aca7d564a96c6a6bd2c4b9041447a1747f9469435e4d233ea4f40ada",
+      "tables/trials.csv": "9b1193aa51482ed6d6be784b37d6ed6d06e45b48844a5f85d67957d4dbca7abf"
+    },
+    "end": {
+      "height": 5185,
+      "currentBlockHash": "fjqa8L8XZM3XTfopSP85bpZa27rL+b1xr93J/d+ZYKA=",
+      "previousBlockHash": "FGAPyk5Dn6nmvM70ajP7GWxsVv6Zha7Jx1kq3Jym6Yk="
+    }
+  },
+  {
+    "batch": "batch_002",
+    "path": "results/01_figure7/batch_002",
+    "seed": 71102,
+    "sha256": {
+      "plan.csv": "2eccd2bab73cf51633c205f082234283c1fb8946d0b8024b58e39cf6f2752ab6",
+      "manifest.json": "06a5e51a254ad056ee2a20920c5010f51f49e00cf12f7b7d9cfba77348096798",
+      "checkpoint.json": "5c88345f15f94d997d583238cb4fcbca8743edf098a7a6951cead58c74eef6ea",
+      "tables/trials.csv": "374fca8bb8d82a24021168d49dd094a1c0d59326ae9dbb3fb2259520643cf6cc"
+    },
+    "end": {
+      "height": 5191,
+      "currentBlockHash": "G2g3DMsrl2s30PEd3W1KuJhKg8SBaViyNh/rZMPq8fU=",
+      "previousBlockHash": "wIyqXLvUP0SYaHowTvt6fmJ6AS2pBDiguxATsvNm+l8="
+    }
+  },
+  {
+    "batch": "batch_003",
+    "path": "results/01_figure7/batch_003",
+    "seed": 71103,
+    "sha256": {
+      "plan.csv": "9ccc1f21a0acac672fcf5ff9213a1c4cf0c7ef61554b7c801a8d39c9d1df1a4d",
+      "manifest.json": "6645274c545f7d0aa5ea167002e131814863953e2aa02f1d1c4d96348d739f2e",
+      "checkpoint.json": "d525c48e567950e02784527f1c6ac31087ff97e8bc5bf81b551e24700336e49b",
+      "tables/trials.csv": "eabbaff6182aabceea0d48118d63a0c99e12de2640483990cb28253157723e5a"
+    },
+    "end": {
+      "height": 5191,
+      "currentBlockHash": "T64ngssKD5pY1/M+PZwPPNIzWRlNK8CgpIQMjXFdxIo=",
+      "previousBlockHash": "edQ5YCfeCY4y/IArzyxvvEopTBpl8ShKD0yZjwdAZ14="
+    }
+  }
+]

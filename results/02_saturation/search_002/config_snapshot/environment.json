@@ -1,0 +1,23 @@
+{
+  "project": "fcfresh",
+  "network": "fcfresh_test",
+  "channel": "mychannel",
+  "contract": "fedchain",
+  "fabric": "2.2.15",
+  "ca": "1.5.7",
+  "orderer": 17050,
+  "orderer_ca": 19054,
+  "peer_ports": [
+    17051,
+    19051
+  ],
+  "ca_ports": [
+    17054,
+    18054
+  ],
+  "consensus": "etcdraft",
+  "max_message_count": 10,
+  "batch_timeout": "4s",
+  "absolute_max_bytes": 104857600,
+  "preferred_max_bytes": 104857600
+}

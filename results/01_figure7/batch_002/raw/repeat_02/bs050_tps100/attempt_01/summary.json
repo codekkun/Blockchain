@@ -1,0 +1,29 @@
+{
+  "sent": 3010,
+  "completed": 3010,
+  "pending": 0,
+  "confirmed": 3010,
+  "timeout": 0,
+  "validation": {
+    "MVCC_READ_CONFLICT": 2709,
+    "VALID": 301
+  },
+  "blocks": 61,
+  "proof": {
+    "id": "e59b9ce64a3dc9eafa8b4be6d7aba8e8171565f36f58c8f2e947e226095bdeb3",
+    "block": 1108,
+    "org": "org1",
+    "key": "1912866883",
+    "response": 200,
+    "validation": "VALID"
+  },
+  "first_ms": 1797942837582,
+  "last_send_ms": 1797942867616,
+  "last_end_ms": 1797942871613,
+  "mean_confirmation_s": 0.26156578073089704,
+  "send_hook_ms": 100.36399999989726,
+  "send_hook_p99_ms": 0.12669299999977737,
+  "resource_sample_max_ms": 1.5104999984032474,
+  "max_lag_ms": 1.4020999988133553,
+  "collector_cpu_s": "0.09375"
+}

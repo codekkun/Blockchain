@@ -1,0 +1,30 @@
+{
+  "order": "16",
+  "size": "50",
+  "target": "250",
+  "case": "bs050_tps250",
+  "command": [
+    "node",
+    "node_modules/@hyperledger/caliper-cli/caliper.js",
+    "launch",
+    "manager",
+    "--caliper-workspace",
+    ".",
+    "--caliper-networkconfig",
+    "network.yaml",
+    "--caliper-benchconfig",
+    "E:\\a001虚拟桌面\\区块链导论\\FedChainFresh\\results\\01_figure7\\batch_002\\raw\\repeat_02\\bs050_tps250\\attempt_01\\benchmark.yaml",
+    "--caliper-flow-only-test",
+    "--caliper-fabric-gateway-enabled",
+    "--caliper-report-path",
+    "E:\\a001虚拟桌面\\区块链导论\\FedChainFresh\\results\\01_figure7\\batch_002\\raw\\repeat_02\\bs050_tps250\\attempt_01\\report.html"
+  ],
+  "started": "2026-12-22T12:41:37.726340+00:00",
+  "config_sha256": "7b91af3e64fc61d2180cc923b687d025260cf60bfde8a947e1e09afe4bcb4701",
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "status": "complete",
+  "end": "2026-12-22T12:42:37.614400+00:00"
+}

@@ -1,0 +1,5 @@
+{
+  "chaincode/fedchain/go/contracts.go": "9e0e33b41d50f03460d4d99665b514a46d6e57b34bd2b57b32dc952460185e02",
+  "chaincode/fedchain/go/access_control.go": "c0247cf74a9dc6380770961c02d591cff25b139eda3b766524356f9679e47caf",
+  "caliper-workspace/workload/upload.js": "fea1772714c5d2ad245833f793ff4fab329e889b94c854abc0be911f9f8802e7"
+}

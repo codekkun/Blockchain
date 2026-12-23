@@ -1,0 +1,6 @@
+[hyperledger/fabric-tools:2.2.15] sha256:a0e82fe58740fbfab091ec8d5acc123711608fe82e55c6aa5801bf10adf62d0b
+[hyperledger/fabric-peer:2.2.15] sha256:984c5289d67710114fe45b6c8dc54994a63f85170b599d8dfa8bbf1f9ef90e77
+[hyperledger/fabric-orderer:2.2.15] sha256:f0631b0a616796001261d3e04c566f8efc5230b38dd57dbfe8b881ce34a46d60
+[hyperledger/fabric-ca:1.5.7] sha256:db814e013fc29f94f75a5df6e3920c08a4e96e53a079152df2ffa99e6db24861
+[hyperledger/fabric-baseos:2.2.15] sha256:f325e07bd26e392c13f989f680127d29de897c8078af22aa18a50f46ac86b4cc
+[hyperledger/fabric-ccenv:2.2 hyperledger/fabric-ccenv:2.2.15] sha256:416f23b16b7e45476e83334629cd159feec04530432495d4623476bb415ad882

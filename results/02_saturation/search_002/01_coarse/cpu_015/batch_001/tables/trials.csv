@@ -1,0 +1,2 @@
+kind,status,target,logged,matched,receipt_count,begin,end,actual,total,ratio,valid,mvcc,samples,delay_ms,pending,timeout,cores,periods,throttled,throttle_ms,free_mib
+warmup,INTERRUPTED,300,9010,9010,631,0,30,299.8,14.366666666666667,0.047920836112964195,0.5,0.8979118329466357,431,16056.524361948956,8563,0,0.14962514395393475,312,311,26322.643,728.96875

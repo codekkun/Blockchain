@@ -1,0 +1,12 @@
+runtime/
+upstream/
+artifacts/
+.venv/
+node_modules/
+__pycache__/
+*.pem
+*.key
+*.crt
+*_sk
+*.log
+.env

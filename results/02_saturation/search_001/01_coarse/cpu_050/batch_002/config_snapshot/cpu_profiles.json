@@ -1,0 +1,13 @@
+{
+  "container": "fcfresh-orderer.example.com",
+  "cpuset": "2",
+  "period_us": 100000,
+  "order": [
+    "cpu_050",
+    "cpu_025"
+  ],
+  "quota_us": {
+    "cpu_050": 50000,
+    "cpu_025": 25000
+  }
+}

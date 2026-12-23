@@ -1,0 +1,34 @@
+{
+  "case": "bs010_tps400",
+  "size": "10",
+  "target": "400",
+  "repeat": "repeat_03",
+  "command": [
+    "node",
+    "node_modules/@hyperledger/caliper-cli/caliper.js",
+    "launch",
+    "manager",
+    "--caliper-workspace",
+    ".",
+    "--caliper-networkconfig",
+    "network.yaml",
+    "--caliper-benchconfig",
+    "E:\\a001\u865a\u62df\u684c\u9762\\\u533a\u5757\u94fe\u5bfc\u8bba\\FedChainFresh\\results\\02_saturation\\02_coarse\\batch_001\\raw\\repeat_03\\bs010_tps400\\attempt_01\\benchmark.yaml",
+    "--caliper-flow-only-test",
+    "--caliper-fabric-gateway-enabled",
+    "--caliper-report-path",
+    "E:\\a001\u865a\u62df\u684c\u9762\\\u533a\u5757\u94fe\u5bfc\u8bba\\FedChainFresh\\results\\02_saturation\\02_coarse\\batch_001\\raw\\repeat_03\\bs010_tps400\\attempt_01\\report.html"
+  ],
+  "started": "2026-12-23T07:04:37.895043+00:00",
+  "config_sha256": "9a1d4bdd7fcb043395a4dea189463a7542d55a3bba4600c1d8121e5b7ce4c7df",
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "status": "interrupted",
+  "reason": "RuntimeError(('safety stop', 5127, 5))",
+  "end": "2026-12-23T07:05:19.393060+00:00",
+  "sent_logged": 14401,
+  "matched": 14370,
+  "confirmed_logged": 9120
+}

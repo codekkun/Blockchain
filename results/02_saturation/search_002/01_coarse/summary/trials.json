@@ -1,0 +1,26 @@
+[
+  {
+    "kind": "warmup",
+    "status": "INTERRUPTED",
+    "target": 300,
+    "logged": 9010,
+    "matched": 9010,
+    "receipt_count": 631,
+    "begin": 0,
+    "end": 30,
+    "actual": 299.8,
+    "total": 14.366666666666667,
+    "ratio": 0.047920836112964195,
+    "valid": 0.5,
+    "mvcc": 0.8979118329466357,
+    "samples": 431,
+    "delay_ms": 16056.524361948956,
+    "pending": 8563,
+    "timeout": 0,
+    "cores": 0.14962514395393475,
+    "periods": 312,
+    "throttled": 311,
+    "throttle_ms": 26322.643,
+    "free_mib": 728.96875
+  }
+]

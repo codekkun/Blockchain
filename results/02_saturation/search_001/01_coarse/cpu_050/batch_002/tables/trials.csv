@@ -1,0 +1,3 @@
+kind,status,target,actual,total,delay_ms,coverage,begin,end,ratio,valid,mvcc,samples,pending,timeout,cores,periods,throttled,throttle_ms,free_mib
+warmup,complete,300,300.0,303.0,72.8172981878089,1.0,,,,,,,,,,,,,
+raw,INTERRUPTED,300,291.34,291.4,81.49001167021349,0.9948796722990272,10,60,1.0002059449440517,64.22,0.7689773507206589,14567,99,0,0.2987906929935793,496,47,1020.273,1041.44140625

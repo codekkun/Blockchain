@@ -1,0 +1,32 @@
+{
+  "start": "2026-12-23T09:00:22.892368+00:00",
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "hashes": {
+    "coarse.json": "bac41c4283a075566b99c0787f0b0f00305ce99ff347d3566a28eb4154bc167c",
+    "cpu_profiles.json": "bbaf67e7dd734948c1e53ebcd4ad70414d54616f36fc55bf4043dd6d15b7b258",
+    "criteria.json": "6d2f673154283e4b9b4d676d732db64a0fdebef6ecfde2005300846527a8ad2f",
+    "fine.json": "3f8527145395e2b49edd7ba926d19542507a75c39cf1691a0ad39bb21b9c8afc",
+    "versions.json": "5d10701718b99015df2bb98b5015ee2a87ec972a8222c486f48ac44d560d6c89",
+    "checksums.json": "69efd33a164c76283f693d81daf9306f8da7f54946777fd84b8468c363782908",
+    "package-lock.json": "1ce85fc520f5389be561d1bc74ea8a35b8d396b7302614ed34ece17f83910188",
+    "environment.json": "f63e778e992b98ff78a8972f6267af14d9bec14aaa90c2f2e7b55bb7e5b325f1"
+  },
+  "command": "python -B main.py saturation --capacity 10 --start search_001",
+  "docker": "29.8.2 8161755136 16",
+  "node": "v24.18.0",
+  "preflight": "artifacts/debug/pre9a",
+  "profile": "cpu_050",
+  "tag": "search_001_cpu_050",
+  "batch_start": "2026-12-23T09:00:23.156179+00:00",
+  "original": {
+    "CpuQuota": 0,
+    "CpuPeriod": 0,
+    "CpusetCpus": "",
+    "NanoCpus": 0,
+    "Memory": 0
+  },
+  "free_bytes": 3579244544
+}

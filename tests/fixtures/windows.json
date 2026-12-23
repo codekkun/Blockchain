@@ -1,0 +1,56 @@
+[
+  {
+    "scenario": "low",
+    "current_tps": 20,
+    "throughput": 19,
+    "latency": 0.25,
+    "pending_tx": 2,
+    "current_size": 10,
+    "monitoring_ok": true
+  },
+  {
+    "scenario": "overload",
+    "current_tps": 500,
+    "throughput": 170,
+    "latency": 2.8,
+    "pending_tx": 720,
+    "current_size": 50,
+    "monitoring_ok": true
+  },
+  {
+    "scenario": "invalid_only",
+    "current_tps": 100,
+    "throughput": 90,
+    "latency": 0.6,
+    "pending_tx": 22,
+    "current_size": 30,
+    "monitoring_ok": true
+  },
+  {
+    "scenario": "no_confirmation",
+    "current_tps": 100,
+    "throughput": 60,
+    "latency": null,
+    "pending_tx": 130,
+    "current_size": 40,
+    "monitoring_ok": true
+  },
+  {
+    "scenario": "missing_peer",
+    "current_tps": 110,
+    "throughput": null,
+    "latency": 0.4,
+    "pending_tx": 12,
+    "current_size": 20,
+    "monitoring_ok": false
+  },
+  {
+    "scenario": "missing_confirmation_monitor",
+    "current_tps": 90,
+    "throughput": 80,
+    "latency": null,
+    "pending_tx": 40,
+    "current_size": 30,
+    "monitoring_ok": false
+  }
+]

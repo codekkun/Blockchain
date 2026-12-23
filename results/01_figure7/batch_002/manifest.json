@@ -1,0 +1,73 @@
+{
+  "start": "2026-12-22T12:26:51.923177+00:00",
+  "command": "python -B main.py figure7 --batch batch_002",
+  "preflight": "artifacts/debug/20261222_202457_915834",
+  "node": "v24.18.0",
+  "docker": "29.8.2 8161738752 16",
+  "hashes": {
+    "configs\\01_figure7\\figure7.json": "162bdfc950ac8b7a084ea076324e6625d4dbfbc7d3faadc7ac93ac17f5aa30db",
+    "runtime\\active-volumes.json": "82ba9bccde24c3d5cb19f456ffee4fbbc0e13a34073b43f9aa3dc26569f8972c",
+    "configs\\common\\environment.json": "f63e778e992b98ff78a8972f6267af14d9bec14aaa90c2f2e7b55bb7e5b325f1",
+    "runtime\\active-channel\\height1.json": "35c21a83da1a5aa43587ae40230dd99278e309740018f47d3925384e88e40647",
+    "runtime\\active-channel\\global1.json": "53b5bff400c5bb5ebf4960ef755115257ba4226506f3b83002d33e622a4b7403",
+    "upstream\\versions.json": "5d10701718b99015df2bb98b5015ee2a87ec972a8222c486f48ac44d560d6c89",
+    "results\\01_figure7\\batch_002\\plan.csv": "2eccd2bab73cf51633c205f082234283c1fb8946d0b8024b58e39cf6f2752ab6",
+    "runtime\\caliper\\smoke.yaml": "64de0fb266a24ce0be6a5e3b3f4602d94099ac5eeadbc7c3c6d5839fb91094b8",
+    "runtime\\caliper\\network.yaml": "932c94d9a4ebbc6b676a7be5d8e7a9ea850bfb1c7e1d8545bb8b542f538a9727",
+    "runtime\\caliper\\profile.json": "f6824aa5d9f9837bf05b8f427e4bbd9504e9cb3279032652db753773267735ad",
+    "runtime\\caliper\\workload\\upload.js": "fea1772714c5d2ad245833f793ff4fab329e889b94c854abc0be911f9f8802e7",
+    "runtime\\caliper\\package-lock.json": "1ce85fc520f5389be561d1bc74ea8a35b8d396b7302614ed34ece17f83910188",
+    "monitor\\window.cjs": "3ce99e97e55831bd2f22be7abc5e10c4adff9fcd25e0f332ea6be2bbb09126a1",
+    "monitor\\trace.cjs": "db40f6f50bc3d271d04a58f842ace559bde30235415aef4717b6cd66818e226e"
+  },
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "stage": "01_figure7",
+  "batch": "batch_002",
+  "repeat": "repeat_02",
+  "seed": 71102,
+  "mode": "fixed-rate",
+  "batch_timeout_s": 4,
+  "workers": 10,
+  "send_s": 30,
+  "client_timeout_s": 60,
+  "channel": "mychannel",
+  "contract": "fedchain",
+  "previous_height": 5185,
+  "initial_height": 7,
+  "host_free_before_kib": 3706492,
+  "free_disk_GiB": {
+    "C": 178.73,
+    "E": 348.49
+  },
+  "isolation": "fcfresh_f7b002_*",
+  "implementation": {
+    "experiments/figure7.py": "fb8bc90d2a4c274d002896b28a1d2d97866b30c7289ee137a134953713c67e0a",
+    "benchmark/config.py": "cc0fd5a327b92e0a0ed69f17b4967269ef98e67d9a52a9342105816ff400afc4",
+    "controller/channel.sh": "d59c92ff32dd2521e39d18c38e257fc29561feded3bd44c0c67ab26859471b09",
+    "controller/channel.py": "76e7ccb5b157d0b1cfbbfc60751913e3106ced0f05f5edc6deef26cac0744196",
+    "monitor/ledger.cjs": "ba1e3f9d7ad606f6ff0c948dcf7e3f86f06bbdf6f7aec69b47f99a920ca2b319",
+    "monitor/audit.py": "38a81a0bcdb4724b4b9405e4037ae74d964bbc53534f4e8139a5524b84495d07",
+    "monitor/resources.py": "66c1af3c145a116a4a6df13cf2478b8e083cfd292017b70cf3b3699126ade0ac",
+    "monitor/window.cjs": "3ce99e97e55831bd2f22be7abc5e10c4adff9fcd25e0f332ea6be2bbb09126a1",
+    "monitor/trace.cjs": "db40f6f50bc3d271d04a58f842ace559bde30235415aef4717b6cd66818e226e",
+    "infra/network.ps1": "48d82a5bc30a0c94fb782b67935b128d94901f07c94a75df5403fa187dc048e9",
+    "infra/fabric.sh": "18210142c8fedc3db504f9854165d792f04a61c1da311d3c2337c0ce7d6a723c",
+    "infra/check-initial.sh": "a31331bd9b667329298994f80df1419e2df105fbc4b3aeef13b87c7fa2055c04",
+    "infra/init-batch2.ps1": "d745dc7c524839be17d2c25d0eeec4626b2a1f2068b3d1179f79525aa6352d27",
+    "runtime/active-channel/fedchain.tar.gz": "583fb11afad30813bc6a81eb0322c274da8f64efc3637e30041de48c5b7fe3b9",
+    "analysis/batch1.py": "4477ae401617e1516f008d5aef3e1de40013e3b0644a055fb51a5afb152357d6",
+    "analysis/finish_batch1.py": "97a582686d783eabeb78cf4af924d0a340a733b0d1b550035629915da9713568"
+  },
+  "end": "2026-12-22T12:51:22.820981+00:00",
+  "status": "complete",
+  "count": 25,
+  "final_ledger": {
+    "height": 5191,
+    "currentBlockHash": "G2g3DMsrl2s30PEd3W1KuJhKg8SBaViyNh/rZMPq8fU=",
+    "previousBlockHash": "wIyqXLvUP0SYaHowTvt6fmJ6AS2pBDiguxATsvNm+l8="
+  },
+  "final_size": 30
+}

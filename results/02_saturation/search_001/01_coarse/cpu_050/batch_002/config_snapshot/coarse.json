@@ -1,0 +1,16 @@
+{
+  "capacity": 10,
+  "workers": 10,
+  "preheat_tps": 300,
+  "preheat_seconds": 30,
+  "probe": 300,
+  "conditional_targets": [
+    100,
+    200
+  ],
+  "seconds": 60,
+  "warmup": 10,
+  "window": 10,
+  "repeats": 1,
+  "cooldown": 5
+}

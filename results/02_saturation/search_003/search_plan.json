@@ -1,0 +1,49 @@
+{
+  "cpu_profiles": {
+    "container": "fcfresh-orderer.example.com",
+    "cpuset": "2",
+    "period_us": 100000,
+    "order": [
+      "cpu_015"
+    ],
+    "quota_us": {
+      "cpu_015": 15000
+    }
+  },
+  "coarse": {
+    "capacity": 10,
+    "workers": 10,
+    "preheat_tps": 300,
+    "preheat_seconds": 30,
+    "seconds": 60,
+    "warmup": 10,
+    "window": 10,
+    "repeats": 1,
+    "cooldown": 5,
+    "targets": [
+      300,
+      200,
+      100
+    ],
+    "no_progress_s": 120,
+    "basis": "30 x 4s BatchTimeout; only new committed blocks reset the idle clock",
+    "metric": "all_business_tx_per_peer_elapsed_second"
+  },
+  "fine": {
+    "capacity": 10,
+    "workers": 10,
+    "step": 20,
+    "seconds": 30,
+    "warmup": 10,
+    "window": 10,
+    "repeats": 1,
+    "cooldown": 5,
+    "requires_explicit_approval": true
+  },
+  "criteria": {
+    "rate_tolerance": 0.05,
+    "tracking_ratio": 0.95,
+    "delay_growth": 0.2,
+    "max_target": 300
+  }
+}

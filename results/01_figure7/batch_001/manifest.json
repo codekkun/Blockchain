@@ -1,0 +1,70 @@
+{
+  "start": "2026-12-22T11:49:11.133830+00:00",
+  "command": "python -B main.py figure7 --batch batch_001",
+  "preflight": "artifacts/debug/20261222_194542_978276",
+  "node": "v24.18.0",
+  "docker": "29.8.2 8161738752 16",
+  "hashes": {
+    "configs\\01_figure7\\figure7.json": "162bdfc950ac8b7a084ea076324e6625d4dbfbc7d3faadc7ac93ac17f5aa30db",
+    "runtime\\active-volumes.json": "789bbfe9f4bdf89fa7f623314c008131b00e1e0d41a4fcd485f63d33f6fa438a",
+    "configs\\common\\environment.json": "f63e778e992b98ff78a8972f6267af14d9bec14aaa90c2f2e7b55bb7e5b325f1",
+    "runtime\\active-channel\\height1.json": "0c32d5e0527519c9c8a3d606dbbd889de30bf351bcee8cf238ddabd0173efcb8",
+    "runtime\\active-channel\\global1.json": "53b5bff400c5bb5ebf4960ef755115257ba4226506f3b83002d33e622a4b7403",
+    "upstream\\versions.json": "5d10701718b99015df2bb98b5015ee2a87ec972a8222c486f48ac44d560d6c89",
+    "results\\01_figure7\\batch_001\\plan.csv": "08bb7fe89b161dd92cf6aa8dd59cb0fd1f6d4d61c8b7e2361f74088582595b6d",
+    "runtime\\caliper\\smoke.yaml": "64de0fb266a24ce0be6a5e3b3f4602d94099ac5eeadbc7c3c6d5839fb91094b8",
+    "runtime\\caliper\\network.yaml": "932c94d9a4ebbc6b676a7be5d8e7a9ea850bfb1c7e1d8545bb8b542f538a9727",
+    "runtime\\caliper\\profile.json": "f6824aa5d9f9837bf05b8f427e4bbd9504e9cb3279032652db753773267735ad",
+    "runtime\\caliper\\workload\\upload.js": "fea1772714c5d2ad245833f793ff4fab329e889b94c854abc0be911f9f8802e7",
+    "runtime\\caliper\\package-lock.json": "1ce85fc520f5389be561d1bc74ea8a35b8d396b7302614ed34ece17f83910188",
+    "monitor\\window.cjs": "3ce99e97e55831bd2f22be7abc5e10c4adff9fcd25e0f332ea6be2bbb09126a1",
+    "monitor\\trace.cjs": "db40f6f50bc3d271d04a58f842ace559bde30235415aef4717b6cd66818e226e"
+  },
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "stage": "01_figure7",
+  "batch": "batch_001",
+  "repeat": "repeat_01",
+  "seed": 71101,
+  "mode": "fixed-rate",
+  "batch_timeout_s": 4,
+  "workers": 10,
+  "send_s": 30,
+  "client_timeout_s": 60,
+  "channel": "mychannel",
+  "contract": "fedchain",
+  "smoke_height": 931,
+  "initial_height": 7,
+  "host_free_before_kib": 2948008,
+  "free_disk_GiB": {
+    "C": 178.86,
+    "E": 349.16
+  },
+  "isolation": "fcfresh_f7b001_*",
+  "implementation": {
+    "experiments/figure7.py": "ec9dfe134fd4614b646b2c8287af0f5b20d9beaa57a6769e63499c90cdc7c522",
+    "benchmark/config.py": "cc0fd5a327b92e0a0ed69f17b4967269ef98e67d9a52a9342105816ff400afc4",
+    "controller/channel.sh": "d59c92ff32dd2521e39d18c38e257fc29561feded3bd44c0c67ab26859471b09",
+    "controller/channel.py": "1700416b6d88fcae38b95c73ecf75bea4e9385c0fae904ad6c5f972f3644be97",
+    "monitor/ledger.cjs": "ba1e3f9d7ad606f6ff0c948dcf7e3f86f06bbdf6f7aec69b47f99a920ca2b319",
+    "monitor/audit.py": "38a81a0bcdb4724b4b9405e4037ae74d964bbc53534f4e8139a5524b84495d07",
+    "monitor/resources.py": "66c1af3c145a116a4a6df13cf2478b8e083cfd292017b70cf3b3699126ade0ac",
+    "monitor/window.cjs": "3ce99e97e55831bd2f22be7abc5e10c4adff9fcd25e0f332ea6be2bbb09126a1",
+    "monitor/trace.cjs": "db40f6f50bc3d271d04a58f842ace559bde30235415aef4717b6cd66818e226e",
+    "infra/network.ps1": "48d82a5bc30a0c94fb782b67935b128d94901f07c94a75df5403fa187dc048e9",
+    "infra/fabric.sh": "18210142c8fedc3db504f9854165d792f04a61c1da311d3c2337c0ce7d6a723c",
+    "infra/check-initial.sh": "a31331bd9b667329298994f80df1419e2df105fbc4b3aeef13b87c7fa2055c04",
+    "runtime/active-channel/fedchain.tar.gz": "583fb11afad30813bc6a81eb0322c274da8f64efc3637e30041de48c5b7fe3b9"
+  },
+  "end": "2026-12-22T12:13:20.965818+00:00",
+  "status": "complete",
+  "count": 25,
+  "final_ledger": {
+    "height": 5185,
+    "currentBlockHash": "fjqa8L8XZM3XTfopSP85bpZa27rL+b1xr93J/d+ZYKA=",
+    "previousBlockHash": "FGAPyk5Dn6nmvM70ajP7GWxsVv6Zha7Jx1kq3Jym6Yk="
+  },
+  "final_size": 50
+}

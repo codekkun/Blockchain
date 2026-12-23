@@ -1,0 +1,21 @@
+{
+  "capacity": 10,
+  "seconds": 60,
+  "warmup": 10,
+  "window": 10,
+  "workers": 10,
+  "targets": [
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800
+  ],
+  "repeats": 3,
+  "rate_tolerance": 0.05,
+  "growth": 0.05,
+  "delay_growth": 0.2
+}

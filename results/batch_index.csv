@@ -1,0 +1,10 @@
+﻿stage,batch,path,mode,plan,start_utc,status,end_utc
+01_figure7,batch_001,results/01_figure7/batch_001,fixed-rate,plan.csv,2026-12-22T11:49:11.133830+00:00,complete,2026-12-22T12:13:20.965818+00:00
+01_figure7,batch_002,results/01_figure7/batch_002,fixed-rate,plan.csv,2026-12-22T12:26:51.923177+00:00,complete,2026-12-22T12:51:22.820981+00:00
+01_figure7,batch_003,results/01_figure7/batch_003,fixed-rate,plan.csv,2026-12-23T05:01:50.727969+00:00,complete,2026-12-23T05:25:59.059076+00:00
+02_saturation,batch_001,results/02_saturation/02_coarse/batch_001,coarse-cap10,plan.csv,2026-12-23T06:46:00.098843+00:00,interrupted,
+02_saturation,batch_001,results/02_saturation/search_001/01_coarse/cpu_050/batch_001,coarse-cap10-cpu_050,plan.csv,2026-12-23T09:00:22.892368+00:00,INTERRUPTED,
+02_saturation,batch_002,results/02_saturation/search_001/01_coarse/cpu_050/batch_002,coarse-cap10-cpu_050,plan.csv,2026-12-23T09:16:15.435623+00:00,INTERRUPTED,
+02_saturation,batch_001,results/02_saturation/search_001/01_coarse/cpu_025/batch_001,coarse-cap10-cpu_025,plan.csv,2026-12-23T10:28:33.476558+00:00,COMPLETED,2026-12-23T10:32:09.208241+00:00
+02_saturation,batch_001,results/02_saturation/search_002/01_coarse/cpu_015/batch_001,coarse-cap10-cpu_015,plan.csv,2026-12-23T10:56:36.148539+00:00,INTERRUPTED,
+02_saturation,batch_001,results/02_saturation/search_003/01_coarse/cpu_015/batch_001,coarse-cap10-cpu_015,plan.csv,2026-12-23T12:05:11.959525+00:00,INTERRUPTED,

@@ -1,0 +1,27 @@
+{
+  "start": "2026-12-23T06:46:00.098843+00:00",
+  "command": "python -B main.py saturation --capacity 10",
+  "preflight": "artifacts/debug/pre-cap10",
+  "node": "v24.18.0",
+  "docker": "29.8.2 8161755136 16",
+  "hashes": {
+    "configs\\02_saturation\\coarse.json": "0ad9dccb46cebb8f49f1183e5683894938af3498069dddc0d3ecec135684dff6",
+    "runtime\\active-volumes.json": "b3f24e230ea767f816d9c2062281288522d7d7da638feffec980ec48b51c1a0a",
+    "configs\\common\\environment.json": "f63e778e992b98ff78a8972f6267af14d9bec14aaa90c2f2e7b55bb7e5b325f1",
+    "runtime\\active-channel\\height1.json": "48e306064fd278f4a4ad4b1163d9bf096a9414f553d3c005929aedb26381db17",
+    "runtime\\active-channel\\global1.json": "53b5bff400c5bb5ebf4960ef755115257ba4226506f3b83002d33e622a4b7403",
+    "upstream\\versions.json": "5d10701718b99015df2bb98b5015ee2a87ec972a8222c486f48ac44d560d6c89",
+    "results\\02_saturation\\02_coarse\\batch_001\\plan.csv": "365526adb43410b9a3f491092eccf4cd0a085dff8f4d3eacbba43e6c0be147c8",
+    "runtime\\caliper\\smoke.yaml": "64de0fb266a24ce0be6a5e3b3f4602d94099ac5eeadbc7c3c6d5839fb91094b8",
+    "runtime\\caliper\\network.yaml": "932c94d9a4ebbc6b676a7be5d8e7a9ea850bfb1c7e1d8545bb8b542f538a9727",
+    "runtime\\caliper\\profile.json": "f6824aa5d9f9837bf05b8f427e4bbd9504e9cb3279032652db753773267735ad",
+    "runtime\\caliper\\workload\\upload.js": "fea1772714c5d2ad245833f793ff4fab329e889b94c854abc0be911f9f8802e7",
+    "runtime\\caliper\\package-lock.json": "1ce85fc520f5389be561d1bc74ea8a35b8d396b7302614ed34ece17f83910188",
+    "monitor\\window.cjs": "3ce99e97e55831bd2f22be7abc5e10c4adff9fcd25e0f332ea6be2bbb09126a1",
+    "monitor\\trace.cjs": "db40f6f50bc3d271d04a58f842ace559bde30235415aef4717b6cd66818e226e"
+  },
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  }
+}

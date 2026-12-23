@@ -1,0 +1,11 @@
+
+Name               WorkingSet64
+----               ------------
+Memory Compression   2733461504
+vmmemWSL             2383634432
+ChatGPT               632786944
+wallpaper64           475836416
+ChatGPT               223203328
+explorer              198774784
+MsMpEng               196616192
+

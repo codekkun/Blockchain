@@ -1,0 +1,5 @@
+kind,target,seconds,condition
+warmup,300,30,always
+raw,300,60,always
+raw,200,60,always
+raw,100,60,always

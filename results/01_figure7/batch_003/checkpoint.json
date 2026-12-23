@@ -1,0 +1,39 @@
+{
+  "done": [
+    "bs040_tps250",
+    "bs020_tps200",
+    "bs050_tps200",
+    "bs020_tps250",
+    "bs010_tps100",
+    "bs020_tps150",
+    "bs020_tps100",
+    "bs030_tps050",
+    "bs050_tps250",
+    "bs040_tps200",
+    "bs020_tps050",
+    "bs010_tps150",
+    "bs050_tps100",
+    "bs030_tps200",
+    "bs010_tps200",
+    "bs040_tps100",
+    "bs040_tps150",
+    "bs010_tps050",
+    "bs030_tps100",
+    "bs010_tps250",
+    "bs030_tps150",
+    "bs050_tps150",
+    "bs030_tps250",
+    "bs050_tps050",
+    "bs040_tps050"
+  ],
+  "expected": {
+    "height": 5191,
+    "currentBlockHash": "T64ngssKD5pY1/M+PZwPPNIzWRlNK8CgpIQMjXFdxIo=",
+    "previousBlockHash": "edQ5YCfeCY4y/IArzyxvvEopTBpl8ShKD0yZjwdAZ14="
+  },
+  "status": "complete",
+  "time": "2026-12-23T05:25:59.059076+00:00",
+  "case": "bs040_tps050",
+  "path": "results\\01_figure7\\batch_003\\raw\\repeat_03\\bs040_tps050\\attempt_01",
+  "reason": null
+}

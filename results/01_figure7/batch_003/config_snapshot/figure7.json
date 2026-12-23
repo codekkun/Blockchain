@@ -1,0 +1,28 @@
+{
+  "seeds": [
+    71101,
+    71102,
+    71103
+  ],
+  "sizes": [
+    10,
+    20,
+    30,
+    40,
+    50
+  ],
+  "rates": [
+    50,
+    100,
+    150,
+    200,
+    250
+  ],
+  "workers": 10,
+  "duration": 30,
+  "warmup": "read only preflight; no business writes",
+  "cooldown_seconds": 5,
+  "window": "earliest worker getRoundStartTime + 30000ms",
+  "peer": "peer0.org1.example.com",
+  "mode": "fixed-rate"
+}

@@ -1,0 +1,44 @@
+{
+	"channel_id": "mychannel",
+	"isolated_data": {},
+	"read_set": {
+		"groups": {
+			"Orderer": {
+				"groups": {},
+				"mod_policy": "",
+				"policies": {},
+				"values": {},
+				"version": "0"
+			}
+		},
+		"mod_policy": "",
+		"policies": {},
+		"values": {},
+		"version": "0"
+	},
+	"write_set": {
+		"groups": {
+			"Orderer": {
+				"groups": {},
+				"mod_policy": "",
+				"policies": {},
+				"values": {
+					"BatchSize": {
+						"mod_policy": "Admins",
+						"value": {
+							"absolute_max_bytes": 104857600,
+							"max_message_count": 30,
+							"preferred_max_bytes": 104857600
+						},
+						"version": "3"
+					}
+				},
+				"version": "0"
+			}
+		},
+		"mod_policy": "",
+		"policies": {},
+		"values": {},
+		"version": "0"
+	}
+}

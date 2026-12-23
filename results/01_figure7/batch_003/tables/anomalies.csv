@@ -1,0 +1,9 @@
+﻿case,flags,endorsement_fail
+bs040_tps250,endorsement_policy_failure,19
+bs050_tps200,endorsement_policy_failure,33
+bs020_tps250,endorsement_policy_failure,144
+bs050_tps250,endorsement_policy_failure,49
+bs040_tps200,endorsement_policy_failure,12
+bs010_tps200,endorsement_policy_failure,94
+bs030_tps150,endorsement_policy_failure,92
+bs030_tps250,endorsement_policy_failure,87

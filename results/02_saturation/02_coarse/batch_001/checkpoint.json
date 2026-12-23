@@ -1,0 +1,31 @@
+{
+  "done": [
+    "repeat_01/bs010_tps100",
+    "repeat_02/bs010_tps100",
+    "repeat_03/bs010_tps100",
+    "repeat_01/bs010_tps200",
+    "repeat_02/bs010_tps200",
+    "repeat_03/bs010_tps200",
+    "repeat_01/bs010_tps300",
+    "repeat_02/bs010_tps300",
+    "repeat_03/bs010_tps300",
+    "repeat_01/bs010_tps400",
+    "repeat_02/bs010_tps400"
+  ],
+  "expected": {
+    "height": 17055,
+    "currentBlockHash": "aWt+KBy0UqTM01bXcz0opoJGXTcM2Va2+6kC1x7CH1U=",
+    "previousBlockHash": "QLrRYm4NNOAkGm2Vk1gUavMo9ZWCt6cHXqA7YeEscgs="
+  },
+  "status": "interrupted",
+  "time": "2026-12-23T07:05:19.393060+00:00",
+  "case": "repeat_03/bs010_tps400",
+  "path": "results\\02_saturation\\02_coarse\\batch_001\\raw\\repeat_03\\bs010_tps400\\attempt_01",
+  "reason": "RuntimeError(('safety stop', 5127, 5))",
+  "recovery": "recovery2",
+  "previous_expected": {
+    "height": 15618,
+    "currentBlockHash": "Y1E5SBwfbvNnM2wDf5iDXunNkm2tuqbhLp8CDmXnans=",
+    "previousBlockHash": "wO06NR3D7b8ltAmVQXcH2OSnSbArIzF397/RpDTgyRw="
+  }
+}
