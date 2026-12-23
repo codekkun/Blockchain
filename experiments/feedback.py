@@ -130,6 +130,10 @@ class Live:
 
 def verify(out, trial, origin, stop, events):
     policy = trial["policy"]
+    if trial.get("study") == "cpu015-01":
+        from cpu015 import batches
+        require(not events and any(trial in group for group in batches()), "Unexpected CPU015 trial or switch")
+        return
     if trial.get("study") in ("local-rate-02", "local-rate-03"):
         if trial["study"] == "local-rate-03":
             from local_v21 import configuration

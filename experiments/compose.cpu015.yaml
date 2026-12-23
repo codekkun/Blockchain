@@ -1,0 +1,6 @@
+# origin/KUN a12c47f, configs/02_saturation/version3/cpu_profiles.json
+services:
+  orderer.example.com:
+    cpuset: "2"
+    cpu_period: 100000
+    cpu_quota: 15000

@@ -46,7 +46,7 @@ def schedule():
 @contextmanager
 def deployment(mode):
     """Scope the additional Compose file to this one locked deployment."""
-    require(not lab.NATIVE_CONFIG and mode in ("official", "off", "rate", "rate2", "idle", "rate30", "rate50"), "Use Compose")
+    require(not lab.NATIVE_CONFIG and mode in ("official", "off", "rate", "rate2", "idle", "rate30", "rate50", "rate3"), "Use Compose")
     if mode == "official":
         yield
         return
@@ -81,12 +81,12 @@ def collect_cuts(out, trial):
     require("FC_MODE "+mode in log, "Orderer mode not confirmed")
     start, end = [read(out/(s+".json"))["height"] for s in ("start", "end")]
     pattern = r"FC_CUT (\w+) (\d+) (\d+) (\w+) (true|false) \[([\d ]+)\]"
-    if trial["study"] in ("local-rate-02", "local-rate-03"):
+    if trial["study"] in ("local-rate-02", "local-rate-03", "cpu015-01"):
         from local_v2 import PARAMS
         expected = " ".join(str(trial["parameters"][k]) for k in PARAMS)
         require(f"FC_MODE {mode} {expected}" in log, "Unexpected actual controller parameters")
         pattern += r" \[([\d ]+)\] \[([\d ]+)\] \[([\d ]+)\]"
-        if trial["study"] == "local-rate-03":
+        if trial["study"] in ("local-rate-03", "cpu015-01"):
             pattern += r" \[([\d ]+)\]"
     with (out/"cuts.jsonl").open("w", encoding="utf8") as f:
         for m, h, stamp, why, high, arrivals, *vectors in re.findall(pattern, log):

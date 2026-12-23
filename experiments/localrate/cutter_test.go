@@ -150,7 +150,7 @@ func TestLocalSettings(t *testing.T) {
 }
 
 func TestLocalRecoveryWave(t *testing.T) {
-	for _, mode := range []string{"rate30", "rate50"} {
+	for _, mode := range []string{"rate30", "rate50", "rate3"} {
 		clk := fakeclock.NewFakeClock(time.Unix(1, 0))
 		c := &Chain{clock: clk}
 		l := testCutter(t, mode)
@@ -179,6 +179,20 @@ func TestLocalRecoveryWave(t *testing.T) {
 			t.Fatal("real idle gap pinned high")
 		}
 		l.clear()
+	}
+}
+
+func TestLocalV3SparseGate(t *testing.T) {
+	l := testCutter(t, "rate3")
+	now := time.Unix(1, 0)
+	for n := 1; n <= 32; n++ {
+		size, delay := l.decide(now, now.UnixNano(), 1)
+		if (n < 12 && delay != 15) || (n >= 12 && delay != 0) ||
+			(n < 32 && size != 10) || (n == 32 && size != 50) {
+			t.Fatal(n, size, delay)
+		}
+		l.arrivals = append(l.arrivals, now.UnixNano())
+		now = now.Add(time.Millisecond)
 	}
 }
 

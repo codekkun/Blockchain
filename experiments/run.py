@@ -91,7 +91,7 @@ def submit_config(event):
     return event
 
 
-def monitor(out, done):
+def monitor(out, done, sampler=None):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     metrics = ("process_cpu_seconds_total", "process_resident_memory_bytes",
                'blockcutter_block_fill_duration_sum{channel="mychannel"}',
@@ -101,6 +101,8 @@ def monitor(out, done):
         while not done.is_set():
             sample = {"time": now(), "free": shutil.disk_usage(out).free}
             sample["workspaceFree"] = shutil.disk_usage(ROOT).free
+            if sampler:
+                sample["cpu015"] = sampler()
             for i, name in enumerate(("orderer", "peer1", "peer2")):
                 with opener.open(f"http://127.0.0.1:1944{i}/metrics", timeout=3) as response:
                     lines = response.read().decode().splitlines()
@@ -126,7 +128,7 @@ def manager(cmd, out, log):
             proc.wait(timeout=15)
 
 
-def pressure(out, trial):
+def pressure(out, trial, guard=None):
     save(out / "test.json", spec(trial))
     cmd = ["node", str(MODULES / "@hyperledger/caliper-cli/caliper.js"), "launch", "manager",
            "--caliper-workspace", ".", "--caliper-networkconfig", str(LAB / "network.json"),
@@ -143,6 +145,8 @@ def pressure(out, trial):
     with (out / "caliper.log").open("wb") as log, concurrent.futures.ThreadPoolExecutor(1) as pool, \
             manager(cmd, out, log) as proc:
         while proc.poll() is None:
+            if guard is not None and guard.done():
+                guard.result()
             if now() > deadline:
                 raise TimeoutError(f"Caliper stalled in {out}")
             if origin is None and len(list(out.glob("ready-*"))) == WORKERS:
@@ -184,7 +188,7 @@ def collect(out, first, wall):
     else:
         docker_log(out, since)
     with (out / "blocks.jsonl").open("wb") as dest:
-        opts = ["--size"] if read(out / "trial.json").get("study") in ("local-rate-02", "local-rate-03") else []
+        opts = ["--size"] if read(out / "trial.json").get("study") in ("local-rate-02", "local-rate-03", "cpu015-01") else []
         subprocess.run(["node", str(HERE / "blocks.js"), str(first), str(end["height"]), *opts],
                        check=True, env=node_env(), stdout=dest, timeout=240)
 
@@ -219,18 +223,24 @@ def run(out, trial):
     config = batch(trial["count"], trial["timeout"])
     start = status(config + 1)
     save(out / "start.json", start)
+    sampler = None
+    if trial.get("study") == "cpu015-01":
+        from cpu015 import Sampler
+        sampler = Sampler(out)
     wall = now()
     print(out.name, "start", start["height"], flush=True)
     done = Event()
     with concurrent.futures.ThreadPoolExecutor(1) as pool:
-        resources = pool.submit(monitor, out, done)
+        resources = pool.submit(monitor, out, done, sampler)
         try:
-            pressure(out, trial)
+            pressure(out, trial, resources if sampler else None)
+            if sampler:
+                sampler.finish(start["height"], wall)
         finally:
             done.set()
         resources.result()
     collect(out, start["height"], wall)
-    if trial.get("study") in ("local-rate-01", "local-rate-02", "local-rate-03"):
+    if trial.get("study") in ("local-rate-01", "local-rate-02", "local-rate-03", "cpu015-01"):
         from local_rate import collect_cuts
         collect_cuts(out, trial)
     result = audit(out)

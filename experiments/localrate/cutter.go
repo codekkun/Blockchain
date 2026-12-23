@@ -19,7 +19,7 @@ type localSettings struct {
 
 func parseLocalSettings(mode string, get func(string) string) (localSettings, error) {
 	cfg := localSettings{200, 120, 80, 0, 15, 0, 1}
-	if mode == "rate2" || mode == "rate30" || mode == "rate50" {
+	if mode == "rate2" || mode == "rate30" || mode == "rate50" || mode == "rate3" {
 		cfg = localSettings{200, 160, 115, 100, 15, 0, 2}
 		if mode != "rate2" {
 			cfg.fill = 0
@@ -80,7 +80,7 @@ func (c *Chain) newLocalCutter() *localCutter {
 	}
 	mode := os.Getenv("ADAPTIVE_MODE")
 	switch mode {
-	case "rate", "rate2", "idle", "rate30", "rate50":
+	case "rate", "rate2", "idle", "rate30", "rate50", "rate3":
 		l.mode = mode
 		cfg, err := parseLocalSettings(mode, os.Getenv)
 		if err != nil {
@@ -125,6 +125,10 @@ func (l *localCutter) choice(n, inflight int) (int, int) {
 		return 50, l.idleMS
 	}
 	if !l.high {
+		// Under a CPU quota, allow the short timer only for sparse arrivals.
+		if l.mode == "rate3" && n*1000 >= 60*l.window {
+			return 10, 0
+		}
 		if l.sparseMS > 0 && n*1000 < 40*l.window && l.singles >= 2 {
 			return 10, l.sparseMS
 		}
@@ -138,7 +142,7 @@ func (l *localCutter) choice(n, inflight int) (int, int) {
 		}
 		return 50, 0
 	}
-	if l.mode == "rate50" {
+	if l.mode == "rate50" || l.mode == "rate3" {
 		return 50, 0
 	}
 	if inflight >= 2 || l.fill == 0 {
@@ -177,11 +181,11 @@ func (l *localCutter) decide(now time.Time, stamp int64, inFlight int) (int, int
 	w := int64(l.window) * int64(time.Millisecond)
 	gap := len(l.recent) > 0 && now.Sub(l.recent[len(l.recent)-1]).Nanoseconds() >= w
 	n := l.observe(now)
-	if l.mode == "rate30" || l.mode == "rate50" {
-		// A lone synchronous low-rate wave can also take less than 25 ms.
-		// Require a recent cut or outstanding work before promoting it.
+	if l.mode == "rate30" || l.mode == "rate50" || l.mode == "rate3" {
+		// V3 keeps restart protection but a short synchronous W1 wave alone
+		// cannot promote the cutter, even with an outstanding block.
 		restart := wasHigh && gap && (inFlight > 0 || l.pausedNS >= w)
-		wave := !l.high && len(l.arrivals) == 9 && stamp-l.arrivals[0] < int64(25*time.Millisecond) &&
+		wave := l.mode != "rate3" && !l.high && len(l.arrivals) == 9 && stamp-l.arrivals[0] < int64(25*time.Millisecond) &&
 			(inFlight > 0 || (l.lastCut != 0 && stamp-l.lastCut < int64(30*time.Millisecond)))
 		if restart || wave {
 			l.protectUntil = stamp + w

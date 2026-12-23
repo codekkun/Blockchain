@@ -30,6 +30,9 @@ def replay_batch(folder, rows):
 def tables_for(folder, rows, partial=False):
     trial = read(folder / rows[0]["label"] / "trial.json")
     study = trial.get("study")
+    if study == "cpu015-01":
+        from cpu015 import tables
+        return tables(folder, rows, partial)
     if study in ("local-rate-02", "local-rate-03"):
         if study == "local-rate-03":
             from local_v21 import validate_batch

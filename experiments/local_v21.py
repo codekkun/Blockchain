@@ -60,7 +60,7 @@ class Recovery:
     """Independent replay of the guarded modes, using unbounded arrival history within 2W."""
 
     def __init__(self, mode):
-        require(mode in ("rate30", "rate50"), "Wrong guarded cutter")
+        require(mode in ("rate30", "rate50", "rate3"), "Wrong guarded cutter")
         self.mode = mode
         self.history = deque()
         self.high = False
@@ -80,7 +80,7 @@ class Recovery:
         state = max(n, len(self.history) - n) >= 23 if self.high else n >= 32
         restart = self.high and gap >= 200 * MS and (flying > 0 or pause >= 200 * MS)
         close = self.cut is not None and t - self.cut < 30 * MS
-        wave = not state and j == 10 and t - start < 25 * MS and (flying > 0 or close)
+        wave = self.mode != "rate3" and not state and j == 10 and t - start < 25 * MS and (flying > 0 or close)
         if restart or wave:
             self.hold = t + 200 * MS
             self.events.append((t, "restart" if restart else "wave", gap, pause, flying))
@@ -89,8 +89,8 @@ class Recovery:
             self.transitions.append((t, state))
         self.high = state
         if not state:
-            return 10, 15
-        if self.mode == "rate50":
+            return 10, 0 if self.mode == "rate3" and n >= 12 else 15
+        if self.mode in ("rate50", "rate3"):
             return 50, 0
         self.locked |= flying >= 2
         return (50 if self.locked else 30), 0
@@ -113,7 +113,8 @@ def validate_cuts(cuts, sizes, t, events=None):
         )
     if mode == "rate2":
         return previous.validate_cuts(cuts, sizes, t["parameters"])
-    require(t["parameters"] == configuration(t["policy"])[-1], "Changed guarded parameters")
+    expected_params = configuration(LONG if mode == "rate3" else t["policy"])[-1]
+    require(t["parameters"] == expected_params, "Changed guarded parameters")
     controller = Recovery(mode)
     for c in cuts:
         n = sizes[c["height"]]
