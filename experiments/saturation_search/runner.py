@@ -110,6 +110,16 @@ def execute(sid,resume,recover=False):
             check=verify(name,q)
             assert check['host']['Memory']==before['Memory']
             if not rows:state['expected']=load(active/'height1.json')
+            def recovered():
+                evidence=[]
+                for _ in range(5):
+                    evidence.append(safe())
+                    time.sleep(1)
+                verify(name,q)
+                with (b/'logs/recovery.jsonl').open('a') as stream:
+                    print(json.dumps(dict(time=now(),free=evidence,expected=state['expected'])),file=stream)
+            recovered()
+            time.sleep(5)
             update('COARSE_RUNNING',cpu=check,reason=None,next=point(rows))
             while point(rows):
                 kind,t,seconds=point(rows)
@@ -124,6 +134,8 @@ def execute(sid,resume,recover=False):
                 low,high=decision(rows,cfg['criteria'])
                 print(m,flush=True)
                 update('COARSE_RUNNING',inflight=None,expected=h,next=point(rows),low=low,high=high)
+                if kind=='warmup' and m['status']=='EARLY_STOP_MEMORY':raise RuntimeError('short warmup')
+                recovered()
                 if point(rows):time.sleep(5)
             low,high=decision(rows,cfg['criteria'])
             status=next_action(profile,valid=True,candidate=high is not None)

@@ -1,0 +1,7 @@
+kind,target,seconds,condition
+raw,200,60,always
+raw,210,60,previous_valid_and_ratio_ge_0.95
+raw,220,60,previous_valid_and_ratio_ge_0.95
+raw,230,60,previous_valid_and_ratio_ge_0.95
+raw,240,60,previous_valid_and_ratio_ge_0.95
+raw,250,60,previous_valid_and_ratio_ge_0.95

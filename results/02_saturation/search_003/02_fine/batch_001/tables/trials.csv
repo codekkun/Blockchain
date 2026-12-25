@@ -1,0 +1,2 @@
+target,actual,sent,inside,matched,unresolved,confirmed,delay_ms,last_observed_s,full_tps,ratio,status,min_free
+150,46.166666666666664,1388,1385,1382,6,1355,143.29151291512915,34.112,,,INTERRUPTED,2506.95703125

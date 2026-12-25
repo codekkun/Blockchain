@@ -28,7 +28,7 @@ syncpeers(){
  done
  exit 1
 }
-syncpeers
+if [[ ${2:-} != live ]]; then syncpeers; fi
 readconfig before
 if [[ $1 == status ]]; then
  for i in 1 2; do
@@ -61,7 +61,8 @@ for pass in {1..20}; do
   jq -S '.channel_group.groups.Orderer.values | map_values(.value)' desired.json > expected
   jq -S '.channel_group.groups.Orderer.values | map_values(.value)' after.json > actual
   cmp expected actual
-  syncpeers
+  configtxlator proto_decode --input after.pb --type common.Block | jq -r '.header.number' > config_block
+  if [[ ${2:-} != live ]]; then syncpeers; fi
   exit 0
  fi
 done

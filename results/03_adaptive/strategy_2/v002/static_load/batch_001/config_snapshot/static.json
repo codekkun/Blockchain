@@ -1,0 +1,26 @@
+{
+  "strategy": "strategy_2.v002",
+  "capacity": 10,
+  "workers": 10,
+  "period_us": 100000,
+  "quota_us": 15000,
+  "cpuset": "2",
+  "window": 2,
+  "interval": 1,
+  "preheat": false,
+  "targets": [
+    200,
+    210,
+    220,
+    230,
+    240,
+    250
+  ],
+  "seconds": 60,
+  "cooldown": 5,
+  "threshold": 0.95,
+  "baseline": "results/02_saturation/search_003/01_coarse/cpu_015/batch_001/raw/tps200/attempt_01/summary.json",
+  "client_fix": "early_commit.cjs",
+  "exploration_step": 10,
+  "exploration_only_limit": 260
+}

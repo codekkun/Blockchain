@@ -1,0 +1,81 @@
+{
+  "start": "2026-12-25T14:07:46.192353+00:00",
+  "command": "python -B main.py strategy3",
+  "source": {
+    "ledger_origin": "results/03_adaptive/strategy_2/v002/static_load/batch_001/checkpoint.json",
+    "sha256": "cd7342f534c4c3192bb5058235bc2702be14b8b112d555690b647b1a7c54f016"
+  },
+  "cpu": {
+    "host": {
+      "CpuQuota": 15000,
+      "CpuPeriod": 100000,
+      "CpusetCpus": "2",
+      "NanoCpus": 0,
+      "Memory": 0
+    },
+    "cgroup": {
+      "epoch_ms": 1798207651643,
+      "quota_us": 15000,
+      "period_us": 100000,
+      "cpu": 2,
+      "usage_usec": 41610407,
+      "user_usec": 32279511,
+      "system_usec": 9330896,
+      "nice_usec": 0,
+      "nr_periods": 5282,
+      "nr_throttled": 1753,
+      "throttled_usec": 97185491,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "hashes": {
+    "algorithms\\strategy_3\\v001\\policy.py": "f1d5739a914381c445f41def0694271fe518658a2e06737e29e78e41bb59557b",
+    "algorithms\\strategy_3\\v001\\params.json": "c53754113b40a5b317fc837890a448ae4fcba1fc021975faf18eecf2a3c93f27",
+    "algorithms\\strategy_3\\v001\\test_policy.py": "3d0ec3ce26dcb55950b402806c8b2d81d83d2da6f702572a99953fb239442264",
+    "algorithms\\strategy_3\\v001\\design.md": "5ee30668553521e5789d8b3cda10929fb9717c7064b727667048d5ad647cbf35",
+    "algorithms\\strategy_3\\v001\\__init__.py": "2f1658cd50508b93d4f82f9b9b170216311b9cb2ff195bf7e1cbdbc707cd300c",
+    "configs\\03_adaptive\\strategy_3\\v001\\static.json": "1e51ab7dc3555329de9d065899d327f99c8d146122b0111c2044327a22404aff",
+    "upstream\\versions.json": "5d10701718b99015df2bb98b5015ee2a87ec972a8222c486f48ac44d560d6c89",
+    "upstream\\checksums.json": "69efd33a164c76283f693d81daf9306f8da7f54946777fd84b8468c363782908",
+    "configs\\02_saturation\\version3\\criteria.json": "6d2f673154283e4b9b4d676d732db64a0fdebef6ecfde2005300846527a8ad2f",
+    "results\\02_saturation\\search_003\\01_coarse\\cpu_015\\batch_001\\raw\\tps200\\attempt_01\\summary.json": "7920387e63b3f3ee6a62380ae61131d1b5235734e693d11215ea074c7efc41ce",
+    "monitor\\early_commit.cjs": "a2453b460a94711cacbd29cdc8a15e2b9a0c927775bf029d694526588ab71241",
+    "experiments\\adaptive3.py": "ab64a74f4d20ecdf3cda9186d337b76b1d2d3e6013a3d2eedf55ab5e47e709e6",
+    "controller\\adaptive.py": "72effb18a637d6655bad4592d2f074a731fc3cac73f1d074083d6fd2a65fcf7a",
+    "experiments\\saturation_search\\trial.py": "e9e70fee997b87da0218c64f6db0dacf220df6d27f09bca009b11937eaec4538"
+  },
+  "verification": "artifacts/debug/check12/1798207651650360900",
+  "config": {
+    "strategy": "strategy_3.v001",
+    "capacity": 10,
+    "workers": 10,
+    "period_us": 100000,
+    "quota_us": 15000,
+    "cpuset": "2",
+    "window": 2,
+    "interval": 1,
+    "preheat": false,
+    "targets": [
+      200,
+      210,
+      220,
+      230,
+      240,
+      250
+    ],
+    "seconds": 60,
+    "cooldown": 5,
+    "threshold": 0.95,
+    "baseline": "results/02_saturation/search_003/01_coarse/cpu_015/batch_001/raw/tps200/attempt_01/summary.json",
+    "client_fix": "early_commit.cjs",
+    "exploration_step": 10,
+    "exploration_only_limit": 260,
+    "no_progress_s": 120,
+    "progress_basis": "30 x 4s BatchTimeout without new commits"
+  }
+}

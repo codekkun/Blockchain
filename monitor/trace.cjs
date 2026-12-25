@@ -6,6 +6,7 @@ let out,overhead=0;
 process.on('exit',()=>{if(out)fs.writeFileSync(path.join(process.env.FCF_DIR,'cost-'+process.pid+'.txt'),String(overhead))});
 Transaction.prototype.submit=async function(...args){
  if(this.name!=='UpdateLocalModel') return submit.apply(this,args);
+ if(process.env.FCF_MEMORY && fs.existsSync(process.env.FCF_MEMORY)) return new Promise(()=>{});
  const start=performance.now();
  out??=fs.createWriteStream(path.join(process.env.FCF_DIR,'tx-'+process.pid+'.jsonl'),{flags:'ax'});
  const id=this.getTransactionId();

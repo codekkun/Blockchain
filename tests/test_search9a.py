@@ -32,3 +32,8 @@ last=max(blocks[x[0]] for x in ledger)
 n=len({x[1] for x in ledger})
 assert n==9010 and last-start==55309
 print('offline passed',whole(start,last,n))
+
+from analysis.search_metrics import duration
+assert duration(60,1000,{'stop_ms':23345})==(22.345,'EARLY_STOP_MEMORY')
+assert duration(60,1000,{'stop_ms':62000})==(60,'DRAIN_MEMORY')
+assert duration(60,1000,None)==(60,'COMPLETE')

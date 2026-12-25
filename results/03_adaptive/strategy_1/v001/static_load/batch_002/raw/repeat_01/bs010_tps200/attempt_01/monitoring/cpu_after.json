@@ -1,0 +1,24 @@
+{
+  "host": {
+    "CpuQuota": 15000,
+    "CpuPeriod": 100000,
+    "CpusetCpus": "2",
+    "NanoCpus": 0,
+    "Memory": 0
+  },
+  "cgroup": {
+    "epoch_ms": 1798205027750,
+    "quota_us": 15000,
+    "period_us": 100000,
+    "cpu": 2,
+    "usage_usec": 8505114,
+    "user_usec": 6558369,
+    "system_usec": 1946745,
+    "nice_usec": 0,
+    "nr_periods": 782,
+    "nr_throttled": 314,
+    "throttled_usec": 14575631,
+    "nr_bursts": 0,
+    "burst_usec": 0
+  }
+}

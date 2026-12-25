@@ -1,0 +1,9 @@
+{
+  "gap_ratio": 0.90,
+  "pressure_confirmations": 3,
+  "shrink_confirmations": 5,
+  "cooldown_calls": 5,
+  "backlog_blocks": 2.0,
+  "shrink_fill_budget_per_size": 1.5,
+  "shrink_max_pending": 5
+}

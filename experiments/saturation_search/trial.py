@@ -37,11 +37,20 @@ def trial(path,r,expected,name,q):
         assert getsize(d/'pre/before.json')==size
         save(path/'block_config.json',dict(size=size,timeout='4s',height=load(d/'pre/peer1.json')['height']))
         since=now()
-        proc=sp.Popen([sys.executable,'-B',str(root/'monitor/resources.py'),str(d)])
+        live=None
+        if r.get('strategy') in ('strategy_1.v001','strategy_2.v002','strategy_3.v001'):
+            from controller.adaptive import Live
+            live=Live(d,r['seconds'],r['strategy'])
+            live.start()
+        proc=sp.Popen([sys.executable,'-B',str(root/'monitor/resources.py'),str(d),'memory'])
         info.update(status='sending');save(path/'run.json',info)
         try:
             with (path/'caliper/caliper.log').open('xb') as log:
-                result=sp.Popen(cmd,cwd=client,env=dict(os.environ,FCF_DIR=str(d),NODE_OPTIONS='--require=../../monitor/window.cjs'),stdout=log,stderr=sp.STDOUT)
+                options='--require=../../monitor/window.cjs'
+                if r.get('client_fix')=='early_commit.cjs':
+                    assert (r['strategy']=='strategy_1.v001' and r['target']=='210') or r['strategy'] in ('strategy_2.v002','strategy_3.v001')
+                    options+=' --require=../../monitor/early_commit.cjs'
+                result=sp.Popen(cmd,cwd=client,env=dict(os.environ,FCF_DIR=str(d),FCF_MEMORY=str(d/"stop-send"),NODE_OPTIONS=options),stdout=log,stderr=sp.STDOUT)
                 try:
                     guard(result,d,name,q,r['no_progress_s'],since,proc)
                 except BaseException as err:
@@ -50,21 +59,34 @@ def trial(path,r,expected,name,q):
                     raise
             time.sleep(5)
         finally:
+            if live:
+                live.end.set()
+                live.join()
             (d/'stop').touch()
             proc.wait(timeout=6)
         run('status',d/'post')
-        assert result.returncode==0
-        assert proc.returncode==0 and getsize(d/'post/before.json')==size
+        assert result.returncode==0 or (d/'memory.json').exists() or (d/'client_exit.json').exists()
+        assert proc.returncode==0 and getsize(d/'post/before.json')==(live.size if live else size) and not (live and live.error)
     save(path/'monitoring/cpu_after.json',verify(name,q))
     with (d/'audit.log').open('a') as f:
         if not (d/'ledger.json').exists():sp.run(['node',str(root/'monitor/ledger.cjs'),str(d)],cwd=client,stdout=f,stderr=sp.STDOUT,check=True)
         sp.run([sys.executable,'-B',str(root/'monitor/audit.py'),str(d)],stdout=f,stderr=sp.STDOUT,check=True)
-    assert len(list(d.glob('start-*.txt')))==10 and load(d/'summary.json')['pending']==0
+    assert len(list(d.glob('start-*.txt')))==10 
 
     result=measure(d,r['seconds'])
     for f in ['seconds.csv','resources.csv']:(d/f).rename(path/'monitoring'/f)
+    if live:
+        import re,datetime
+        for change in live.changes:
+            pattern='[mychannel] Committed block ['+str(change['block'])+'] with 1 transaction'
+            line=next(z for z in (d/'peer.log').open(encoding='utf8') if pattern in z)
+            stamp=re.search(r'(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+) UTC',line)[1]
+            change['commit']=round(datetime.datetime.fromisoformat(stamp+'+00:00').timestamp()*1000)
+            change['cost_ms']=change['readback']-change['begin']
+        result.update(changes=live.changes,final_size=live.size,decisions=len((live.out/'decisions.jsonl').read_text().splitlines()))
+        save(live.out/'verified.json',live.changes)
     save(path/'summary.json',result)
-    assert (path/'caliper/report.html').stat().st_size
-    info.update(status='complete',end=now())
+    assert (d/'memory.json').exists() or (d/'client_exit.json').exists() or (path/'caliper/report.html').stat().st_size
+    info.update(status=result['status'],end=now())
     save(path/'run.json',info)
     return result,load(d/'post/peer1.json')

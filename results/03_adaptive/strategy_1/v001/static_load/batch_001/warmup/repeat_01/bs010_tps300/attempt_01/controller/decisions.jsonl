@@ -1,0 +1,9 @@
+{"ms": 1798195933473, "elapsed": 2004, "interval": null, "current_tps": 300.0, "throughput": 35.0, "latency": 1.4215, "pending_tx": 596, "current_size": 10, "output": 50}
+{"ms": 1798195954116, "elapsed": 22647, "interval": 20643, "current_tps": 120.0, "throughput": 125.0, "latency": 0.80192, "pending_tx": 655, "current_size": 50, "output": 50}
+{"ms": 1798195955157, "elapsed": 23688, "interval": 1041, "current_tps": 120.0, "throughput": 175.0, "latency": 0.6832142857142857, "pending_tx": 629, "current_size": 50, "output": 50}
+{"ms": 1798195956179, "elapsed": 24710, "interval": 1022, "current_tps": 120.0, "throughput": 100.0, "latency": 0.38295, "pending_tx": 703, "current_size": 50, "output": 50}
+{"ms": 1798195957198, "elapsed": 25729, "interval": 1019, "current_tps": 120.5, "throughput": 50.0, "latency": 0.43983999999999995, "pending_tx": 775, "current_size": 50, "output": 50}
+{"ms": 1798195958209, "elapsed": 26740, "interval": 1011, "current_tps": 121.0, "throughput": 75.0, "latency": 1.1387266666666667, "pending_tx": 797, "current_size": 50, "output": 50}
+{"ms": 1798195959214, "elapsed": 27745, "interval": 1005, "current_tps": 120.0, "throughput": 125.0, "latency": 1.3409200000000001, "pending_tx": 767, "current_size": 50, "output": 50}
+{"ms": 1798195960234, "elapsed": 28765, "interval": 1020, "current_tps": 120.5, "throughput": 200.0, "latency": 0.925255, "pending_tx": 639, "current_size": 50, "output": 50}
+{"ms": 1798195961246, "elapsed": 29777, "interval": 1012, "current_tps": 119.0, "throughput": 150.0, "latency": 0.6625433333333333, "pending_tx": 709, "current_size": 50, "output": 50}

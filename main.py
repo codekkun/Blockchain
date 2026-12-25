@@ -13,14 +13,30 @@ if __name__ == "__main__":
     sub.add_parser("smoke")
     sub.add_parser("audit").add_argument("run_id")
     sub.add_parser("channel").add_argument("value",choices=["status","10","20","30","40","50"])
+    sub.add_parser("strategy3")
+    sub.add_parser("strategy2")
+    sub.add_parser("strategy1").add_argument("--explore-210",action="store_true")
     sat=sub.add_parser("saturation")
     group=sat.add_mutually_exclusive_group(required=True)
+    group.add_argument("--fine-approved",choices=["search_003"])
     group.add_argument("--start")
     group.add_argument("--resume")
     group.add_argument("--recover-warmup")
     group.add_argument("--plan-only",action="store_true")
     sat.add_argument("--capacity",required=True,choices=["10"])
     args=parser.parse_args()
+    if args.command=="strategy3":
+        from experiments.adaptive3 import execute
+        sys.exit(execute())
+    if args.command=="strategy2":
+        from experiments.adaptive2 import execute
+        sys.exit(execute())
+    if args.command=="strategy1":
+        from experiments.adaptive1 import execute
+        sys.exit(execute(args.explore_210))
+    if args.command=="saturation" and args.fine_approved:
+        from experiments.saturation_search.fine import execute
+        sys.exit(execute(args.fine_approved))
     if args.command=="saturation":
         sys.exit(subprocess.call([sys.executable,"-B","-m","experiments.saturation",args.capacity, *(["--plan-only"] if args.plan_only else (["--start",args.start] if args.start else (["--resume",args.resume] if args.resume else ["--recover-warmup",args.recover_warmup])))],cwd=root))
     if args.command=="figure7":

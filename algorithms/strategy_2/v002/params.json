@@ -1,0 +1,8 @@
+{
+  "high_tps": 160,
+  "low_tps": 120,
+  "min_output_ratio": 0.90,
+  "backlog_seconds": 0.50,
+  "backlog_blocks": 2,
+  "quiet_windows": 3
+}

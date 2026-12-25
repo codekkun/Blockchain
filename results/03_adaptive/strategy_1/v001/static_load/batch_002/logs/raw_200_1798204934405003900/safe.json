@@ -1,0 +1,14 @@
+{
+  "free": [
+    2560151552,
+    2577453056,
+    2537746432,
+    2534510592,
+    2591547392
+  ],
+  "expected": {
+    "height": 9677,
+    "currentBlockHash": "6uWHGtWL/j5/wiQbXgb9wXZbbjyGfe6ZcEDjTtMTtNE=",
+    "previousBlockHash": "F0i0MufNGGgMT2gf1+Opcd6qXvTXpd/K5I0Raiw6BrU="
+  }
+}

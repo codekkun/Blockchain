@@ -1,0 +1,70 @@
+{
+  "start": "2026-12-25T13:41:17.126572+00:00",
+  "command": "python -B main.py strategy1 --explore-210",
+  "source": {
+    "batch": "batch_002",
+    "target": 200,
+    "summary_sha256": "637c27738edb6e552b0e4e275b8aa0edf11ea188057bc7fbf419446c8e748e8f",
+    "checkpoint_sha256": "62c9d2535148dd10cbeef5c3bb196e529352376c1e7d614cbc7a321840f9fd8f"
+  },
+  "cpu": {
+    "host": {
+      "CpuQuota": 15000,
+      "CpuPeriod": 100000,
+      "CpusetCpus": "2",
+      "NanoCpus": 0,
+      "Memory": 0
+    },
+    "cgroup": {
+      "epoch_ms": 1798206077110,
+      "quota_us": 15000,
+      "period_us": 100000,
+      "cpu": 2,
+      "usage_usec": 8911408,
+      "user_usec": 6878051,
+      "system_usec": 2033357,
+      "nice_usec": 0,
+      "nr_periods": 1436,
+      "nr_throttled": 317,
+      "throttled_usec": 14644806,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "hashes": {
+    "algorithms\\strategy_1\\v001\\policy.py": "9f7101822310321310e2c2d3c65f1d0d10ab7b44ff1e7eeb17acfe49f4df7886",
+    "algorithms\\strategy_1\\v001\\params.json": "f42d52cbfee6f3f251ce59f8da585ce4b00fbc9f0f67e307f7ba054e376e2645",
+    "algorithms\\strategy_1\\v001\\test_policy.py": "a566df3df7ff1e0eb18189897632e92ef8dcf27aa75308c5d083ac5bdff1d4f9",
+    "algorithms\\strategy_1\\v001\\design.md": "24dd69ab76e5df55c1b31ae252234fb478591e1fd36bc3aa4eee66607a3f95a8",
+    "algorithms\\strategy_1\\v001\\__init__.py": "46ce6ab11da3f6356b7b7874f758dbee2d0c5b049679801e94af8bad2b54afb2",
+    "configs\\03_adaptive\\strategy_1\\v001\\static.json": "1a7f58cb53f11bf27fe727b79f407bd4fb105f9e8c2e9edcbfaa34f41c494552",
+    "upstream\\versions.json": "5d10701718b99015df2bb98b5015ee2a87ec972a8222c486f48ac44d560d6c89",
+    "upstream\\checksums.json": "69efd33a164c76283f693d81daf9306f8da7f54946777fd84b8468c363782908",
+    "configs\\02_saturation\\version3\\criteria.json": "6d2f673154283e4b9b4d676d732db64a0fdebef6ecfde2005300846527a8ad2f",
+    "results\\02_saturation\\search_003\\01_coarse\\cpu_015\\batch_001\\raw\\tps200\\attempt_01\\summary.json": "7920387e63b3f3ee6a62380ae61131d1b5235734e693d11215ea074c7efc41ce"
+  },
+  "verification": "artifacts/debug/check10",
+  "config": {
+    "strategy": "strategy_1.v001",
+    "capacity": 10,
+    "workers": 10,
+    "period_us": 100000,
+    "quota_us": 15000,
+    "cpuset": "2",
+    "window": 2,
+    "interval": 1,
+    "preheat": false,
+    "targets": [
+      210
+    ],
+    "seconds": 60,
+    "cooldown": 5,
+    "threshold": 0.95,
+    "baseline": "results/02_saturation/search_003/01_coarse/cpu_015/batch_001/raw/tps200/attempt_01/summary.json",
+    "stop_after_exploration": true
+  }
+}

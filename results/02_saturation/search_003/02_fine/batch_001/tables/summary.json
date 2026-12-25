@@ -1,0 +1,15 @@
+{
+  "target": 150,
+  "actual": 46.166666666666664,
+  "sent": 1388,
+  "inside": 1385,
+  "matched": 1382,
+  "unresolved": 6,
+  "confirmed": 1355,
+  "delay_ms": 143.29151291512915,
+  "last_observed_s": 34.112,
+  "full_tps": null,
+  "ratio": null,
+  "status": "INTERRUPTED",
+  "min_free": 2506.95703125
+}

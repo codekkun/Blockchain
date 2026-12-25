@@ -1,0 +1,10 @@
+{
+  "fill_seconds": 0.20,
+  "shrink_seconds": 0.25,
+  "min_output_ratio": 0.90,
+  "backlog_seconds": 0.50,
+  "backlog_blocks": 2,
+  "slow_seconds": 0.50,
+  "slow_hits": 2,
+  "normal_hits": 3
+}

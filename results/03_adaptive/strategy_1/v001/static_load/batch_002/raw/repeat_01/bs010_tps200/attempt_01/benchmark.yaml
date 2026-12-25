@@ -1,0 +1,31 @@
+test:
+    name: basic-contract-benchmark
+    description: test benchmark
+    clients:
+      type: local
+      number: 1
+    workers:
+      type: local
+      number: 10
+    rounds:
+      # - label: query
+      #   txDuration: 60
+      #   rateControl:
+      #     type: fixed-rate
+      #     opts:
+      #       tps: 200
+      #   workload:
+      #     module: workload/query.js
+      #     arguments:
+      #       contractId: fedchain
+
+      - label: upload
+        txDuration: 60
+        rateControl:
+          type: fixed-rate
+          opts:
+            tps: 200
+        workload:
+          module: workload/upload.js
+          arguments:
+            contractId: fedchain

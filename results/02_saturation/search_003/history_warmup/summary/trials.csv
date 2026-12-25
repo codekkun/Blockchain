@@ -1,0 +1,2 @@
+status,kind,target,send_s,sent,in_window,tail,actual,committed,start_ms,last_send_ms,last_commit_ms,elapsed,drain_s,total,ratio,steady,peak,received,coverage,delay_ms,timeout,min_free,unresolved
+INTERRUPTED,warmup,300,30,9010,9000,10,300.0,9010,1798027569512,1798027599536,1798027619873,50.361,20.360999999999997,178.908282202498,0.5963609406749932,26.0,8322,1288,0.14295227524972254,18223.054347826088,0,69.359375,7722

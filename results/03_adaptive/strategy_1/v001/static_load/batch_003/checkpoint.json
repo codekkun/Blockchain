@@ -1,0 +1,31 @@
+{
+  "status": "INTERRUPTED",
+  "source": {
+    "batch": "batch_002",
+    "target": 200,
+    "summary_sha256": "637c27738edb6e552b0e4e275b8aa0edf11ea188057bc7fbf419446c8e748e8f",
+    "checkpoint_sha256": "62c9d2535148dd10cbeef5c3bb196e529352376c1e7d614cbc7a321840f9fd8f"
+  },
+  "rows": [],
+  "inflight": "raw/repeat_01/bs010_tps210/attempt_01",
+  "expected": {
+    "height": 9992,
+    "currentBlockHash": "mknYNjvM5/f7D0s2O0uZl4rFVTqnF5cKIgPCPe8/nHg=",
+    "previousBlockHash": "woowUjjFlNK34PA9ol28jMkVotJX+M+uTsYqKC8COBw="
+  },
+  "formal_completed": 0,
+  "utc": "2026-12-25T13:44:40.993063+00:00",
+  "reason": "RuntimeError('no new peer commits or unresolved ledger')",
+  "next_action": "STOP_REVIEW_ONLY",
+  "diagnosis": {
+    "target": 210,
+    "attempts": 1,
+    "actual": 65.15,
+    "sent": 3914,
+    "matched": 3890,
+    "unresolved": 24,
+    "fatal_workers": 7,
+    "post_height": 10381,
+    "report": "report.md"
+  }
+}

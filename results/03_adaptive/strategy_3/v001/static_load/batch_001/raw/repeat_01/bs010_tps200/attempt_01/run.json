@@ -1,0 +1,33 @@
+{
+  "client_fix": "early_commit.cjs",
+  "strategy": "strategy_3.v001",
+  "kind": "raw",
+  "target": "200",
+  "profile": "cpu_015",
+  "seconds": 60,
+  "no_progress_s": 120,
+  "command": [
+    "node",
+    "node_modules/@hyperledger/caliper-cli/caliper.js",
+    "launch",
+    "manager",
+    "--caliper-workspace",
+    ".",
+    "--caliper-networkconfig",
+    "network.yaml",
+    "--caliper-benchconfig",
+    "E:\\a001虚拟桌面\\区块链导论\\FedChainFresh\\results\\03_adaptive\\strategy_3\\v001\\static_load\\batch_001\\raw\\repeat_01\\bs010_tps200\\attempt_01\\benchmark.yaml",
+    "--caliper-flow-only-test",
+    "--caliper-fabric-gateway-enabled",
+    "--caliper-report-path",
+    "E:\\a001虚拟桌面\\区块链导论\\FedChainFresh\\results\\03_adaptive\\strategy_3\\v001\\static_load\\batch_001\\raw\\repeat_01\\bs010_tps200\\attempt_01\\caliper\\report.html"
+  ],
+  "started": "2026-12-25T14:07:57.651616+00:00",
+  "config_sha256": "08b38800bce4746fb6c82d6a5e95a31e492351ae65fca02b5801b818bbdc100f",
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "status": "COMPLETE",
+  "end": "2026-12-25T14:09:25.760886+00:00"
+}

@@ -7,4 +7,11 @@
 02_saturation,batch_002,results/02_saturation/search_001/01_coarse/cpu_050/batch_002,coarse-cap10-cpu_050,plan.csv,2026-12-23T09:16:15.435623+00:00,INTERRUPTED,
 02_saturation,batch_001,results/02_saturation/search_001/01_coarse/cpu_025/batch_001,coarse-cap10-cpu_025,plan.csv,2026-12-23T10:28:33.476558+00:00,COMPLETED,2026-12-23T10:32:09.208241+00:00
 02_saturation,batch_001,results/02_saturation/search_002/01_coarse/cpu_015/batch_001,coarse-cap10-cpu_015,plan.csv,2026-12-23T10:56:36.148539+00:00,INTERRUPTED,
-02_saturation,batch_001,results/02_saturation/search_003/01_coarse/cpu_015/batch_001,coarse-cap10-cpu_015,plan.csv,2026-12-23T12:05:11.959525+00:00,INTERRUPTED,
+02_saturation,batch_001,results/02_saturation/search_003/01_coarse/cpu_015/batch_001,coarse-cap10-cpu_015,plan.csv,2026-12-23T12:05:11.959525+00:00,COMPLETED,2026-12-25T08:33:06.655093+00:00
+02_saturation,batch_001,results/02_saturation/search_003/02_fine/batch_001,fine-cap10-cpu_015,plan.csv,2026-12-25T08:49:25.903921+00:00,COMPLETED,2026-12-25T09:05:25.453520+00:00
+03_adaptive,batch_001,results/03_adaptive/strategy_1/v001/static_load/batch_001,strategy_1.v001-static,plan.csv,2026-12-25T10:51:42.890836+00:00,INTERRUPTED,
+03_adaptive,batch_002,results/03_adaptive/strategy_1/v001/static_load/batch_002,strategy_1.v001-static,plan.csv,2026-12-25T13:22:09.263738+00:00,COMPLETED,2026-12-25T13:23:52.827044+00:00
+03_adaptive,batch_003,results/03_adaptive/strategy_1/v001/static_load/batch_003,strategy_1.v001-static,plan.csv,2026-12-25T13:41:17.126572+00:00,INTERRUPTED,
+03_adaptive,batch_004,results/03_adaptive/strategy_1/v001/static_load/batch_004,strategy_1.v001-static,plan.csv,2026-12-25T13:51:20.607824+00:00,COMPLETED,2026-12-25T13:53:01.074049+00:00
+03_adaptive,batch_001,results/03_adaptive/strategy_2/v002/static_load/batch_001,strategy_2.v002-static,plan.csv,2026-12-25T13:56:54.203003+00:00,COMPLETED,2026-12-25T14:00:18.511714+00:00
+03_adaptive,batch_001,results/03_adaptive/strategy_3/v001/static_load/batch_001,strategy_3.v001-static,plan.csv,2026-12-25T14:07:46.192353+00:00,COMPLETED,2026-12-25T14:11:13.399224+00:00

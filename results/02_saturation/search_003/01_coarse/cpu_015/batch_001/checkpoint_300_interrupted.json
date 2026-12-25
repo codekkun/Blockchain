@@ -1,0 +1,91 @@
+{
+  "search": "search_003",
+  "stage": "9A",
+  "hashes": {
+    "coarse.json": "677650ea362e7970fa43c5f63f08e0f45b5bbec13408c789722cea8adf079529",
+    "cpu_profiles.json": "5d31f9689cdfe25dba235819b567b625e333b94a6cfc3c797e72e4822afa049f",
+    "criteria.json": "6d2f673154283e4b9b4d676d732db64a0fdebef6ecfde2005300846527a8ad2f",
+    "fine.json": "3f8527145395e2b49edd7ba926d19542507a75c39cf1691a0ad39bb21b9c8afc",
+    "versions.json": "5d10701718b99015df2bb98b5015ee2a87ec972a8222c486f48ac44d560d6c89",
+    "checksums.json": "69efd33a164c76283f693d81daf9306f8da7f54946777fd84b8468c363782908",
+    "package-lock.json": "1ce85fc520f5389be561d1bc74ea8a35b8d396b7302614ed34ece17f83910188",
+    "environment.json": "f63e778e992b98ff78a8972f6267af14d9bec14aaa90c2f2e7b55bb7e5b325f1"
+  },
+  "profile": "cpu_015",
+  "completed": [
+    {
+      "status": "DRAIN_MEMORY",
+      "kind": "warmup",
+      "target": 300,
+      "send_s": 30,
+      "sent": 9010,
+      "in_window": 9000,
+      "tail": 10,
+      "actual": 300.0,
+      "committed": 9010,
+      "start_ms": 1798027569512,
+      "last_send_ms": 1798027599536,
+      "last_commit_ms": 1798027619873,
+      "elapsed": 50.361,
+      "drain_s": 20.360999999999997,
+      "total": 178.908282202498,
+      "ratio": 0.5963609406749932,
+      "steady": 26.0,
+      "peak": 8322,
+      "received": 1288,
+      "coverage": 0.14295227524972254,
+      "delay_ms": 18223.054347826088,
+      "timeout": 0,
+      "min_free": 69.359375,
+      "unresolved": 7722,
+      "profile": "cpu_015",
+      "path": "01_coarse/cpu_015/batch_001/warmup/tps300/attempt_01",
+      "delay": 18.22305434782609,
+      "seconds": 50.361,
+      "sent_all": 9010,
+      "planned_s": 30
+    }
+  ],
+  "status": "INTERRUPTED",
+  "waiting": false,
+  "expected": {
+    "height": 908,
+    "currentBlockHash": "sfzNQMWWpDzpPGaVOufDIhMN2NVQUq/jz78nw9GyklM=",
+    "previousBlockHash": "ITd1oMQjv7ETS71sls9bz1wyi4W2Ka4ZZ+NOZ4Tttb0="
+  },
+  "completed_formal": 0,
+  "time": "2026-12-25T08:27:55.136586+00:00",
+  "cpu": {
+    "host": {
+      "CpuQuota": 15000,
+      "CpuPeriod": 100000,
+      "CpusetCpus": "2",
+      "NanoCpus": 0,
+      "Memory": 0
+    },
+    "cgroup": {
+      "epoch_ms": 1798186955781,
+      "quota_us": 15000,
+      "period_us": 100000,
+      "cpu": 2,
+      "usage_usec": 185719,
+      "user_usec": 117773,
+      "system_usec": 67946,
+      "nice_usec": 0,
+      "nr_periods": 96,
+      "nr_throttled": 4,
+      "throttled_usec": 271126,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    }
+  },
+  "reason": "RuntimeError('no new peer commits or unresolved ledger')",
+  "next": "inspect before recovery",
+  "inflight": "01_coarse\\cpu_015\\batch_001\\raw\\tps300\\attempt_01",
+  "free_bytes": 3121229824,
+  "post_height": 908,
+  "matched_warmup": 9010,
+  "candidate": null,
+  "report": "01_coarse/summary/report.md",
+  "history": "history_warmup/checkpoint.json"
+}

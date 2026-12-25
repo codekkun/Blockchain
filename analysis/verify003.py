@@ -3,6 +3,7 @@ from pathlib import Path
 s=Path('results/02_saturation/search_003')
 a=json.loads((s/'checkpoint.json').read_text(encoding='utf8'))
 for r in a['completed']:
+    if r['kind']=='warmup':continue
     d=s/r['path'];l=d/'ledger'
     ids={};times={}
     for f in l.glob('tx-*.jsonl'):

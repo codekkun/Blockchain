@@ -1,0 +1,32 @@
+{
+  "kind": "raw",
+  "target": "300",
+  "profile": "cpu_015",
+  "seconds": 60,
+  "no_progress_s": 120,
+  "command": [
+    "node",
+    "node_modules/@hyperledger/caliper-cli/caliper.js",
+    "launch",
+    "manager",
+    "--caliper-workspace",
+    ".",
+    "--caliper-networkconfig",
+    "network.yaml",
+    "--caliper-benchconfig",
+    "E:\\a001虚拟桌面\\区块链导论\\FedChainFresh\\results\\02_saturation\\search_003\\01_coarse\\cpu_015\\batch_001\\raw\\tps300\\attempt_01\\benchmark.yaml",
+    "--caliper-flow-only-test",
+    "--caliper-fabric-gateway-enabled",
+    "--caliper-report-path",
+    "E:\\a001虚拟桌面\\区块链导论\\FedChainFresh\\results\\02_saturation\\search_003\\01_coarse\\cpu_015\\batch_001\\raw\\tps300\\attempt_01\\caliper\\report.html"
+  ],
+  "started": "2026-12-25T08:22:46.183744+00:00",
+  "config_sha256": "988950e21e277f3781ca7c76cb661c97f250eac364ed930b1af1eeeaaacd4f06",
+  "versions": {
+    "FedChain": "eb62d9f6d51e09b8818fc4520b5d0f9d88b7a126",
+    "fabric-samples": "e1c4fffee456651c21221a13ea321fdb68dd82dd"
+  },
+  "status": "interrupted",
+  "end": "2026-12-25T08:27:54.906800+00:00",
+  "reason": "RuntimeError('no new peer commits or unresolved ledger')"
+}

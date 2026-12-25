@@ -1,0 +1,8 @@
+kind,target,seconds,condition
+raw,200,60,first
+raw,210,60,tracking_or_first_exploration
+raw,220,60,tracking_or_first_exploration
+raw,230,60,tracking_or_first_exploration
+raw,240,60,tracking_or_first_exploration
+raw,250,60,tracking_or_first_exploration
+raw,260,60,first_miss_at_250_only

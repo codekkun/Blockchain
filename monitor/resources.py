@@ -11,6 +11,7 @@ def mem():
     buf[0]=64
     if not kernel.GlobalMemoryStatusEx(c.byref(buf)):raise OSError()
     return buf[1]-buf[2],buf[1]
+low=0
 idle,total=stats()
 tick=time.monotonic()
 with (out/'resources.csv').open('x',newline='') as f:
@@ -25,3 +26,10 @@ with (out/'resources.csv').open('x',newline='') as f:
         w.writerow(row+[(time.monotonic()-t)*1000,time.process_time(),(t-tick)*1000])
         f.flush()
         idle,total=i,v
+
+        low=low+1 if row[3]-row[2]<250*2**20 else 0
+        if low==5 and len(sys.argv)>2 and not (out/'memory.json').exists():
+            import json
+            flag=out/'stop-send'
+            flag.touch()
+            (out/'memory.json').write_text(json.dumps(dict(trigger_ms=row[0],stop_ms=time.time_ns()//1000000,free_bytes=row[3]-row[2],reason='5 samples below 250 MiB')))

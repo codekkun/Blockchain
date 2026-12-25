@@ -1,0 +1,34 @@
+{
+  "status": "INTERRUPTED",
+  "rows": [],
+  "inflight": "warmup/repeat_01/bs010_tps300/attempt_01",
+  "expected": {
+    "height": 9419,
+    "currentBlockHash": "2ZG21Yx96cmp2g/gg2aDZIu2Y1lagIjQPdqg3VtqFbQ=",
+    "previousBlockHash": "EKTKGAQRfWgflf6TV1TJWfF+McbH3ad0QfOpH7pSTKM="
+  },
+  "utc": "2026-12-25T10:54:48.683057+00:00",
+  "reason": "RuntimeError('no new peer commits or unresolved ledger')",
+  "post_height": 9676,
+  "report": "report.md",
+  "formal_completed": 0,
+  "warmup_audit": {
+    "kind": "warmup",
+    "target": 300,
+    "actual": 140.83333333333334,
+    "sent": 4229,
+    "matched": 3856,
+    "unresolved": 373,
+    "confirmed": 3616,
+    "full_tps": null,
+    "ratio": null,
+    "decisions": 9,
+    "after_max": 50,
+    "full50": 32,
+    "cores": 0.11281644699332595,
+    "periods": 295,
+    "throttled": 144,
+    "min_free": 953.01953125
+  },
+  "next": "STOP_REVIEW_UNRESOLVED_IDS"
+}

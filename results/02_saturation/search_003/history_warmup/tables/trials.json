@@ -1,0 +1,28 @@
+[
+  {
+    "status": "INTERRUPTED",
+    "kind": "warmup",
+    "target": 300,
+    "send_s": 30,
+    "sent": 9010,
+    "in_window": 9000,
+    "tail": 10,
+    "actual": 300.0,
+    "committed": 9010,
+    "start_ms": 1798027569512,
+    "last_send_ms": 1798027599536,
+    "last_commit_ms": 1798027619873,
+    "elapsed": 50.361,
+    "drain_s": 20.360999999999997,
+    "total": 178.908282202498,
+    "ratio": 0.5963609406749932,
+    "steady": 26.0,
+    "peak": 8322,
+    "received": 1288,
+    "coverage": 0.14295227524972254,
+    "delay_ms": 18223.054347826088,
+    "timeout": 0,
+    "min_free": 69.359375,
+    "unresolved": 7722
+  }
+]
